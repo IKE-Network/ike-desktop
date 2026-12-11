@@ -1,0 +1,36 @@
+= IKE Desktop
+
+What every IKE desktop application has the same, defined once and shared by Komet, the Kourier
+Dashboard, Kourier Curator and the IKE Dashboard:
+
+* the standard menus of every window: File, Edit, the application's own menus, Window and Help, in
+  the screen's menu bar on macOS, with About, Settings and Quit in the app menu named after the
+  application;
+* a glyph beside each command, drawn sharp for a Retina screen and redrawn when the system's
+  appearance changes;
+* the macOS Window menu: Close, Minimize, Zoom, Fill, Center, Move & Resize with the halves,
+  quarters and arrangements of windows, Return to Previous Size, Bring All to Front, Cycle Through
+  Windows, and the open windows;
+* the About box: the application's icon and name, Powered by IKE, the copyright year, the version
+  and when it was built.
+
+== Using it
+
+[source,java]
+----
+DesktopApp app = DesktopApp.of("Kourier Curator", BuildInfo.ofApplication(),
+        URI.create("https://github.com/IKE-Network/ike-kourier")).withIcons(icons());
+Menu view = new Menu("View", null, StandardGlyph.REFRESH.on(refresh));
+window.setTop(StandardMenus.menuBar(stage, app).menus(List.of(view)).build());
+----
+
+On macOS the launcher makes JavaFX's glass classes reachable, so that About, Settings and Quit go
+in the app menu:
+
+----
+--add-exports javafx.graphics/com.sun.glass.ui=network.ike.desktop
+--add-opens javafx.graphics/com.sun.glass.ui.mac=network.ike.desktop
+----
+
+Without them the menus work as they do on Windows and Linux: About in Help, Settings and Quit in
+File.

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd"
+         root="true">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.platform</groupId>
+        <artifactId>ike-parent</artifactId>
+        <version>237</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>network.ike.desktop</groupId>
+    <artifactId>ike-desktop</artifactId>
+    <version>1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>IKE Desktop</name>
+    <description>
+        What every IKE desktop application has the same: the standard menus of its windows, in the
+        screen's menu bar on macOS with About, Settings and Quit in the app menu, a glyph beside each
+        command, the macOS Window menu with its places for windows, and the About box. Komet, the
+        Kourier Dashboard, Kourier Curator and the IKE Dashboard share it. Depends on JavaFX and the
+        Unicons line set of Ikonli.
+    </description>
+    <url>https://ike.network/ike-desktop/</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <organization>
+        <name>IKE Network</name>
+        <url>https://ike.network</url>
+    </organization>
+
+    <!-- Required by ike-parent's enforcer for a project outside network.ike.platform. -->
+    <distributionManagement>
+        <site>
+            <id>ike-site</id>
+            <url>https://ike.network/ike-desktop/</url>
+        </site>
+    </distributionManagement>
+
+    <properties>
+        <java.version>27</java.version>
+        <!-- Published to the public IKE repository, where Komet's and Kourier's builds find it. -->
+        <ike.publishToCentral>false</ike.publishToCentral>
+        <!-- The JavaFX build Komet's working set, the IKE Dashboard and Kourier are on. -->
+        <javafx.version>27.0.1.1</javafx.version>
+        <!-- As komet-bom pins them: stock icon packs, and IKE's ikonli-javafx with the one null
+             guard JavaFX 27 needs (kordamp/ikonli#179). -->
+        <ikonli.version>12.3.1</ikonli.version>
+        <ikonli-javafx.version>12.3.1-ike-1</ikonli-javafx.version>
+    </properties>
+
+    <!-- IKE's ikonli-javafx and the IKE build plugins are in the public IKE repository. -->
+    <repositories>
+        <repository>
+            <id>ike-public</id>
+            <url>https://nexus.tinkar.org/repository/ike-public/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <id>ike-public</id>
+            <url>https://nexus.tinkar.org/repository/ike-public/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-core</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-javafx</artifactId>
+            <version>${ikonli-javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-unicons-pack</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Headless JavaFX, so a test builds menus and draws glyphs without a display. -->
+        <dependency>
+            <groupId>one.jpro.platform.jpms</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>21.0.2-jpms</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- MacAppMenu reaches the macOS app menu through JavaFX's glass classes. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs combine.children="append">
+                        <arg>--add-exports</arg>
+                        <arg>javafx.graphics/com.sun.glass.ui=network.ike.desktop</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <additionalOptions combine.children="append">
+                        <additionalOption>--add-exports javafx.graphics/com.sun.glass.ui=network.ike.desktop</additionalOption>
+                    </additionalOptions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
