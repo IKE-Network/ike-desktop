@@ -146,4 +146,19 @@
             </plugin>
         </plugins>
     </build>
+
+    <!-- The site's javadoc report runs apart from the build's javadoc and needs the same export. -->
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <additionalOptions combine.children="append">
+                        <additionalOption>--add-exports javafx.graphics/com.sun.glass.ui=network.ike.desktop</additionalOption>
+                    </additionalOptions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </reporting>
 </project>
