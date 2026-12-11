@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * The application menu on macOS, the one beside the Apple menu that is named after the application: About
@@ -171,6 +170,12 @@ final class MacAppMenu {
         /**
          * Puts About and Settings… at the top of the app menu and makes its Quit the application's.
          *
+         * <p>JavaFX's glass puts a separator at the end of a menu wherever it is asked to insert one, where
+         * macOS does not draw it, so a separator cannot be inserted between About and Hide. The menu is
+         * built again instead, in order, with items that are appended: About, Settings…, then JavaFX's
+         * Hide, Hide Others and Show All as new items that keep their callbacks and shortcuts, then Quit.
+         * An item taken out of a glass menu has its native item released, so none goes back in.
+         *
          * @return whether it did; {@code false} when JavaFX has not made the app menu yet
          * @throws ReflectiveOperationException when this JavaFX hands out the app menu differently
          */
@@ -181,33 +186,54 @@ final class MacAppMenu {
             if (!(appleMenu.invoke(application) instanceof Menu menu)) {
                 return false;
             }
-            MenuItem javaFxQuit = commandItem(menu, 'q');
-            MenuItem javaFxHide = commandItem(menu, 'h');
-            javaFxQuit.setCallback(new Action(app.quit()));
-            // JavaFX names them after the bundle, which is "java" in a run without one.
-            javaFxQuit.setTitle("Quit " + app.name());
-            javaFxHide.setTitle("Hide " + app.name());
+            // JavaFX's items, in order: Hide, Hide Others, Show All, a separator, Quit. Quit must be there.
+            // A separator is null in glass, which List.copyOf would refuse.
+            List<Object> javaFxItems = new ArrayList<>(menu.getItems());
+            commandItem(menu, 'q');
+            commandItem(menu, 'h');
+            for (int index = javaFxItems.size() - 1; index >= 0; index--) {
+                menu.remove(index);
+            }
+
             Map<MenuItem, Glyph> glyphs = new LinkedHashMap<>();
             MenuItem aboutItem = application.createMenuItem("About " + app.name(), new Action(about));
-            int at = 0;
-            menu.insert(aboutItem, at++);
-            menu.insert(MenuItem.Separator, at++);
+            menu.add(aboutItem);
+            menu.add(MenuItem.Separator);
             glyphs.put(aboutItem, StandardGlyph.ABOUT);
             if (app.settings().isPresent()) {
                 MenuItem settings = application.createMenuItem("Settings…", new Action(app.settings().get()), ',', COMMAND);
-                menu.insert(settings, at++);
-                menu.insert(MenuItem.Separator, at);
+                menu.add(settings);
+                menu.add(MenuItem.Separator);
                 glyphs.put(settings, StandardGlyph.SETTINGS);
             }
+            for (Object item : javaFxItems) {
+                if (!(item instanceof MenuItem javaFx)) {
+                    menu.add(MenuItem.Separator);
+                    continue;
+                }
+                boolean quit = isCommand(javaFx, 'q');
+                boolean hide = isCommand(javaFx, 'h');
+                // JavaFX names them after the bundle, which is "java" in a run without one.
+                String title = quit ? "Quit " + app.name() : hide ? "Hide " + app.name() : javaFx.getTitle();
+                MenuItem.Callback callback = quit ? new Action(app.quit()) : javaFx.getCallback();
+                MenuItem copy = javaFx.getShortcutKey() == 0 ? application.createMenuItem(title, callback)
+                        : application.createMenuItem(title, callback, javaFx.getShortcutKey(), javaFx.getShortcutModifiers());
+                menu.add(copy);
+                Glyph glyph = quit ? StandardGlyph.QUIT : hide ? StandardGlyph.HIDE
+                        : "Hide Others".equals(title) ? StandardGlyph.HIDE_OTHERS
+                        : "Show All".equals(title) ? StandardGlyph.SHOW_ALL : null;
+                if (glyph != null) {
+                    glyphs.put(copy, glyph);
+                }
+            }
             LOG.log(System.Logger.Level.INFO, "The macOS app menu holds {0}", titles(menu));
-
-            glyphs.put(javaFxHide, StandardGlyph.HIDE);
-            titled(menu, "Hide Others").ifPresent(item -> glyphs.put(item, StandardGlyph.HIDE_OTHERS));
-            titled(menu, "Show All").ifPresent(item -> glyphs.put(item, StandardGlyph.SHOW_ALL));
-            glyphs.put(javaFxQuit, StandardGlyph.QUIT);
             showGlyphs(glyphs);
             MenuIcons.whenAppearanceChanges(() -> showGlyphs(glyphs));
             return true;
+        }
+
+        private static boolean isCommand(MenuItem item, char key) {
+            return item.getShortcutKey() == key && item.getShortcutModifiers() == COMMAND;
         }
 
         /**
@@ -228,14 +254,6 @@ final class MacAppMenu {
             } catch (RuntimeException | LinkageError failure) {
                 LOG.log(System.Logger.Level.WARNING, "The macOS app menu is shown without pictures", failure);
             }
-        }
-
-        /** The app menu's item with a title: JavaFX's Hide Others or Show All. */
-        private static Optional<MenuItem> titled(Menu menu, String title) {
-            return menu.getItems().stream()
-                    .filter(item -> item instanceof MenuItem candidate && title.equals(candidate.getTitle()))
-                    .map(MenuItem.class::cast)
-                    .findFirst();
         }
 
         /** The app menu's item with the shortcut ⌘ and {@code key}: JavaFX's Quit (⌘Q) or Hide (⌘H). */
