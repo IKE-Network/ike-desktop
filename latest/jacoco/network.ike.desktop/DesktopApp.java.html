@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DesktopApp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">DesktopApp.java</span></div><h1>DesktopApp.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+
+import javafx.scene.image.Image;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * An IKE desktop application as its menus and About box need it: its name, what its build recorded, the
+ * page Help's Getting started opens, what Settings… and Quit do, and its icons.
+ *
+ * @param name           the application's name: the app menu's title on macOS, and the About box's
+ * @param build          what its build recorded, shown in the About box
+ * @param gettingStarted the page Help's Getting started opens in the browser
+ * @param settings       what Settings… does; without settings there is no Settings…
+ * @param quit           what Quit does
+ * @param icons          the application's icons, smallest first; the About box shows the largest
+ * @param inBrowser      whether it runs in a web browser, where windows cannot be closed, minimized or
+ *                       placed from a menu
+ */
+public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optional&lt;Runnable&gt; settings,
+                         Runnable quit, List&lt;Image&gt; icons, boolean inBrowser) {
+
+    /**
+     * Checks the values.
+     *
+     * @param name           the name
+     * @param build          what its build recorded
+     * @param gettingStarted the getting-started page
+     * @param settings       what Settings… does, if there are settings
+     * @param quit           what Quit does
+     * @param icons          the icons
+     * @param inBrowser      whether it runs in a web browser
+     */
+<span class="fc" id="L37">    public DesktopApp {</span>
+<span class="fc" id="L38">        Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L39">        Objects.requireNonNull(build, &quot;build&quot;);</span>
+<span class="fc" id="L40">        Objects.requireNonNull(gettingStarted, &quot;gettingStarted&quot;);</span>
+<span class="fc" id="L41">        Objects.requireNonNull(settings, &quot;settings&quot;);</span>
+<span class="fc" id="L42">        Objects.requireNonNull(quit, &quot;quit&quot;);</span>
+<span class="fc" id="L43">        icons = List.copyOf(icons);</span>
+<span class="fc" id="L44">    }</span>
+
+    /**
+     * An application with no settings and no icons, whose Quit closes every window and then exits
+     * ({@link StandardMenus#quit()}).
+     *
+     * @param name           its name
+     * @param build          what its build recorded
+     * @param gettingStarted the page Help's Getting started opens
+     * @return the application
+     */
+    public static DesktopApp of(String name, BuildInfo build, URI gettingStarted) {
+<span class="fc" id="L56">        return new DesktopApp(name, build, gettingStarted, Optional.empty(), StandardMenus::quit, List.of(), false);</span>
+    }
+
+    /**
+     * The same application, with settings.
+     *
+     * @param action what Settings… does
+     * @return the application
+     */
+    public DesktopApp withSettings(Runnable action) {
+<span class="fc" id="L66">        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons, inBrowser);</span>
+    }
+
+    /**
+     * The same application, quitting its own way.
+     *
+     * @param action what Quit does
+     * @return the application
+     */
+    public DesktopApp withQuit(Runnable action) {
+<span class="fc" id="L76">        return new DesktopApp(name, build, gettingStarted, settings, action, icons, inBrowser);</span>
+    }
+
+    /**
+     * The same application, with icons.
+     *
+     * @param images its icons, smallest first
+     * @return the application
+     */
+    public DesktopApp withIcons(List&lt;Image&gt; images) {
+<span class="fc" id="L86">        return new DesktopApp(name, build, gettingStarted, settings, quit, images, inBrowser);</span>
+    }
+
+    /**
+     * The same application, running in a web browser or not.
+     *
+     * @param browser whether it runs in a web browser
+     * @return the application
+     */
+    public DesktopApp runningInBrowser(boolean browser) {
+<span class="nc" id="L96">        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

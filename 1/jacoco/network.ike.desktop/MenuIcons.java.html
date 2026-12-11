@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MenuIcons.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">MenuIcons.java</span></div><h1>MenuIcons.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+
+import javafx.application.ColorScheme;
+import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.control.MenuItem;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.image.PixelFormat;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
+import javafx.scene.transform.Transform;
+import javafx.stage.Screen;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.zip.CRC32;
+import java.util.zip.DeflaterOutputStream;
+
+/**
+ * Shows the glyphs of commands ({@link Glyph}) in the menus of macOS, where the screen's menu bar is the
+ * system's and its menus have a picture beside each command.
+ *
+ * &lt;p&gt;JavaFX hands a menu item's picture to macOS when the item's graphic is an image, and gives it the
+ * image's own pixel scale, so a picture is sharp on a Retina screen only when its image was loaded at twice
+ * the size. JavaFX loads an image at that scale from a file named {@code …@2x.png} beside the plain one, and
+ * in no other way. So each glyph is drawn once at both sizes into a folder of its own for this run, and
+ * loaded from there.
+ *
+ * &lt;p&gt;macOS draws these pictures as they are: it does not recolour them as it does its own symbols. So a
+ * glyph is drawn dark for a light menu and light for a dark one, and every menu is given the other set when
+ * the system's appearance changes. Under the highlight of the command the pointer is on, a glyph keeps its
+ * colour.
+ *
+ * &lt;p&gt;Nothing here is needed for a menu to work: a glyph that cannot be drawn or loaded is logged once and
+ * left out.
+ */
+final class MenuIcons {
+
+<span class="fc" id="L55">    private static final System.Logger LOG = System.getLogger(MenuIcons.class.getName());</span>
+
+    /** The key a command keeps its {@link Glyph} under. */
+    private static final String GLYPH = &quot;network.ike.desktop.glyph&quot;;
+
+    /** The colour of a menu's text, which the glyph beside it shares: nearly black, or nearly white. */
+<span class="fc" id="L61">    private static final Color ON_LIGHT = Color.color(0, 0, 0, 0.85);</span>
+<span class="fc" id="L62">    private static final Color ON_DARK = Color.color(1, 1, 1, 0.85);</span>
+
+    /** The loaded images, by glyph and appearance. */
+<span class="fc" id="L65">    private static final Map&lt;String, Image&gt; IMAGES = new HashMap&lt;&gt;();</span>
+
+    /** The commands that show a glyph now, to be given the other set when the appearance changes. */
+<span class="fc" id="L68">    private static final Set&lt;MenuItem&gt; SHOWING = Collections.newSetFromMap(new WeakHashMap&lt;&gt;());</span>
+
+    /** What else follows the appearance: the app menu's items, which are not JavaFX menu items. */
+<span class="fc" id="L71">    private static final List&lt;Runnable&gt; FOLLOWERS = new ArrayList&lt;&gt;();</span>
+
+    private static Path folder;
+    private static boolean following;
+    private static boolean failed;
+
+    private MenuIcons() {
+    }
+
+    /**
+     * Whether menus show glyphs here: on macOS, where the menu bar is the system's. In the menus drawn in a
+     * window on Windows and Linux, the commands have none.
+     *
+     * @return whether a command marked with a glyph shows it
+     */
+    static boolean inMenus() {
+<span class="fc" id="L87">        return System.getProperty(&quot;os.name&quot;, &quot;&quot;).startsWith(&quot;Mac&quot;);</span>
+    }
+
+    /**
+     * Gives a command its glyph, and shows it where menus have glyphs.
+     *
+     * @param item  the command
+     * @param glyph its glyph
+     * @param &lt;T&gt;   the kind of menu item
+     * @return the command
+     */
+    static &lt;T extends MenuItem&gt; T mark(T item, Glyph glyph) {
+<span class="fc" id="L99">        item.getProperties().put(GLYPH, glyph);</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (inMenus()) {</span>
+<span class="fc" id="L101">            show(item);</span>
+        }
+<span class="fc" id="L103">        return item;</span>
+    }
+
+    /**
+     * The glyph a command was given.
+     *
+     * @param item the command
+     * @return its glyph, or {@code null} when it has none
+     */
+    static Glyph glyphOf(MenuItem item) {
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        return item.getProperties().get(GLYPH) instanceof Glyph glyph ? glyph : null;</span>
+    }
+
+    /**
+     * Shows a command's glyph beside it, for the system's appearance as it is now.
+     *
+     * @param item a command that was given a glyph; any other is left as it is
+     */
+    static void show(MenuItem item) {
+<span class="fc" id="L122">        Glyph glyph = glyphOf(item);</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">        Image image = glyph == null ? null : image(glyph, dark());</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (image == null) {</span>
+<span class="nc" id="L125">            return;</span>
+        }
+        // A new view each time: JavaFX hands macOS the picture when the graphic changes, not when the
+        // image inside a view does.
+<span class="fc" id="L129">        item.setGraphic(new ImageView(image));</span>
+<span class="fc" id="L130">        SHOWING.add(item);</span>
+<span class="fc" id="L131">        followAppearance();</span>
+<span class="fc" id="L132">    }</span>
+
+    /**
+     * Runs something each time the system's appearance changes, after the menus' glyphs are redrawn.
+     *
+     * @param action what to run, on the JavaFX application thread
+     */
+    static void whenAppearanceChanges(Runnable action) {
+<span class="nc" id="L140">        FOLLOWERS.add(action);</span>
+<span class="nc" id="L141">        followAppearance();</span>
+<span class="nc" id="L142">    }</span>
+
+    /**
+     * Whether the system's menus are dark now.
+     *
+     * @return whether to draw glyphs light
+     */
+    static boolean dark() {
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">        return Platform.getPreferences().getColorScheme() == ColorScheme.DARK;</span>
+    }
+
+    /**
+     * How many pixels to a point the glyphs of the app menu are drawn at: 2 where a screen is a Retina
+     * screen, as JavaFX chooses for the images it loads.
+     *
+     * @return 1 or 2
+     */
+    static int scale() {
+<span class="pc bpc" id="L160" title="2 of 4 branches missed.">        return Screen.getScreens().stream().anyMatch(screen -&gt; screen.getOutputScaleX() &gt;= 1.5) ? 2 : 1;</span>
+    }
+
+    private static void followAppearance() {
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (following) {</span>
+<span class="fc" id="L165">            return;</span>
+        }
+<span class="fc" id="L167">        following = true;</span>
+<span class="fc" id="L168">        Platform.getPreferences().colorSchemeProperty().addListener((observable, was, now) -&gt; {</span>
+<span class="nc" id="L169">            List.copyOf(SHOWING).forEach(MenuIcons::show);</span>
+<span class="nc" id="L170">            List.copyOf(FOLLOWERS).forEach(Runnable::run);</span>
+<span class="nc" id="L171">        });</span>
+<span class="fc" id="L172">    }</span>
+
+    /**
+     * A glyph as an image a menu item can show: {@link Glyph#SIZE} points wide and high, and at twice the
+     * pixels where the screen has them.
+     *
+     * @param glyph the glyph
+     * @param dark  whether the menu is dark, and the glyph so drawn light
+     * @return the image, or {@code null} when it could not be made, which is logged once
+     */
+    static Image image(Glyph glyph, boolean dark) {
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        String key = glyph.getClass().getName() + &quot;.&quot; + glyph.name() + (dark ? &quot;-dark&quot; : &quot;-light&quot;);</span>
+<span class="fc" id="L184">        Image known = IMAGES.get(key);</span>
+<span class="pc bpc" id="L185" title="1 of 4 branches missed.">        if (known != null || failed) {</span>
+<span class="fc" id="L186">            return known;</span>
+        }
+        try {
+            // Named by number: a glyph's own name may hold what a file name cannot.
+<span class="fc" id="L190">            String name = &quot;glyph-&quot; + IMAGES.size();</span>
+<span class="fc" id="L191">            Path plain = folder().resolve(name + &quot;.png&quot;);</span>
+<span class="fc" id="L192">            write(plain, png(render(glyph, dark, 1)));</span>
+<span class="fc" id="L193">            write(folder().resolve(name + &quot;@2x.png&quot;), png(render(glyph, dark, 2)));</span>
+<span class="fc" id="L194">            Image image = new Image(plain.toUri().toString());</span>
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            if (image.isError()) {</span>
+<span class="nc" id="L196">                throw new IllegalStateException(&quot;could not load &quot; + plain, image.getException());</span>
+            }
+<span class="fc" id="L198">            IMAGES.put(key, image);</span>
+<span class="fc" id="L199">            return image;</span>
+<span class="nc" id="L200">        } catch (RuntimeException failure) {</span>
+<span class="nc" id="L201">            failed = true;</span>
+<span class="nc" id="L202">            LOG.log(System.Logger.Level.WARNING,</span>
+<span class="nc" id="L203">                    &quot;The menus are shown without pictures: the one for &quot; + glyph.name() + &quot; could not be made&quot;, failure);</span>
+<span class="nc" id="L204">            return null;</span>
+        }
+    }
+
+    /**
+     * A glyph's pixels for a menu item that is not JavaFX's: the app menu's.
+     *
+     * @param glyph the glyph
+     * @param dark  whether the menu is dark
+     * @param scale how many pixels to a point: 1, or 2 for a Retina screen
+     * @return the pixels row by row, each alpha, red, green and blue with the colours multiplied by the
+     *         alpha, {@code SIZE * scale} to a row
+     */
+    static int[] pixels(Glyph glyph, boolean dark, int scale) {
+<span class="fc" id="L218">        WritableImage image = render(glyph, dark, scale);</span>
+<span class="fc" id="L219">        int side = Glyph.SIZE * scale;</span>
+<span class="fc" id="L220">        int[] pixels = new int[side * side];</span>
+<span class="fc" id="L221">        image.getPixelReader().getPixels(0, 0, side, side, PixelFormat.getIntArgbPreInstance(), pixels, 0, side);</span>
+<span class="fc" id="L222">        return pixels;</span>
+    }
+
+    /**
+     * Draws a glyph. On the JavaFX application thread, as every snapshot is.
+     *
+     * @param glyph the glyph
+     * @param dark  whether the menu is dark
+     * @param scale how many pixels to a point
+     * @return the picture, {@code SIZE * scale} pixels wide and high
+     */
+    static WritableImage render(Glyph glyph, boolean dark, int scale) {
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        Node node = glyph.draw(dark ? ON_DARK : ON_LIGHT);</span>
+<span class="fc" id="L235">        SnapshotParameters parameters = new SnapshotParameters();</span>
+<span class="fc" id="L236">        parameters.setFill(Color.TRANSPARENT);</span>
+<span class="fc" id="L237">        parameters.setTransform(Transform.scale(scale, scale));</span>
+<span class="fc" id="L238">        parameters.setViewport(new Rectangle2D(0, 0, Glyph.SIZE * scale, Glyph.SIZE * scale));</span>
+<span class="fc" id="L239">        return node.snapshot(parameters, new WritableImage(Glyph.SIZE * scale, Glyph.SIZE * scale));</span>
+    }
+
+    private static Path folder() {
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (folder == null) {</span>
+            try {
+<span class="fc" id="L245">                folder = Files.createTempDirectory(&quot;ike-menu-glyphs&quot;);</span>
+<span class="fc" id="L246">                folder.toFile().deleteOnExit();</span>
+<span class="fc" id="L247">                LOG.log(System.Logger.Level.INFO, &quot;The menus show a glyph beside each command, drawn for a {0} menu &quot;</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">                        + &quot;bar at {1} to a point, from {2}&quot;, dark() ? &quot;dark&quot; : &quot;light&quot;,</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">                        scale() == 1 ? &quot;1 pixel&quot; : &quot;2 pixels&quot;, folder);</span>
+<span class="nc" id="L250">            } catch (IOException failure) {</span>
+<span class="nc" id="L251">                throw new UncheckedIOException(failure);</span>
+<span class="fc" id="L252">            }</span>
+        }
+<span class="fc" id="L254">        return folder;</span>
+    }
+
+    private static void write(Path file, byte[] bytes) {
+        try {
+<span class="fc" id="L259">            Files.write(file, bytes);</span>
+            // Registered after its folder, so deleted before it when the application quits.
+<span class="fc" id="L261">            file.toFile().deleteOnExit();</span>
+<span class="nc" id="L262">        } catch (IOException failure) {</span>
+<span class="nc" id="L263">            throw new UncheckedIOException(failure);</span>
+<span class="fc" id="L264">        }</span>
+<span class="fc" id="L265">    }</span>
+
+    /**
+     * An image as a PNG file's bytes: eight bits each of red, green, blue and alpha, rows unfiltered. Written
+     * here, in a few lines, so that drawing a menu's pictures does not load the desktop toolkit that Java's
+     * own image writer belongs to.
+     *
+     * @param image the image
+     * @return the file's bytes
+     */
+    static byte[] png(Image image) {
+<span class="fc" id="L276">        int width = (int) image.getWidth();</span>
+<span class="fc" id="L277">        int height = (int) image.getHeight();</span>
+<span class="fc" id="L278">        PixelReader reader = image.getPixelReader();</span>
+        try {
+<span class="fc" id="L280">            ByteArrayOutputStream rows = new ByteArrayOutputStream();</span>
+<span class="fc" id="L281">            try (DeflaterOutputStream packed = new DeflaterOutputStream(rows)) {</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">                for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc" id="L283">                    packed.write(0);</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">                    for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L285">                        int argb = reader.getArgb(x, y);</span>
+<span class="fc" id="L286">                        packed.write(argb &gt;&gt; 16);</span>
+<span class="fc" id="L287">                        packed.write(argb &gt;&gt; 8);</span>
+<span class="fc" id="L288">                        packed.write(argb);</span>
+<span class="fc" id="L289">                        packed.write(argb &gt;&gt;&gt; 24);</span>
+                    }
+                }
+            }
+<span class="fc" id="L293">            ByteArrayOutputStream header = new ByteArrayOutputStream();</span>
+<span class="fc" id="L294">            DataOutputStream fields = new DataOutputStream(header);</span>
+<span class="fc" id="L295">            fields.writeInt(width);</span>
+<span class="fc" id="L296">            fields.writeInt(height);</span>
+            // Bit depth 8, colour type 6 (red, green, blue, alpha), then the only compression, filter and
+            // interlace methods there are, the last being none.
+<span class="fc" id="L299">            fields.write(new byte[] {8, 6, 0, 0, 0});</span>
+
+<span class="fc" id="L301">            ByteArrayOutputStream file = new ByteArrayOutputStream();</span>
+<span class="fc" id="L302">            file.write(new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'});</span>
+<span class="fc" id="L303">            chunk(file, &quot;IHDR&quot;, header.toByteArray());</span>
+<span class="fc" id="L304">            chunk(file, &quot;IDAT&quot;, rows.toByteArray());</span>
+<span class="fc" id="L305">            chunk(file, &quot;IEND&quot;, new byte[0]);</span>
+<span class="fc" id="L306">            return file.toByteArray();</span>
+<span class="nc" id="L307">        } catch (IOException failure) {</span>
+<span class="nc" id="L308">            throw new UncheckedIOException(failure);</span>
+        }
+    }
+
+    private static void chunk(ByteArrayOutputStream file, String type, byte[] data) throws IOException {
+<span class="fc" id="L313">        byte[] name = type.getBytes(StandardCharsets.US_ASCII);</span>
+<span class="fc" id="L314">        CRC32 check = new CRC32();</span>
+<span class="fc" id="L315">        check.update(name);</span>
+<span class="fc" id="L316">        check.update(data);</span>
+<span class="fc" id="L317">        DataOutputStream out = new DataOutputStream(file);</span>
+<span class="fc" id="L318">        out.writeInt(data.length);</span>
+<span class="fc" id="L319">        out.write(name);</span>
+<span class="fc" id="L320">        out.write(data);</span>
+<span class="fc" id="L321">        out.writeInt((int) check.getValue());</span>
+<span class="fc" id="L322">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

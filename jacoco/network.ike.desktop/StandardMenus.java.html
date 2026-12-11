@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StandardMenus.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">StandardMenus.java</span></div><h1>StandardMenus.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+
+import javafx.application.Platform;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
+
+import java.io.IOException;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/**
+ * The menu bar every window of an IKE desktop application has, defined once, so each window offers the same
+ * menus in the same order on every platform: in the window on Windows and Linux, and in the screen's menu bar
+ * on macOS, which the window in front supplies.
+ * &lt;ul&gt;
+ *   &lt;li&gt;File: the window's own commands, Close Window, Settings… and the application's other settings, and
+ *       Quit;&lt;/li&gt;
+ *   &lt;li&gt;Edit: Undo, Redo, Cut, Copy, Paste and Select All, on the text that has the focus;&lt;/li&gt;
+ *   &lt;li&gt;the application's own menus, View first;&lt;/li&gt;
+ *   &lt;li&gt;Window: the macOS Window menu ({@link WindowMenu});&lt;/li&gt;
+ *   &lt;li&gt;Help: Getting started, the application's own help, and About.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Each command has a glyph ({@link Glyph}), which the menus of macOS show beside it as the system's own menus
+ * do; the menus drawn in a window on Windows and Linux leave it out.
+ *
+ * &lt;p&gt;On macOS, About, Settings and Quit go in the app menu instead, the one named after the application, as
+ * on every Mac app: {@link MacAppMenu} puts them there once the first window is shown, and each menu bar then
+ * drops its own. Elsewhere, and on a Mac where the app menu cannot be reached, About is in Help and Settings
+ * and Quit are in File.
+ */
+public final class StandardMenus {
+
+    /** The key About, Settings and Quit are marked with, the commands that go in the app menu on macOS. */
+    static final String APP_COMMAND = &quot;network.ike.desktop.appCommand&quot;;
+
+    /** The key an Edit item keeps its {@link TextCommand} under, for the menu to enable it as it opens. */
+    private static final String TEXT_COMMAND = &quot;network.ike.desktop.textCommand&quot;;
+
+    private StandardMenus() {
+    }
+
+    /**
+     * Starts the menu bar of a window.
+     *
+     * @param stage the window the menu bar is for, which Close Window and the dialogs act on; {@code null}
+     *              for a page shown before the application has a window of its own
+     * @param app   the application
+     * @return the menu bar's builder
+     */
+    public static Builder menuBar(Stage stage, DesktopApp app) {
+<span class="fc" id="L65">        return new Builder(stage, app);</span>
+    }
+
+    /**
+     * Builds a window's menu bar: what it holds besides the standard commands.
+     */
+    public static final class Builder {
+
+        private final Stage stage;
+        private final DesktopApp app;
+<span class="fc" id="L75">        private final List&lt;MenuItem&gt; fileItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L76">        private final List&lt;MenuItem&gt; settingsItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L77">        private final List&lt;Menu&gt; menus = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L78">        private final List&lt;MenuItem&gt; helpItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L79">        private boolean edit = true;</span>
+<span class="fc" id="L80">        private boolean listed = true;</span>
+
+<span class="fc" id="L82">        private Builder(Stage stage, DesktopApp app) {</span>
+<span class="fc" id="L83">            this.stage = stage;</span>
+<span class="fc" id="L84">            this.app = app;</span>
+<span class="fc" id="L85">        }</span>
+
+        /**
+         * The window's own commands, first in File.
+         *
+         * @param items the commands
+         * @return this builder
+         */
+        public Builder fileItems(List&lt;? extends MenuItem&gt; items) {
+<span class="fc" id="L94">            fileItems.addAll(items);</span>
+<span class="fc" id="L95">            return this;</span>
+        }
+
+        /**
+         * The application's settings other than Settings…, after it in File. They stay in File on macOS.
+         *
+         * @param items the commands
+         * @return this builder
+         */
+        public Builder settingsItems(List&lt;? extends MenuItem&gt; items) {
+<span class="fc" id="L105">            settingsItems.addAll(items);</span>
+<span class="fc" id="L106">            return this;</span>
+        }
+
+        /**
+         * The application's own menus, after Edit and before Window: View first, as on every Mac app.
+         *
+         * @param own the menus
+         * @return this builder
+         */
+        public Builder menus(List&lt;Menu&gt; own) {
+<span class="fc" id="L116">            menus.addAll(own);</span>
+<span class="fc" id="L117">            return this;</span>
+        }
+
+        /**
+         * The application's own help, after Getting started.
+         *
+         * @param items the commands
+         * @return this builder
+         */
+        public Builder helpItems(List&lt;? extends MenuItem&gt; items) {
+<span class="fc" id="L127">            helpItems.addAll(items);</span>
+<span class="fc" id="L128">            return this;</span>
+        }
+
+        /**
+         * Leaves Edit out, for a page that has no text to edit yet.
+         *
+         * @return this builder
+         */
+        public Builder withoutEdit() {
+<span class="fc" id="L137">            edit = false;</span>
+<span class="fc" id="L138">            return this;</span>
+        }
+
+        /**
+         * Leaves the window out of the Window menus, and gives it none: a page shown before the application
+         * has its windows.
+         *
+         * @return this builder
+         */
+        public Builder unlisted() {
+<span class="fc" id="L148">            listed = false;</span>
+<span class="fc" id="L149">            return this;</span>
+        }
+
+        /**
+         * Builds the menu bar, set to use the system's menu bar where the platform has one, and lists the
+         * window in every window's Window menu.
+         *
+         * @return the menu bar, to be put at the top of the window
+         */
+        public MenuBar build() {
+<span class="pc bpc" id="L159" title="1 of 4 branches missed.">            boolean windowMenu = listed &amp;&amp; stage != null;</span>
+<span class="fc" id="L160">            MenuBar menuBar = new MenuBar(fileMenu());</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">            if (edit) {</span>
+<span class="fc" id="L162">                menuBar.getMenus().add(editMenu(stage));</span>
+            }
+<span class="fc" id="L164">            menuBar.getMenus().addAll(menus);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (windowMenu) {</span>
+<span class="fc" id="L166">                menuBar.getMenus().add(new Menu(WindowMenu.TITLE));</span>
+            }
+<span class="fc" id="L168">            menuBar.getMenus().add(helpMenu());</span>
+<span class="fc" id="L169">            menuBar.setUseSystemMenuBar(true);</span>
+<span class="pc" id="L170">            MacAppMenu.whenInstalled(() -&gt; withoutAppCommands(menuBar));</span>
+<span class="pc" id="L171">            MacAppMenu.installWhenShown(stage, app, () -&gt; AboutBox.show(frontWindow(stage), app));</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            if (windowMenu) {</span>
+<span class="fc" id="L173">                WindowMenu.addStage(stage, menuBar, app.inBrowser());</span>
+            }
+<span class="fc" id="L175">            return menuBar;</span>
+        }
+
+        /**
+         * File: the window's own commands, Close Window, the settings, and Quit. On macOS Settings and Quit
+         * leave for the app menu.
+         */
+        private Menu fileMenu() {
+<span class="fc" id="L183">            Menu file = new Menu(&quot;File&quot;);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            if (!fileItems.isEmpty()) {</span>
+<span class="fc" id="L185">                file.getItems().addAll(fileItems);</span>
+<span class="fc" id="L186">                file.getItems().add(new SeparatorMenuItem());</span>
+            }
+<span class="fc" id="L188">            MenuItem closeWindow = StandardGlyph.CLOSE.on(new MenuItem(&quot;Close Window&quot;));</span>
+<span class="fc" id="L189">            closeWindow.setAccelerator(new KeyCodeCombination(KeyCode.W, KeyCombination.SHORTCUT_DOWN));</span>
+            // The request the window's close button makes, so the window does what it does then.
+<span class="fc" id="L191">            closeWindow.setOnAction(event -&gt; stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));</span>
+<span class="pc bpc" id="L192" title="1 of 4 branches missed.">            closeWindow.setDisable(app.inBrowser() || stage == null);</span>
+<span class="fc" id="L193">            file.getItems().add(closeWindow);</span>
+
+<span class="fc" id="L195">            List&lt;MenuItem&gt; settings = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L196">            app.settings().ifPresent(action -&gt; {</span>
+<span class="fc" id="L197">                MenuItem item = StandardGlyph.SETTINGS.on(appCommand(new MenuItem(&quot;Settings…&quot;)));</span>
+<span class="fc" id="L198">                item.setAccelerator(new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN));</span>
+<span class="fc" id="L199">                item.setOnAction(event -&gt; action.run());</span>
+<span class="fc" id="L200">                settings.add(item);</span>
+<span class="fc" id="L201">            });</span>
+<span class="fc" id="L202">            settings.addAll(settingsItems);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!settings.isEmpty()) {</span>
+<span class="fc" id="L204">                file.getItems().add(new SeparatorMenuItem());</span>
+<span class="fc" id="L205">                file.getItems().addAll(settings);</span>
+            }
+
+<span class="fc" id="L208">            MenuItem quit = StandardGlyph.QUIT.on(appCommand(new MenuItem(&quot;Quit&quot;)));</span>
+<span class="fc" id="L209">            quit.setAccelerator(new KeyCodeCombination(KeyCode.Q, KeyCombination.SHORTCUT_DOWN));</span>
+<span class="fc" id="L210">            quit.setOnAction(event -&gt; app.quit().run());</span>
+<span class="fc" id="L211">            file.getItems().addAll(new SeparatorMenuItem(), quit);</span>
+<span class="fc" id="L212">            return file;</span>
+        }
+
+        /** Help: Getting started, the application's own help, and About, which on macOS leaves for the app menu. */
+        private Menu helpMenu() {
+<span class="fc" id="L217">            MenuItem gettingStarted = StandardGlyph.GETTING_STARTED.on(new MenuItem(&quot;Getting started&quot;));</span>
+<span class="pc" id="L218">            gettingStarted.setOnAction(event -&gt; open(app.gettingStarted()));</span>
+<span class="fc" id="L219">            MenuItem about = StandardGlyph.ABOUT.on(appCommand(new MenuItem(&quot;About &quot; + app.name())));</span>
+<span class="pc" id="L220">            about.setOnAction(event -&gt; AboutBox.show(frontWindow(stage), app));</span>
+<span class="fc" id="L221">            Menu help = new Menu(&quot;Help&quot;);</span>
+<span class="fc" id="L222">            help.getItems().add(gettingStarted);</span>
+<span class="fc" id="L223">            help.getItems().addAll(helpItems);</span>
+<span class="fc" id="L224">            help.getItems().addAll(new SeparatorMenuItem(), about);</span>
+<span class="fc" id="L225">            return help;</span>
+        }
+    }
+
+    /**
+     * Quits the way a person closing each window would: asks every window to close, as its close button
+     * does, so each can save or ask, and then exits.
+     */
+    public static void quit() {
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        for (Window window : List.copyOf(Window.getWindows())) {</span>
+<span class="nc bnc" id="L235" title="All 2 branches missed.">            if (window instanceof Stage stage) {</span>
+<span class="nc" id="L236">                stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));</span>
+<span class="nc" id="L237">                stage.close();</span>
+            }
+<span class="nc" id="L239">        }</span>
+<span class="nc" id="L240">        Platform.exit();</span>
+<span class="nc" id="L241">    }</span>
+
+    /**
+     * Opens a page in the system's browser, without waiting for it.
+     *
+     * @param page the page
+     */
+    public static void open(URI page) {
+<span class="nc" id="L249">        String system = System.getProperty(&quot;os.name&quot;, &quot;&quot;).toLowerCase(Locale.ROOT);</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">        List&lt;String&gt; command = system.startsWith(&quot;mac&quot;) ? List.of(&quot;open&quot;, page.toString())</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">                : system.startsWith(&quot;windows&quot;) ? List.of(&quot;rundll32&quot;, &quot;url.dll,FileProtocolHandler&quot;, page.toString())</span>
+<span class="nc" id="L252">                : List.of(&quot;xdg-open&quot;, page.toString());</span>
+<span class="nc" id="L253">        Thread.ofVirtual().name(&quot;open-&quot; + page.getHost()).start(() -&gt; {</span>
+            try {
+<span class="nc" id="L255">                new ProcessBuilder(command).inheritIO().start();</span>
+<span class="nc" id="L256">            } catch (IOException failure) {</span>
+<span class="nc" id="L257">                System.getLogger(StandardMenus.class.getName())</span>
+<span class="nc" id="L258">                        .log(System.Logger.Level.WARNING, &quot;Could not open &quot; + page, failure);</span>
+<span class="nc" id="L259">            }</span>
+<span class="nc" id="L260">        });</span>
+<span class="nc" id="L261">    }</span>
+
+    /** Marks About, Settings and Quit, which go in the app menu on macOS. */
+    static MenuItem appCommand(MenuItem item) {
+<span class="fc" id="L265">        item.getProperties().put(APP_COMMAND, true);</span>
+<span class="fc" id="L266">        return item;</span>
+    }
+
+    /**
+     * Takes About, Settings and Quit out of a menu bar, once the macOS app menu has them, with the
+     * separators that set them apart.
+     *
+     * @param menuBar a standard menu bar
+     */
+    static void withoutAppCommands(MenuBar menuBar) {
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        for (Menu menu : menuBar.getMenus()) {</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            if (menu.getItems().removeIf(item -&gt; item.getProperties().containsKey(APP_COMMAND))) {</span>
+<span class="fc" id="L278">                List&lt;MenuItem&gt; items = menu.getItems();</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                for (int index = items.size() - 1; index &gt;= 0; index--) {</span>
+<span class="fc bfc" id="L280" title="All 4 branches covered.">                    boolean separatesNothing = index == 0 || index == items.size() - 1</span>
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">                            || items.get(index - 1) instanceof SeparatorMenuItem;</span>
+<span class="fc bfc" id="L282" title="All 4 branches covered.">                    if (items.get(index) instanceof SeparatorMenuItem &amp;&amp; separatesNothing) {</span>
+<span class="fc" id="L283">                        items.remove(index);</span>
+                    }
+                }
+            }
+<span class="fc" id="L287">        }</span>
+<span class="fc" id="L288">    }</span>
+
+    /**
+     * Edit: the text commands, each enabled when the menu opens if it applies to the text field or area
+     * that has the focus. No shortcuts: the text controls have their own, and the menu bar on macOS would
+     * take them first.
+     *
+     * @param stage the window the menu bar is for
+     * @return the menu
+     */
+    static Menu editMenu(Stage stage) {
+<span class="fc" id="L299">        Menu edit = new Menu(&quot;Edit&quot;);</span>
+<span class="fc" id="L300">        edit.getItems().addAll(</span>
+<span class="fc" id="L301">                textCommand(stage, StandardGlyph.UNDO, &quot;Undo&quot;, TextInputControl::isUndoable, TextInputControl::undo),</span>
+<span class="fc" id="L302">                textCommand(stage, StandardGlyph.REDO, &quot;Redo&quot;, TextInputControl::isRedoable, TextInputControl::redo),</span>
+                new SeparatorMenuItem(),
+<span class="pc bpc" id="L304" title="1 of 4 branches missed.">                textCommand(stage, StandardGlyph.CUT, &quot;Cut&quot;, text -&gt; text.isEditable() &amp;&amp; hasSelection(text), TextInputControl::cut),</span>
+<span class="fc" id="L305">                textCommand(stage, StandardGlyph.COPY, &quot;Copy&quot;, StandardMenus::hasSelection, TextInputControl::copy),</span>
+<span class="fc" id="L306">                textCommand(stage, StandardGlyph.PASTE, &quot;Paste&quot;, TextInputControl::isEditable, TextInputControl::paste),</span>
+                new SeparatorMenuItem(),
+<span class="fc bfc" id="L308" title="All 2 branches covered.">                textCommand(stage, StandardGlyph.SELECT_ALL, &quot;Select All&quot;, text -&gt; text.getLength() &gt; 0, TextInputControl::selectAll));</span>
+<span class="pc" id="L309">        edit.setOnShowing(event -&gt; enableTextCommands(edit, stage));</span>
+<span class="fc" id="L310">        return edit;</span>
+    }
+
+    /**
+     * Enables each Edit command that applies to the focused text, and disables the others.
+     *
+     * @param edit  the Edit menu
+     * @param stage the window the menu bar is for
+     */
+    static void enableTextCommands(Menu edit, Stage stage) {
+<span class="fc" id="L320">        Optional&lt;TextInputControl&gt; focused = focusedText(stage);</span>
+<span class="fc" id="L321">        edit.getItems().forEach(item -&gt; {</span>
+<span class="fc bfc" id="L322" title="All 2 branches covered.">            if (item.getProperties().get(TEXT_COMMAND) instanceof TextCommand command) {</span>
+<span class="fc" id="L323">                item.setDisable(focused.filter(command.applies()).isEmpty());</span>
+            }
+<span class="fc" id="L325">        });</span>
+<span class="fc" id="L326">    }</span>
+
+    /** An Edit command: when it applies to a text field or area, and what it does to it. */
+<span class="fc" id="L329">    private record TextCommand(Predicate&lt;TextInputControl&gt; applies, Consumer&lt;TextInputControl&gt; action) {</span>
+    }
+
+    private static MenuItem textCommand(Stage stage, Glyph glyph, String name,
+                                        Predicate&lt;TextInputControl&gt; applies, Consumer&lt;TextInputControl&gt; action) {
+<span class="fc" id="L334">        MenuItem item = glyph.on(new MenuItem(name));</span>
+<span class="fc" id="L335">        item.getProperties().put(TEXT_COMMAND, new TextCommand(applies, action));</span>
+<span class="fc" id="L336">        item.setOnAction(event -&gt; focusedText(stage).filter(applies).ifPresent(action));</span>
+<span class="fc" id="L337">        item.setDisable(true);</span>
+<span class="fc" id="L338">        return item;</span>
+    }
+
+    private static boolean hasSelection(TextInputControl text) {
+<span class="fc bfc" id="L342" title="All 2 branches covered.">        return text.getSelection().getLength() &gt; 0;</span>
+    }
+
+    /**
+     * The text field or area that has the focus in the window in front, or, when no window is, in the menu
+     * bar's own window.
+     */
+    private static Optional&lt;TextInputControl&gt; focusedText(Stage stage) {
+<span class="fc" id="L350">        Window window = frontWindow(stage);</span>
+<span class="pc bpc" id="L351" title="2 of 4 branches missed.">        if (window == null || window.getScene() == null) {</span>
+<span class="nc" id="L352">            return Optional.empty();</span>
+        }
+<span class="pc bpc" id="L354" title="1 of 2 branches missed.">        return window.getScene().getFocusOwner() instanceof TextInputControl text ? Optional.of(text) : Optional.empty();</span>
+    }
+
+    /**
+     * The window in front: the stage that has the focus, or {@code fallback} when none has. A menu's popup is
+     * not a stage, so it never counts as the window in front.
+     *
+     * @param fallback the window to use when none has the focus; may be {@code null}
+     * @return the window
+     */
+    static Window frontWindow(Stage fallback) {
+<span class="fc" id="L365">        return Window.getWindows().stream()</span>
+<span class="pc bpc" id="L366" title="2 of 4 branches missed.">                .filter(candidate -&gt; candidate instanceof Stage &amp;&amp; candidate.isFocused())</span>
+<span class="fc" id="L367">                .findFirst()</span>
+<span class="fc" id="L368">                .orElse(fallback);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

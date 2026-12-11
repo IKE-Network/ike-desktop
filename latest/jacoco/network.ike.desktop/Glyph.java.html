@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Glyph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">Glyph.java</span></div><h1>Glyph.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+
+import javafx.scene.Node;
+import javafx.scene.control.MenuItem;
+import javafx.scene.paint.Color;
+import org.kordamp.ikonli.Ikon;
+
+import java.util.Objects;
+
+/**
+ * The picture beside a command in a menu, as the menus of macOS have one beside each of theirs: shown there,
+ * and left out of the menus drawn in a window on Windows and Linux. The standard commands have theirs
+ * ({@link StandardGlyph}); an application gives its own commands one with {@link #of(String, Ikon)} or a
+ * drawing of its own.
+ *
+ * &lt;p&gt;A glyph is drawn in a square of {@link #SIZE} units, in one colour: dark for a light menu, light for a
+ * dark one. macOS draws it as it is, so it is drawn again when the system's appearance changes.
+ */
+public interface Glyph {
+
+    /** A glyph's width and height in a menu, in points. */
+    int SIZE = 16;
+
+    /**
+     * The glyph's name, which with its class tells it apart from every other glyph.
+     *
+     * @return the name
+     */
+    String name();
+
+    /**
+     * Draws the glyph, on the JavaFX application thread.
+     *
+     * @param color the one colour to draw it in
+     * @return a node {@link #SIZE} units wide and high
+     */
+    Node draw(Color color);
+
+    /**
+     * Gives a command this glyph: the command keeps it, and shows it where menus have pictures.
+     *
+     * @param item the command
+     * @param &lt;T&gt;  the kind of menu item
+     * @return the command
+     */
+    default &lt;T extends MenuItem&gt; T on(T item) {
+<span class="fc" id="L47">        return MenuIcons.mark(item, this);</span>
+    }
+
+    /**
+     * A glyph of an icon font: the Unicons line set's, to match the standard glyphs.
+     *
+     * @param name a name that tells it apart from the application's other glyphs
+     * @param ikon the icon
+     * @return the glyph
+     */
+    static Glyph of(String name, Ikon ikon) {
+<span class="fc" id="L58">        return new IkonGlyph(name, ikon);</span>
+    }
+
+    /**
+     * A glyph of an icon font.
+     *
+     * @param name its name
+     * @param ikon its icon
+     */
+    record IkonGlyph(String name, Ikon ikon) implements Glyph {
+
+        /**
+         * Checks the values.
+         *
+         * @param name its name
+         * @param ikon its icon
+         */
+<span class="fc" id="L75">        public IkonGlyph {</span>
+<span class="fc" id="L76">            Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L77">            Objects.requireNonNull(ikon, &quot;ikon&quot;);</span>
+<span class="fc" id="L78">        }</span>
+
+        @Override
+        public Node draw(Color color) {
+<span class="fc" id="L82">            return GlyphDrawings.fromFont(ikon, color);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
