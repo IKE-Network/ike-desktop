@@ -6,10 +6,12 @@ import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * An IKE desktop application as its menus and About box need it: its name, what its build recorded, the
- * page Help's Getting started opens, what Settings… and Quit do, and its icons.
+ * page Help's Getting started opens, what Settings… and Quit do, its icons, how it opens a page, and its
+ * own About box if it has one.
  *
  * @param name           the application's name: the app menu's title on macOS, and the About box's
  * @param build          what its build recorded, shown in the About box
@@ -19,9 +21,14 @@ import java.util.Optional;
  * @param icons          the application's icons, smallest first; the About box shows the largest
  * @param inBrowser      whether it runs in a web browser, where windows cannot be closed, minimized or
  *                       placed from a menu
+ * @param open           how it opens a page in a browser: Getting started's, and the IKE Network's from the
+ *                       About box
+ * @param about          what About does, for an application with an About box of its own; without one,
+ *                       About shows {@link AboutBox}
  */
 public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optional<Runnable> settings,
-                         Runnable quit, List<Image> icons, boolean inBrowser) {
+                         Runnable quit, List<Image> icons, boolean inBrowser, Consumer<URI> open,
+                         Optional<Runnable> about) {
 
     /**
      * Checks the values.
@@ -33,6 +40,8 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @param quit           what Quit does
      * @param icons          the icons
      * @param inBrowser      whether it runs in a web browser
+     * @param open           how it opens a page
+     * @param about          what About does, if the application has an About box of its own
      */
     public DesktopApp {
         Objects.requireNonNull(name, "name");
@@ -40,12 +49,15 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
         Objects.requireNonNull(gettingStarted, "gettingStarted");
         Objects.requireNonNull(settings, "settings");
         Objects.requireNonNull(quit, "quit");
+        Objects.requireNonNull(open, "open");
+        Objects.requireNonNull(about, "about");
         icons = List.copyOf(icons);
     }
 
     /**
      * An application with no settings and no icons, whose Quit closes every window and then exits
-     * ({@link StandardMenus#quit()}).
+     * ({@link StandardMenus#quit()}), which opens a page in the browser of the computer it runs on
+     * ({@link StandardMenus#open(URI)}), and whose About shows {@link AboutBox}.
      *
      * @param name           its name
      * @param build          what its build recorded
@@ -53,7 +65,8 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public static DesktopApp of(String name, BuildInfo build, URI gettingStarted) {
-        return new DesktopApp(name, build, gettingStarted, Optional.empty(), StandardMenus::quit, List.of(), false);
+        return new DesktopApp(name, build, gettingStarted, Optional.empty(), StandardMenus::quit, List.of(), false,
+                StandardMenus::open, Optional.empty());
     }
 
     /**
@@ -63,7 +76,7 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public DesktopApp withSettings(Runnable action) {
-        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons, inBrowser);
+        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons, inBrowser, open, about);
     }
 
     /**
@@ -73,7 +86,7 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public DesktopApp withQuit(Runnable action) {
-        return new DesktopApp(name, build, gettingStarted, settings, action, icons, inBrowser);
+        return new DesktopApp(name, build, gettingStarted, settings, action, icons, inBrowser, open, about);
     }
 
     /**
@@ -83,16 +96,40 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public DesktopApp withIcons(List<Image> images) {
-        return new DesktopApp(name, build, gettingStarted, settings, quit, images, inBrowser);
+        return new DesktopApp(name, build, gettingStarted, settings, quit, images, inBrowser, open, about);
     }
 
     /**
-     * The same application, running in a web browser or not.
+     * The same application, running in a web browser or not. An application that runs in a web browser
+     * opens a page its own way ({@link #withOpen(Consumer)}): the browser of the computer it runs on is not
+     * the one its user is looking at.
      *
      * @param browser whether it runs in a web browser
      * @return the application
      */
     public DesktopApp runningInBrowser(boolean browser) {
-        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser);
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser, open, about);
+    }
+
+    /**
+     * The same application, opening a page its own way: through JavaFX's {@code HostServices}, say, which
+     * reaches the user's browser when the application runs in one.
+     *
+     * @param action what opens a page
+     * @return the application
+     */
+    public DesktopApp withOpen(Consumer<URI> action) {
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, action, about);
+    }
+
+    /**
+     * The same application, with an About box of its own in place of {@link AboutBox}. About stays where
+     * the standard menus put it: in Help, and in the app menu on macOS.
+     *
+     * @param action what About does
+     * @return the application
+     */
+    public DesktopApp withAbout(Runnable action) {
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, open, Optional.of(action));
     }
 }

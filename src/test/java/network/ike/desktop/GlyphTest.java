@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -102,6 +103,15 @@ class GlyphTest {
         assertSame(own, MenuIcons.glyphOf(item));
         assertEquals(MenuIcons.inMenus(), item.getGraphic() instanceof ImageView);
         assertEquals(null, MenuIcons.glyphOf(new MenuItem("none")));
+    }
+
+    @Test
+    void anApplicationCanAskWhichGlyphIsBesideACommand() {
+        Glyph own = Glyph.of("fleet", UniconsLine.SERVER_NETWORK);
+        MenuItem item = Fx.on(() -> own.on(new MenuItem("Fleet")));
+        assertEquals(Optional.of(own), Glyph.beside(item));
+        assertEquals(Optional.of(StandardGlyph.SAVE), Glyph.beside(Fx.on(() -> StandardGlyph.SAVE.on(new MenuItem("Save")))));
+        assertEquals(Optional.empty(), Glyph.beside(new MenuItem("none")));
     }
 
     @Test

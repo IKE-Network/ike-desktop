@@ -34,3 +34,21 @@ in the app menu:
 
 Without them the menus work as they do on Windows and Linux: About in Help, Settings and Quit in
 File.
+
+An application that runs in a web browser says so, and says how it opens a page: the browser of the
+computer it runs on is not the one its user is looking at.
+
+[source,java]
+----
+app.runningInBrowser(true).withOpen(page -> getHostServices().showDocument(page.toString()));
+----
+
+An application with an About box of its own keeps it, where the standard menus put About:
+
+[source,java]
+----
+app.withAbout(() -> new AboutDialog().showAndWait());
+----
+
+An application's test can ask which glyph is beside a command, to see that none of its own was left
+without: `Glyph.beside(menuItem)`.

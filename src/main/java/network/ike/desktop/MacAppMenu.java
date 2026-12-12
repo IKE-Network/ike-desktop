@@ -153,7 +153,9 @@ final class MacAppMenu {
             }
             state = State.INSTALLED;
             whenInstalled.forEach(Runnable::run);
-        } catch (ReflectiveOperationException | RuntimeException failure) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            // A LinkageError too: this is compiled against one JavaFX and runs on the application's, and
+            // a glass method that has changed since fails to link, which is an error and no exception.
             state = State.UNAVAILABLE;
             LOG.log(System.Logger.Level.WARNING,
                     "The macOS app menu could not take About, Settings and Quit; they stay in Help and File", failure);

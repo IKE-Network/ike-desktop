@@ -6,6 +6,7 @@ import javafx.scene.paint.Color;
 import org.kordamp.ikonli.Ikon;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The picture beside a command in a menu, as the menus of macOS have one beside each of theirs: shown there,
@@ -45,6 +46,17 @@ public interface Glyph {
      */
     default <T extends MenuItem> T on(T item) {
         return MenuIcons.mark(item, this);
+    }
+
+    /**
+     * The glyph beside a command: the one it was given with {@link #on(MenuItem)}. An application's test
+     * can ask it of each of its commands, to see that none was left without.
+     *
+     * @param item the command
+     * @return its glyph, or empty when it was given none
+     */
+    static Optional<Glyph> beside(MenuItem item) {
+        return Optional.ofNullable(MenuIcons.glyphOf(item));
     }
 
     /**

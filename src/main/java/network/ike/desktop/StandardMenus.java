@@ -168,7 +168,7 @@ public final class StandardMenus {
             menuBar.getMenus().add(helpMenu());
             menuBar.setUseSystemMenuBar(true);
             MacAppMenu.whenInstalled(() -> withoutAppCommands(menuBar));
-            MacAppMenu.installWhenShown(stage, app, () -> AboutBox.show(frontWindow(stage), app));
+            MacAppMenu.installWhenShown(stage, app, () -> about(stage, app));
             if (windowMenu) {
                 WindowMenu.addStage(stage, menuBar, app.inBrowser());
             }
@@ -215,9 +215,9 @@ public final class StandardMenus {
         /** Help: Getting started, the application's own help, and About, which on macOS leaves for the app menu. */
         private Menu helpMenu() {
             MenuItem gettingStarted = StandardGlyph.GETTING_STARTED.on(new MenuItem("Getting started"));
-            gettingStarted.setOnAction(event -> open(app.gettingStarted()));
+            gettingStarted.setOnAction(event -> app.open().accept(app.gettingStarted()));
             MenuItem about = StandardGlyph.ABOUT.on(appCommand(new MenuItem("About " + app.name())));
-            about.setOnAction(event -> AboutBox.show(frontWindow(stage), app));
+            about.setOnAction(event -> about(stage, app));
             Menu help = new Menu("Help");
             help.getItems().add(gettingStarted);
             help.getItems().addAll(helpItems);
@@ -241,7 +241,9 @@ public final class StandardMenus {
     }
 
     /**
-     * Opens a page in the system's browser, without waiting for it.
+     * Opens a page in the browser of the computer the application runs on, without waiting for it. It is
+     * how an application opens a page unless it says otherwise ({@link DesktopApp#withOpen}), as one that
+     * runs in a web browser does.
      *
      * @param page the page
      */
@@ -258,6 +260,17 @@ public final class StandardMenus {
                         .log(System.Logger.Level.WARNING, "Could not open " + page, failure);
             }
         });
+    }
+
+    /**
+     * What About does: the application's own About box if it has one, else {@link AboutBox}, belonging to
+     * the window in front.
+     *
+     * @param stage the window the menu bar is for; may be {@code null}
+     * @param app   the application
+     */
+    static void about(Stage stage, DesktopApp app) {
+        app.about().ifPresentOrElse(Runnable::run, () -> AboutBox.show(frontWindow(stage), app));
     }
 
     /** Marks About, Settings and Quit, which go in the app menu on macOS. */

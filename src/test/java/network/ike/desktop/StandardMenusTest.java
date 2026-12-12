@@ -145,6 +145,30 @@ class StandardMenusTest {
     }
 
     @Test
+    void anApplicationWithAnAboutBoxOfItsOwnShowsThatOne() {
+        DesktopApp ownAbout = app(false).withAbout(() -> done.add("about"));
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, ownAbout).unlisted().build());
+        // Where the standard menus put it, and the app menu on macOS is given the same action.
+        fire(menu(bar, "Help"), "About Example App");
+        Fx.on(() -> {
+            StandardMenus.about(null, ownAbout);
+            return null;
+        });
+        assertEquals(List.of("about", "about"), done);
+    }
+
+    @Test
+    void gettingStartedOpensItsPageTheApplicationsWay() {
+        // As an application that runs in a web browser says how: the browser of the computer it runs on is
+        // not the one its user is looking at.
+        List<URI> opened = new ArrayList<>();
+        DesktopApp inBrowser = app(false).runningInBrowser(true).withOpen(opened::add);
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, inBrowser).unlisted().build());
+        fire(menu(bar, "Help"), "Getting started");
+        assertEquals(List.of(URI.create("https://example.org/start")), opened);
+    }
+
+    @Test
     void withNoAppMenuToReachAboutSettingsAndQuitStayInHelpAndFile() {
         assertEquals(MacAppMenu.State.UNAVAILABLE, MacAppMenu.state(), "Monocle has no app menu");
         MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, app(true)).unlisted().build());

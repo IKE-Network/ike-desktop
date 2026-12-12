@@ -94,7 +94,7 @@ public final class AboutBox {
         poweredByIke.setPreserveRatio(true);
         poweredByIke.setSmooth(true);
         poweredByIke.setCursor(Cursor.HAND);
-        poweredByIke.setOnMouseClicked(event -> StandardMenus.open(IKE_NETWORK));
+        poweredByIke.setOnMouseClicked(event -> app.open().accept(IKE_NETWORK));
         VBox.setMargin(poweredByIke, new Insets(6, 0, 10, 0));
         content.getChildren().add(poweredByIke);
 

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.time.Year;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -44,6 +45,20 @@ class AboutBoxTest {
                 .filter(ImageView.class::isInstance).map(ImageView.class::cast).toList();
         assertEquals(1, pictures.size(), "Powered by IKE, and no icon for an application without one");
         assertFalse(pictures.getFirst().getImage().isError(), "Powered by IKE loads");
+    }
+
+    @Test
+    void poweredByIkeOpensTheIkeNetworksSiteTheApplicationsWay() {
+        List<URI> opened = new ArrayList<>();
+        DesktopApp app = DesktopApp.of("Example App", BuildInfo.UNRECORDED, START).withOpen(opened::add);
+        VBox content = Fx.on(() -> AboutBox.content(app));
+        ImageView poweredByIke = content.getChildren().stream()
+                .filter(ImageView.class::isInstance).map(ImageView.class::cast).findFirst().orElseThrow();
+        Fx.on(() -> {
+            poweredByIke.getOnMouseClicked().handle(null);
+            return null;
+        });
+        assertEquals(List.of(AboutBox.IKE_NETWORK), opened);
     }
 
     @Test
