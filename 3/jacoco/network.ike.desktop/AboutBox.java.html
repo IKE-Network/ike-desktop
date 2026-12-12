@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AboutBox.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">AboutBox.java</span></div><h1>AboutBox.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.stage.Modality;
+import javafx.stage.Window;
+
+import java.net.URI;
+import java.time.Year;
+
+/**
+ * The About box of an IKE desktop application, as Komet's is: the application's icon and name, Powered by
+ * IKE, which opens the IKE Network's site, the copyright year, the version, and when it was built.
+ */
+public final class AboutBox {
+
+    /** The page Powered by IKE opens. */
+<span class="fc" id="L41">    static final URI IKE_NETWORK = URI.create(&quot;https://ike.network&quot;);</span>
+
+    /** The width the Powered by IKE picture is shown at. */
+    private static final double LOGO_WIDTH = 150;
+
+    /** The size the application's icon is shown at. */
+    private static final double ICON_SIZE = 96;
+
+    private AboutBox() {
+    }
+
+    /**
+     * Shows the About box of an application, and waits until it is closed.
+     *
+     * @param owner the window it belongs to; may be {@code null}
+     * @param app   the application
+     */
+    public static void show(Window owner, DesktopApp app) {
+<span class="nc" id="L59">        dialog(owner, app).showAndWait();</span>
+<span class="nc" id="L60">    }</span>
+
+    /**
+     * The About box of an application, not yet shown.
+     *
+     * @param owner the window it belongs to; may be {@code null}
+     * @param app   the application
+     * @return the dialog
+     */
+    static Dialog&lt;ButtonType&gt; dialog(Window owner, DesktopApp app) {
+<span class="fc" id="L70">        Dialog&lt;ButtonType&gt; dialog = new Dialog&lt;&gt;();</span>
+<span class="fc" id="L71">        dialog.setTitle(&quot;About &quot; + app.name());</span>
+        // Owned, so the Windows task bar does not show the dialog as a second window of the application.
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (owner != null) {</span>
+<span class="nc" id="L74">            dialog.initOwner(owner);</span>
+        }
+<span class="fc" id="L76">        dialog.initModality(Modality.APPLICATION_MODAL);</span>
+<span class="fc" id="L77">        dialog.setResizable(false);</span>
+<span class="fc" id="L78">        dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);</span>
+<span class="fc" id="L79">        dialog.getDialogPane().setContent(content(app));</span>
+<span class="fc" id="L80">        return dialog;</span>
+    }
+
+    /**
+     * What the About box shows.
+     *
+     * @param app the application
+     * @return the content
+     */
+    static VBox content(DesktopApp app) {
+<span class="fc" id="L90">        VBox content = new VBox(4);</span>
+<span class="fc" id="L91">        content.setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L92">        content.setPadding(new Insets(8, 24, 4, 24));</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (!app.icons().isEmpty()) {</span>
+<span class="fc" id="L94">            ImageView icon = new ImageView(app.icons().getLast());</span>
+<span class="fc" id="L95">            icon.setFitWidth(ICON_SIZE);</span>
+<span class="fc" id="L96">            icon.setFitHeight(ICON_SIZE);</span>
+<span class="fc" id="L97">            icon.setPreserveRatio(true);</span>
+<span class="fc" id="L98">            icon.setSmooth(true);</span>
+<span class="fc" id="L99">            content.getChildren().add(icon);</span>
+        }
+<span class="fc" id="L101">        Label name = new Label(app.name());</span>
+<span class="fc" id="L102">        name.setFont(Font.font(24));</span>
+<span class="fc" id="L103">        name.getStyleClass().add(&quot;about-name&quot;);</span>
+<span class="fc" id="L104">        content.getChildren().add(name);</span>
+
+<span class="fc" id="L106">        ImageView poweredByIke = new ImageView(new Image(</span>
+<span class="fc" id="L107">                AboutBox.class.getResource(&quot;powered-by-ike-color-on-light.png&quot;).toExternalForm()));</span>
+<span class="fc" id="L108">        poweredByIke.setFitWidth(LOGO_WIDTH);</span>
+<span class="fc" id="L109">        poweredByIke.setPreserveRatio(true);</span>
+<span class="fc" id="L110">        poweredByIke.setSmooth(true);</span>
+<span class="fc" id="L111">        poweredByIke.setCursor(Cursor.HAND);</span>
+<span class="fc" id="L112">        poweredByIke.setOnMouseClicked(event -&gt; app.open().accept(IKE_NETWORK));</span>
+<span class="fc" id="L113">        VBox.setMargin(poweredByIke, new Insets(6, 0, 10, 0));</span>
+<span class="fc" id="L114">        content.getChildren().add(poweredByIke);</span>
+
+<span class="fc" id="L116">        content.getChildren().add(new Label(&quot;Copyright © &quot; + Year.now().getValue()));</span>
+<span class="fc" id="L117">        String version = app.build().version();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        content.getChildren().add(new Label(&quot;Version: &quot; + (version.isBlank() ? &quot;Development version&quot; : version)));</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (!app.build().builtAt().isBlank()) {</span>
+<span class="fc" id="L120">            content.getChildren().add(new Label(&quot;Built: &quot; + app.build().builtAt()));</span>
+        }
+<span class="fc" id="L122">        return content;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
