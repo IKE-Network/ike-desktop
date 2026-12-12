@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WindowMenu.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">WindowMenu.java</span></div><h1>WindowMenu.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/WindowMenuManager.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
+
+import javafx.application.Platform;
+import javafx.collections.ListChangeListener;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
+import javafx.util.Subscription;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The Window menu of every listed window, as the Window menu of macOS has it: Close, Minimize, Zoom, Fill and
+ * Center; Move &amp;amp; Resize with the halves and quarters of the screen, the arrangements of two or more
+ * windows and Return to Previous Size; Bring All to Front and Cycle Through Windows; then the open windows,
+ * the one in front checked.
+ *
+ * &lt;p&gt;macOS gives an application these commands only when its Window menu is the system's own, which a JavaFX
+ * menu is not, so they are the application's own ({@link WindowPlacer}), and it has them on Windows and Linux
+ * as well. Two of the system's are left out, Full Screen Tile and Remove Window from Set, which act on Spaces
+ * and Stage Manager and so are the system's alone.
+ */
+public final class WindowMenu implements ListChangeListener&lt;Window&gt; {
+
+    /** The Window menu's title, by which a menu bar's Window menu is found. */
+    static final String TITLE = &quot;Window&quot;;
+
+<span class="fc" id="L60">    private static final System.Logger LOG = System.getLogger(WindowMenu.class.getName());</span>
+    /** Key under which each window CheckMenuItem stores its focus Subscription for later release. */
+    private static final String FOCUS_SUBSCRIPTION = &quot;network.ike.desktop.windowMenu.focusSubscription&quot;;
+    /** The key a heading in Move &amp;amp; Resize is marked with: a line that names a group and is no command. */
+    static final String HEADING = &quot;network.ike.desktop.windowMenu.heading&quot;;
+<span class="fc" id="L65">    private static final WindowMenu INSTANCE = new WindowMenu();</span>
+
+<span class="fc" id="L67">    private final ConcurrentHashMap&lt;Stage, MenuBar&gt; managedMenus = new ConcurrentHashMap&lt;&gt;();</span>
+
+    /** The listed windows, the one used last first: the order an arrangement gives them their places in. */
+<span class="fc" id="L70">    private final List&lt;Stage&gt; lastUsedFirst = new ArrayList&lt;&gt;();</span>
+
+    /** What keeps {@link #lastUsedFirst} in order, by window, released when the window closes. */
+<span class="fc" id="L73">    private final Map&lt;Stage, Subscription&gt; focusOrder = new HashMap&lt;&gt;();</span>
+
+    /** Whether the application runs in a web browser, where windows cannot be closed, minimized or placed. */
+    private volatile boolean inBrowser;
+
+<span class="fc" id="L78">    private WindowMenu() {</span>
+<span class="fc" id="L79">        Window.getWindows().addListener(this);</span>
+<span class="fc" id="L80">    }</span>
+
+    /**
+     * Lists a window in every listed window's Window menu, and gives its menu bar a Window menu, before Help,
+     * if it has none. {@link StandardMenus} does this for every window it builds a menu bar for.
+     *
+     * @param stage     the window
+     * @param menuBar   its menu bar
+     * @param inBrowser whether the application runs in a web browser
+     */
+    public static void addStage(Stage stage, MenuBar menuBar, boolean inBrowser) {
+<span class="fc" id="L91">        INSTANCE.inBrowser = inBrowser;</span>
+<span class="fc" id="L92">        INSTANCE.managedMenus.put(stage, menuBar);</span>
+<span class="fc" id="L93">        INSTANCE.followFocus(stage);</span>
+<span class="fc" id="L94">        updateMenus();</span>
+<span class="fc" id="L95">    }</span>
+
+    /** Keeps the window's place in {@link #lastUsedFirst}: first each time it takes the focus. */
+    private void followFocus(Stage stage) {
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (focusOrder.containsKey(stage)) {</span>
+<span class="nc" id="L100">            return;</span>
+        }
+<span class="fc" id="L102">        lastUsedFirst.add(stage);</span>
+<span class="fc" id="L103">        focusOrder.put(stage, stage.focusedProperty().subscribe(focused -&gt; {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (focused) {</span>
+<span class="fc" id="L105">                lastUsedFirst.remove(stage);</span>
+<span class="fc" id="L106">                lastUsedFirst.addFirst(stage);</span>
+            }
+<span class="fc" id="L108">        }));</span>
+<span class="fc" id="L109">    }</span>
+
+    /**
+     * Removes closed windows from every Window menu.
+     *
+     * @param change the change to the open windows
+     */
+    @Override
+    public void onChanged(Change&lt;? extends Window&gt; change) {
+<span class="fc" id="L118">        boolean changed = false;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        while (change.next()) {</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (Window removed : change.getRemoved()) {</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">                if (removed instanceof Stage stage &amp;&amp; managedMenus.containsKey(stage)) {</span>
+<span class="fc" id="L122">                    LOG.log(System.Logger.Level.DEBUG, &quot;Window closed: {0}&quot;, stage.getTitle());</span>
+                    // The closed window's own Window menu follows every other window's focus; released, the
+                    // windows that stay open no longer hold the closed one.
+<span class="fc" id="L125">                    managedMenus.remove(stage).getMenus().stream()</span>
+<span class="fc" id="L126">                            .filter(menu -&gt; TITLE.equals(menu.getText()))</span>
+<span class="fc" id="L127">                            .forEach(WindowMenu::releaseWindowMenuItems);</span>
+<span class="fc" id="L128">                    Subscription order = focusOrder.remove(stage);</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">                    if (order != null) {</span>
+<span class="fc" id="L130">                        order.unsubscribe();</span>
+                    }
+<span class="fc" id="L132">                    lastUsedFirst.remove(stage);</span>
+<span class="fc" id="L133">                    changed = true;</span>
+                }
+<span class="fc" id="L135">            }</span>
+        }
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (changed) {</span>
+<span class="fc" id="L138">            updateMenus();</span>
+        }
+<span class="fc" id="L140">    }</span>
+
+    /**
+     * Rebuilds the Window menu in every listed window's menu bar. A menu bar with no Window menu is given
+     * one, before Help, or last when it has no Help.
+     */
+    static void updateMenus() {
+<span class="fc" id="L147">        INSTANCE.managedMenus.forEach((stage, menuBar) -&gt;</span>
+<span class="fc" id="L148">                windowMenuOf(menuBar).ifPresentOrElse(</span>
+<span class="fc" id="L149">                        windowMenu -&gt; addWindowMenuItems(stage, windowMenu),</span>
+<span class="nc" id="L150">                        () -&gt; Platform.runLater(() -&gt; {</span>
+                            // Windows listed together each ask for the menu before the first request has
+                            // run; the later requests find it and fill it again.
+<span class="nc" id="L153">                            Optional&lt;Menu&gt; added = windowMenuOf(menuBar);</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">                            if (added.isPresent()) {</span>
+<span class="nc" id="L155">                                addWindowMenuItems(stage, added.get());</span>
+<span class="nc" id="L156">                                return;</span>
+                            }
+<span class="nc" id="L158">                            Menu windowMenu = new Menu(TITLE);</span>
+<span class="nc" id="L159">                            int insertAt = menuBar.getMenus().size();</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">                            for (int index = 0; index &lt; menuBar.getMenus().size(); index++) {</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">                                if (&quot;Help&quot;.equals(menuBar.getMenus().get(index).getText())) {</span>
+<span class="nc" id="L162">                                    insertAt = index;</span>
+<span class="nc" id="L163">                                    break;</span>
+                                }
+                            }
+<span class="nc" id="L166">                            menuBar.getMenus().add(insertAt, windowMenu);</span>
+<span class="nc" id="L167">                            addWindowMenuItems(stage, windowMenu);</span>
+<span class="nc" id="L168">                        })));</span>
+<span class="fc" id="L169">    }</span>
+
+    private static Optional&lt;Menu&gt; windowMenuOf(MenuBar menuBar) {
+<span class="fc" id="L172">        return menuBar.getMenus().stream().filter(menu -&gt; TITLE.equals(menu.getText())).findFirst();</span>
+    }
+
+    /** Releases the items' title bindings and focus subscriptions on other windows, then removes the items. */
+    private static void releaseWindowMenuItems(Menu windowMenu) {
+<span class="fc" id="L177">        windowMenu.getItems().forEach(item -&gt; {</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            if (item instanceof CheckMenuItem checkItem) {</span>
+<span class="fc" id="L179">                checkItem.textProperty().unbind();</span>
+            }
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            if (item.getProperties().get(FOCUS_SUBSCRIPTION) instanceof Subscription subscription) {</span>
+<span class="fc" id="L182">                subscription.unsubscribe();</span>
+            }
+<span class="fc" id="L184">        });</span>
+<span class="fc" id="L185">        windowMenu.setOnShowing(null);</span>
+<span class="fc" id="L186">        windowMenu.getItems().clear();</span>
+<span class="fc" id="L187">    }</span>
+
+    private static void addWindowMenuItems(Stage windowStage, Menu windowMenu) {
+        // Release the previous build's title bindings and focus subscriptions before discarding the old
+        // items, so listeners do not accumulate on each window's properties across rebuilds.
+<span class="fc" id="L192">        releaseWindowMenuItems(windowMenu);</span>
+<span class="fc" id="L193">        boolean browser = INSTANCE.inBrowser;</span>
+
+        // Close has no shortcut here: File's Close Window has Command-W, and one shortcut names one command.
+<span class="fc" id="L196">        MenuItem close = StandardGlyph.CLOSE.on(new MenuItem(&quot;Close&quot;));</span>
+<span class="pc" id="L197">        close.setOnAction(event -&gt; windowStage.fireEvent(new WindowEvent(windowStage, WindowEvent.WINDOW_CLOSE_REQUEST)));</span>
+<span class="fc" id="L198">        close.setDisable(browser);</span>
+
+<span class="fc" id="L200">        MenuItem minimize = StandardGlyph.MINIMIZE.on(new MenuItem(&quot;Minimize&quot;));</span>
+<span class="fc" id="L201">        minimize.setAccelerator(new KeyCodeCombination(KeyCode.M, KeyCombination.SHORTCUT_DOWN));</span>
+<span class="pc" id="L202">        minimize.setOnAction(event -&gt; windowStage.setIconified(true));</span>
+<span class="fc" id="L203">        minimize.setDisable(browser);</span>
+
+<span class="fc" id="L205">        MenuItem zoom = StandardGlyph.ZOOM.on(new MenuItem(&quot;Zoom&quot;));</span>
+<span class="pc bnc" id="L206" title="All 2 branches missed.">        zoom.setOnAction(event -&gt; windowStage.setMaximized(!windowStage.isMaximized()));</span>
+
+        // The commands that give the window a place, which a full-screen window cannot take.
+<span class="fc" id="L209">        List&lt;MenuItem&gt; placements = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L210">        MenuItem fill = placement(windowStage, WindowPlace.FILL, placements);</span>
+<span class="fc" id="L211">        MenuItem center = placement(windowStage, WindowPlace.CENTER, placements);</span>
+
+<span class="fc" id="L213">        Menu moveAndResize = StandardGlyph.MOVE_AND_RESIZE.on(new Menu(&quot;Move &amp; Resize&quot;));</span>
+<span class="fc" id="L214">        moveAndResize.getItems().add(heading(&quot;Halves&quot;));</span>
+<span class="fc" id="L215">        WindowPlace.HALVES.forEach(place -&gt; moveAndResize.getItems().add(placement(windowStage, place, placements)));</span>
+<span class="fc" id="L216">        moveAndResize.getItems().addAll(new SeparatorMenuItem(), heading(&quot;Quarters&quot;));</span>
+<span class="fc" id="L217">        WindowPlace.QUARTERS.forEach(place -&gt; moveAndResize.getItems().add(placement(windowStage, place, placements)));</span>
+<span class="fc" id="L218">        moveAndResize.getItems().addAll(new SeparatorMenuItem(), heading(&quot;Arrange&quot;));</span>
+<span class="fc" id="L219">        List&lt;MenuItem&gt; arrangements = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">        for (WindowPlace.Arrangement arrangement : WindowPlace.Arrangement.values()) {</span>
+<span class="fc" id="L221">            MenuItem item = StandardGlyph.of(arrangement).on(new MenuItem(arrangement.title()));</span>
+<span class="fc" id="L222">            item.setOnAction(event -&gt; WindowPlacer.arrange(frontFirst(windowStage), arrangement));</span>
+<span class="fc" id="L223">            arrangements.add(item);</span>
+        }
+<span class="fc" id="L225">        moveAndResize.getItems().addAll(arrangements);</span>
+<span class="fc" id="L226">        MenuItem returnToPreviousSize = StandardGlyph.RETURN_TO_PREVIOUS_SIZE.on(new MenuItem(&quot;Return to Previous Size&quot;));</span>
+<span class="fc" id="L227">        returnToPreviousSize.setOnAction(event -&gt; WindowPlacer.returnToPreviousSize(windowStage));</span>
+<span class="fc" id="L228">        moveAndResize.getItems().addAll(new SeparatorMenuItem(), returnToPreviousSize);</span>
+
+<span class="fc" id="L230">        MenuItem bringAll = StandardGlyph.BRING_ALL_TO_FRONT.on(new MenuItem(&quot;Bring All to Front&quot;));</span>
+<span class="fc" id="L231">        bringAll.setOnAction(event -&gt; {</span>
+            // The window used longest ago first, so the windows keep their order and this one stays in front.
+<span class="nc bnc" id="L233" title="All 2 branches missed.">            INSTANCE.lastUsedFirst.reversed().stream().filter(stage -&gt; stage != windowStage).forEach(Stage::toFront);</span>
+<span class="nc" id="L234">            windowStage.toFront();</span>
+<span class="nc" id="L235">        });</span>
+<span class="fc" id="L236">        bringAll.setDisable(browser);</span>
+
+<span class="fc" id="L238">        MenuItem cycle = StandardGlyph.CYCLE.on(new MenuItem(&quot;Cycle Through Windows&quot;));</span>
+<span class="fc" id="L239">        cycle.setAccelerator(new KeyCodeCombination(KeyCode.BACK_QUOTE, KeyCombination.SHORTCUT_DOWN));</span>
+<span class="fc" id="L240">        cycle.setOnAction(event -&gt; {</span>
+<span class="nc" id="L241">            List&lt;Stage&gt; sorted = INSTANCE.managedMenus.keySet().stream()</span>
+<span class="nc" id="L242">                    .sorted(Comparator.comparing(Stage::getTitle, Comparator.nullsFirst(Comparator.naturalOrder())))</span>
+<span class="nc" id="L243">                    .toList();</span>
+<span class="nc" id="L244">            int index = sorted.indexOf(windowStage);</span>
+<span class="nc" id="L245">            sorted.get((index + 1) % sorted.size()).toFront();</span>
+<span class="nc" id="L246">        });</span>
+<span class="fc" id="L247">        cycle.setDisable(browser);</span>
+
+<span class="fc" id="L249">        windowMenu.getItems().addAll(close, minimize, zoom, fill, center, new SeparatorMenuItem(),</span>
+                moveAndResize, new SeparatorMenuItem(), bringAll, cycle, new SeparatorMenuItem());
+
+        // What applies depends on the window as it is when the menu opens: a full-screen window has no place
+        // to take, there is a size to go back to only after a place was chosen, and an arrangement needs a
+        // second window.
+<span class="fc" id="L255">        Runnable whatApplies = () -&gt; {</span>
+<span class="pc bpc" id="L256" title="2 of 4 branches missed.">            boolean fixed = browser || windowStage.isFullScreen();</span>
+<span class="pc bpc" id="L257" title="2 of 4 branches missed.">            zoom.setDisable(fixed || !windowStage.isResizable());</span>
+<span class="fc" id="L258">            placements.forEach(item -&gt; item.setDisable(fixed));</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            boolean alone = frontFirst(windowStage).size() &lt; 2;</span>
+<span class="pc bpc" id="L260" title="1 of 4 branches missed.">            arrangements.forEach(item -&gt; item.setDisable(fixed || alone));</span>
+<span class="pc bpc" id="L261" title="1 of 4 branches missed.">            returnToPreviousSize.setDisable(fixed || !WindowPlacer.canReturn(windowStage));</span>
+<span class="fc" id="L262">        };</span>
+<span class="fc" id="L263">        whatApplies.run();</span>
+<span class="fc" id="L264">        windowMenu.setOnShowing(event -&gt; whatApplies.run());</span>
+
+        // One CheckMenuItem per open window, checked when that window has the focus.
+<span class="fc" id="L267">        INSTANCE.managedMenus.keySet().stream()</span>
+<span class="fc" id="L268">                .sorted(Comparator.comparing(Stage::getTitle, Comparator.nullsFirst(Comparator.naturalOrder())))</span>
+<span class="fc" id="L269">                .forEach(stage -&gt; {</span>
+<span class="fc" id="L270">                    CheckMenuItem item = new CheckMenuItem();</span>
+                    // Bound to the live title, so the entry is right even when the title is set after the
+                    // window is listed, and follows later changes.
+<span class="fc" id="L273">                    item.textProperty().bind(stage.titleProperty());</span>
+                    // subscribe(...) sets the first checked state and follows the focus; the subscription is
+                    // released on the next rebuild.
+<span class="fc" id="L276">                    item.getProperties().put(FOCUS_SUBSCRIPTION, stage.focusedProperty().subscribe(item::setSelected));</span>
+<span class="pc" id="L277">                    item.setOnAction(event -&gt; stage.toFront());</span>
+<span class="fc" id="L278">                    windowMenu.getItems().add(item);</span>
+<span class="fc" id="L279">                });</span>
+<span class="fc" id="L280">    }</span>
+
+    /** A command that puts the window in a place, with the place's name and glyph. */
+    private static MenuItem placement(Stage windowStage, WindowPlace place, List&lt;MenuItem&gt; placements) {
+<span class="fc" id="L284">        MenuItem item = StandardGlyph.of(place).on(new MenuItem(place.title()));</span>
+<span class="fc" id="L285">        item.setOnAction(event -&gt; WindowPlacer.place(windowStage, place));</span>
+<span class="fc" id="L286">        placements.add(item);</span>
+<span class="fc" id="L287">        return item;</span>
+    }
+
+    /**
+     * A heading in Move &amp;amp; Resize, as the system's menu has them: the name of the group of commands below
+     * it. JavaFX has no heading for a menu, so it is a line that is never enabled.
+     */
+    private static MenuItem heading(String name) {
+<span class="fc" id="L295">        MenuItem heading = new MenuItem(name);</span>
+<span class="fc" id="L296">        heading.setDisable(true);</span>
+<span class="fc" id="L297">        heading.getProperties().put(HEADING, true);</span>
+<span class="fc" id="L298">        return heading;</span>
+    }
+
+    /**
+     * The windows an arrangement places: the window whose menu it is, then the other listed windows that are
+     * on the screen, the one used last first. A minimized or full-screen window takes no place.
+     */
+    private static List&lt;Stage&gt; frontFirst(Stage front) {
+<span class="fc" id="L306">        List&lt;Stage&gt; stages = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L307">        stages.add(front);</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        for (Stage stage : INSTANCE.lastUsedFirst) {</span>
+<span class="pc bpc" id="L309" title="2 of 8 branches missed.">            if (stage != front &amp;&amp; stage.isShowing() &amp;&amp; !stage.isIconified() &amp;&amp; !stage.isFullScreen()) {</span>
+<span class="fc" id="L310">                stages.add(stage);</span>
+            }
+<span class="fc" id="L312">        }</span>
+<span class="fc" id="L313">        return stages;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

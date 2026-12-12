@@ -1,4 +1,23 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Glyph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">Glyph.java</span></div><h1>Glyph.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Glyph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">Glyph.java</span></div><h1>Glyph.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2015 Integrated Knowledge Management (support@ikm.dev)
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/MenuGlyph.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
 
 import javafx.scene.Node;
 import javafx.scene.control.MenuItem;
@@ -6,6 +25,7 @@ import javafx.scene.paint.Color;
 import org.kordamp.ikonli.Ikon;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The picture beside a command in a menu, as the menus of macOS have one beside each of theirs: shown there,
@@ -44,7 +64,18 @@ public interface Glyph {
      * @return the command
      */
     default &lt;T extends MenuItem&gt; T on(T item) {
-<span class="fc" id="L47">        return MenuIcons.mark(item, this);</span>
+<span class="fc" id="L67">        return MenuIcons.mark(item, this);</span>
+    }
+
+    /**
+     * The glyph beside a command: the one it was given with {@link #on(MenuItem)}. An application's test
+     * can ask it of each of its commands, to see that none was left without.
+     *
+     * @param item the command
+     * @return its glyph, or empty when it was given none
+     */
+    static Optional&lt;Glyph&gt; beside(MenuItem item) {
+<span class="fc" id="L78">        return Optional.ofNullable(MenuIcons.glyphOf(item));</span>
     }
 
     /**
@@ -55,7 +86,7 @@ public interface Glyph {
      * @return the glyph
      */
     static Glyph of(String name, Ikon ikon) {
-<span class="fc" id="L58">        return new IkonGlyph(name, ikon);</span>
+<span class="fc" id="L89">        return new IkonGlyph(name, ikon);</span>
     }
 
     /**
@@ -72,14 +103,14 @@ public interface Glyph {
          * @param name its name
          * @param ikon its icon
          */
-<span class="fc" id="L75">        public IkonGlyph {</span>
-<span class="fc" id="L76">            Objects.requireNonNull(name, &quot;name&quot;);</span>
-<span class="fc" id="L77">            Objects.requireNonNull(ikon, &quot;ikon&quot;);</span>
-<span class="fc" id="L78">        }</span>
+<span class="fc" id="L106">        public IkonGlyph {</span>
+<span class="fc" id="L107">            Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L108">            Objects.requireNonNull(ikon, &quot;ikon&quot;);</span>
+<span class="fc" id="L109">        }</span>
 
         @Override
         public Node draw(Color color) {
-<span class="fc" id="L82">            return GlyphDrawings.fromFont(ikon, color);</span>
+<span class="fc" id="L113">            return GlyphDrawings.fromFont(ikon, color);</span>
         }
     }
 }

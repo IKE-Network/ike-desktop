@@ -1,4 +1,23 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WindowPlace.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">WindowPlace.java</span></div><h1>WindowPlace.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WindowPlace.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">WindowPlace.java</span></div><h1>WindowPlace.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2015 Integrated Knowledge Management (support@ikm.dev)
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/WindowPlace.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
 
 import javafx.geometry.Rectangle2D;
 
@@ -9,26 +28,26 @@ import java.util.List;
  * screen leaves to windows, the middle of it, a half or a quarter. A place is a share of that area, so it
  * suits any screen.
  */
-<span class="fc" id="L12">enum WindowPlace {</span>
+<span class="fc" id="L31">enum WindowPlace {</span>
 
     /** The whole area. */
-<span class="fc" id="L15">    FILL(&quot;Fill&quot;, 0, 0, 1, 1),</span>
+<span class="fc" id="L34">    FILL(&quot;Fill&quot;, 0, 0, 1, 1),</span>
     /** The middle of the area, at the window's own size. */
-<span class="fc" id="L17">    CENTER(&quot;Center&quot;, 0, 0, 1, 1),</span>
-<span class="fc" id="L18">    LEFT(&quot;Left&quot;, 0, 0, 0.5, 1),</span>
-<span class="fc" id="L19">    RIGHT(&quot;Right&quot;, 0.5, 0, 0.5, 1),</span>
-<span class="fc" id="L20">    TOP(&quot;Top&quot;, 0, 0, 1, 0.5),</span>
-<span class="fc" id="L21">    BOTTOM(&quot;Bottom&quot;, 0, 0.5, 1, 0.5),</span>
-<span class="fc" id="L22">    TOP_LEFT(&quot;Top Left&quot;, 0, 0, 0.5, 0.5),</span>
-<span class="fc" id="L23">    TOP_RIGHT(&quot;Top Right&quot;, 0.5, 0, 0.5, 0.5),</span>
-<span class="fc" id="L24">    BOTTOM_LEFT(&quot;Bottom Left&quot;, 0, 0.5, 0.5, 0.5),</span>
-<span class="fc" id="L25">    BOTTOM_RIGHT(&quot;Bottom Right&quot;, 0.5, 0.5, 0.5, 0.5);</span>
+<span class="fc" id="L36">    CENTER(&quot;Center&quot;, 0, 0, 1, 1),</span>
+<span class="fc" id="L37">    LEFT(&quot;Left&quot;, 0, 0, 0.5, 1),</span>
+<span class="fc" id="L38">    RIGHT(&quot;Right&quot;, 0.5, 0, 0.5, 1),</span>
+<span class="fc" id="L39">    TOP(&quot;Top&quot;, 0, 0, 1, 0.5),</span>
+<span class="fc" id="L40">    BOTTOM(&quot;Bottom&quot;, 0, 0.5, 1, 0.5),</span>
+<span class="fc" id="L41">    TOP_LEFT(&quot;Top Left&quot;, 0, 0, 0.5, 0.5),</span>
+<span class="fc" id="L42">    TOP_RIGHT(&quot;Top Right&quot;, 0.5, 0, 0.5, 0.5),</span>
+<span class="fc" id="L43">    BOTTOM_LEFT(&quot;Bottom Left&quot;, 0, 0.5, 0.5, 0.5),</span>
+<span class="fc" id="L44">    BOTTOM_RIGHT(&quot;Bottom Right&quot;, 0.5, 0.5, 0.5, 0.5);</span>
 
     /** The halves, in the order the menu lists them. */
-<span class="fc" id="L28">    static final List&lt;WindowPlace&gt; HALVES = List.of(LEFT, RIGHT, TOP, BOTTOM);</span>
+<span class="fc" id="L47">    static final List&lt;WindowPlace&gt; HALVES = List.of(LEFT, RIGHT, TOP, BOTTOM);</span>
 
     /** The quarters, in the order the menu lists them. */
-<span class="fc" id="L31">    static final List&lt;WindowPlace&gt; QUARTERS = List.of(TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT);</span>
+<span class="fc" id="L50">    static final List&lt;WindowPlace&gt; QUARTERS = List.of(TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT);</span>
 
     private final String title;
     private final double x;
@@ -36,13 +55,13 @@ import java.util.List;
     private final double width;
     private final double height;
 
-<span class="fc" id="L39">    WindowPlace(String title, double x, double y, double width, double height) {</span>
-<span class="fc" id="L40">        this.title = title;</span>
-<span class="fc" id="L41">        this.x = x;</span>
-<span class="fc" id="L42">        this.y = y;</span>
-<span class="fc" id="L43">        this.width = width;</span>
-<span class="fc" id="L44">        this.height = height;</span>
-<span class="fc" id="L45">    }</span>
+<span class="fc" id="L58">    WindowPlace(String title, double x, double y, double width, double height) {</span>
+<span class="fc" id="L59">        this.title = title;</span>
+<span class="fc" id="L60">        this.x = x;</span>
+<span class="fc" id="L61">        this.y = y;</span>
+<span class="fc" id="L62">        this.width = width;</span>
+<span class="fc" id="L63">        this.height = height;</span>
+<span class="fc" id="L64">    }</span>
 
     /**
      * The place's name in the Window menu.
@@ -50,7 +69,7 @@ import java.util.List;
      * @return the name
      */
     String title() {
-<span class="fc" id="L53">        return title;</span>
+<span class="fc" id="L72">        return title;</span>
     }
 
     /**
@@ -60,7 +79,7 @@ import java.util.List;
      * @return the shares
      */
     Rectangle2D share() {
-<span class="fc" id="L63">        return new Rectangle2D(x, y, width, height);</span>
+<span class="fc" id="L82">        return new Rectangle2D(x, y, width, height);</span>
     }
 
     /**
@@ -71,44 +90,44 @@ import java.util.List;
      * @return the bounds, in whole pixels
      */
     Rectangle2D bounds(Rectangle2D area, Rectangle2D window) {
-<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (this == CENTER) {</span>
-<span class="fc" id="L75">            double centeredWidth = Math.min(window.getWidth(), area.getWidth());</span>
-<span class="fc" id="L76">            double centeredHeight = Math.min(window.getHeight(), area.getHeight());</span>
-<span class="fc" id="L77">            return new Rectangle2D(Math.rint(area.getMinX() + (area.getWidth() - centeredWidth) / 2),</span>
-<span class="fc" id="L78">                    Math.rint(area.getMinY() + (area.getHeight() - centeredHeight) / 2), centeredWidth, centeredHeight);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (this == CENTER) {</span>
+<span class="fc" id="L94">            double centeredWidth = Math.min(window.getWidth(), area.getWidth());</span>
+<span class="fc" id="L95">            double centeredHeight = Math.min(window.getHeight(), area.getHeight());</span>
+<span class="fc" id="L96">            return new Rectangle2D(Math.rint(area.getMinX() + (area.getWidth() - centeredWidth) / 2),</span>
+<span class="fc" id="L97">                    Math.rint(area.getMinY() + (area.getHeight() - centeredHeight) / 2), centeredWidth, centeredHeight);</span>
         }
         // Each edge is worked out once, from the area, so two halves share their edge: no gap and no overlap
         // on a screen with an odd number of pixels.
-<span class="fc" id="L82">        double left = edge(area.getMinX(), area.getWidth(), x);</span>
-<span class="fc" id="L83">        double right = edge(area.getMinX(), area.getWidth(), x + width);</span>
-<span class="fc" id="L84">        double top = edge(area.getMinY(), area.getHeight(), y);</span>
-<span class="fc" id="L85">        double bottom = edge(area.getMinY(), area.getHeight(), y + height);</span>
-<span class="fc" id="L86">        return new Rectangle2D(left, top, right - left, bottom - top);</span>
+<span class="fc" id="L101">        double left = edge(area.getMinX(), area.getWidth(), x);</span>
+<span class="fc" id="L102">        double right = edge(area.getMinX(), area.getWidth(), x + width);</span>
+<span class="fc" id="L103">        double top = edge(area.getMinY(), area.getHeight(), y);</span>
+<span class="fc" id="L104">        double bottom = edge(area.getMinY(), area.getHeight(), y + height);</span>
+<span class="fc" id="L105">        return new Rectangle2D(left, top, right - left, bottom - top);</span>
     }
 
     private static double edge(double start, double extent, double share) {
-<span class="fc" id="L90">        return start + Math.rint(extent * share);</span>
+<span class="fc" id="L109">        return start + Math.rint(extent * share);</span>
     }
 
     /**
      * Places for several windows at once: the window in front takes the first, the window used before it
      * the second, and so on.
      */
-<span class="fc" id="L97">    enum Arrangement {</span>
+<span class="fc" id="L116">    enum Arrangement {</span>
 
-<span class="fc" id="L99">        LEFT_AND_RIGHT(&quot;Left &amp; Right&quot;, LEFT, RIGHT),</span>
-<span class="fc" id="L100">        RIGHT_AND_LEFT(&quot;Right &amp; Left&quot;, RIGHT, LEFT),</span>
-<span class="fc" id="L101">        TOP_AND_BOTTOM(&quot;Top &amp; Bottom&quot;, TOP, BOTTOM),</span>
-<span class="fc" id="L102">        BOTTOM_AND_TOP(&quot;Bottom &amp; Top&quot;, BOTTOM, TOP),</span>
-<span class="fc" id="L103">        QUARTERS(&quot;Quarters&quot;, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT);</span>
+<span class="fc" id="L118">        LEFT_AND_RIGHT(&quot;Left &amp; Right&quot;, LEFT, RIGHT),</span>
+<span class="fc" id="L119">        RIGHT_AND_LEFT(&quot;Right &amp; Left&quot;, RIGHT, LEFT),</span>
+<span class="fc" id="L120">        TOP_AND_BOTTOM(&quot;Top &amp; Bottom&quot;, TOP, BOTTOM),</span>
+<span class="fc" id="L121">        BOTTOM_AND_TOP(&quot;Bottom &amp; Top&quot;, BOTTOM, TOP),</span>
+<span class="fc" id="L122">        QUARTERS(&quot;Quarters&quot;, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT);</span>
 
         private final String title;
         private final List&lt;WindowPlace&gt; places;
 
-<span class="fc" id="L108">        Arrangement(String title, WindowPlace... places) {</span>
-<span class="fc" id="L109">            this.title = title;</span>
-<span class="fc" id="L110">            this.places = List.of(places);</span>
-<span class="fc" id="L111">        }</span>
+<span class="fc" id="L127">        Arrangement(String title, WindowPlace... places) {</span>
+<span class="fc" id="L128">            this.title = title;</span>
+<span class="fc" id="L129">            this.places = List.of(places);</span>
+<span class="fc" id="L130">        }</span>
 
         /**
          * The arrangement's name in the Window menu.
@@ -116,7 +135,7 @@ import java.util.List;
          * @return the name
          */
         String title() {
-<span class="fc" id="L119">            return title;</span>
+<span class="fc" id="L138">            return title;</span>
         }
 
         /**
@@ -125,7 +144,7 @@ import java.util.List;
          * @return the places
          */
         List&lt;WindowPlace&gt; places() {
-<span class="fc" id="L128">            return places;</span>
+<span class="fc" id="L147">            return places;</span>
         }
     }
 }

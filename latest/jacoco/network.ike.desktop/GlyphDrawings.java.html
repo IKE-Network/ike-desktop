@@ -1,4 +1,23 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlyphDrawings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">GlyphDrawings.java</span></div><h1>GlyphDrawings.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlyphDrawings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">GlyphDrawings.java</span></div><h1>GlyphDrawings.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2015 Integrated Knowledge Management (support@ikm.dev)
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/MenuGlyph.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
 
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
@@ -53,46 +72,46 @@ final class GlyphDrawings {
      * is given the font itself.
      */
     static Node fromFont(Ikon ikon, Color color) {
-<span class="fc" id="L56">        Font font = (Font) IkonResolver.getInstance().resolve(ikon.getDescription()).getFont();</span>
-<span class="fc" id="L57">        Text glyph = new Text(Character.toString(ikon.getCode()));</span>
-<span class="fc" id="L58">        glyph.setFont(Font.font(font.getFamily(), Glyph.SIZE - 1));</span>
-<span class="fc" id="L59">        glyph.setFill(color);</span>
-<span class="fc" id="L60">        StackPane box = new StackPane(glyph);</span>
-<span class="fc" id="L61">        box.resize(Glyph.SIZE, Glyph.SIZE);</span>
-<span class="fc" id="L62">        return box;</span>
+<span class="fc" id="L75">        Font font = (Font) IkonResolver.getInstance().resolve(ikon.getDescription()).getFont();</span>
+<span class="fc" id="L76">        Text glyph = new Text(Character.toString(ikon.getCode()));</span>
+<span class="fc" id="L77">        glyph.setFont(Font.font(font.getFamily(), Glyph.SIZE - 1));</span>
+<span class="fc" id="L78">        glyph.setFill(color);</span>
+<span class="fc" id="L79">        StackPane box = new StackPane(glyph);</span>
+<span class="fc" id="L80">        box.resize(Glyph.SIZE, Glyph.SIZE);</span>
+<span class="fc" id="L81">        return box;</span>
     }
 
     private static Pane canvas(Node... shapes) {
-<span class="fc" id="L66">        Pane pane = new Pane(shapes);</span>
-<span class="fc" id="L67">        pane.resize(Glyph.SIZE, Glyph.SIZE);</span>
-<span class="fc" id="L68">        return pane;</span>
+<span class="fc" id="L85">        Pane pane = new Pane(shapes);</span>
+<span class="fc" id="L86">        pane.resize(Glyph.SIZE, Glyph.SIZE);</span>
+<span class="fc" id="L87">        return pane;</span>
     }
 
     private static &lt;T extends Shape&gt; T line(T shape, Color color) {
-<span class="fc" id="L72">        shape.setFill(null);</span>
-<span class="fc" id="L73">        shape.setStroke(color);</span>
-<span class="fc" id="L74">        shape.setStrokeWidth(LINE);</span>
-<span class="fc" id="L75">        shape.setStrokeLineCap(StrokeLineCap.ROUND);</span>
-<span class="fc" id="L76">        shape.setStrokeLineJoin(StrokeLineJoin.ROUND);</span>
-<span class="fc" id="L77">        return shape;</span>
+<span class="fc" id="L91">        shape.setFill(null);</span>
+<span class="fc" id="L92">        shape.setStroke(color);</span>
+<span class="fc" id="L93">        shape.setStrokeWidth(LINE);</span>
+<span class="fc" id="L94">        shape.setStrokeLineCap(StrokeLineCap.ROUND);</span>
+<span class="fc" id="L95">        shape.setStrokeLineJoin(StrokeLineJoin.ROUND);</span>
+<span class="fc" id="L96">        return shape;</span>
     }
 
     private static Rectangle rounded(double x, double y, double width, double height, double corner) {
-<span class="fc" id="L81">        Rectangle rectangle = new Rectangle(x, y, width, height);</span>
-<span class="fc" id="L82">        rectangle.setArcWidth(corner * 2);</span>
-<span class="fc" id="L83">        rectangle.setArcHeight(corner * 2);</span>
-<span class="fc" id="L84">        return rectangle;</span>
+<span class="fc" id="L100">        Rectangle rectangle = new Rectangle(x, y, width, height);</span>
+<span class="fc" id="L101">        rectangle.setArcWidth(corner * 2);</span>
+<span class="fc" id="L102">        rectangle.setArcHeight(corner * 2);</span>
+<span class="fc" id="L103">        return rectangle;</span>
     }
 
     private static Rectangle frame(Color color) {
-<span class="fc" id="L88">        return line(rounded(FRAME_X, FRAME_Y, FRAME_WIDTH, FRAME_HEIGHT, 2.2), color);</span>
+<span class="fc" id="L107">        return line(rounded(FRAME_X, FRAME_Y, FRAME_WIDTH, FRAME_HEIGHT, 2.2), color);</span>
     }
 
     /** A window frame with parts of it filled in. */
     static Node window(Color color, Node... parts) {
-<span class="fc" id="L93">        Pane pane = canvas(frame(color));</span>
-<span class="fc" id="L94">        pane.getChildren().addAll(parts);</span>
-<span class="fc" id="L95">        return pane;</span>
+<span class="fc" id="L112">        Pane pane = canvas(frame(color));</span>
+<span class="fc" id="L113">        pane.getChildren().addAll(parts);</span>
+<span class="fc" id="L114">        return pane;</span>
     }
 
     /**
@@ -100,83 +119,83 @@ final class GlyphDrawings {
      * stops half a gap short, so two parts that meet there never touch.
      */
     static Rectangle part(Color color, double x, double y, double width, double height, double opacity) {
-<span class="fc bfc" id="L103" title="All 2 branches covered.">        double left = ROOM_X + ROOM_WIDTH * x + (x &gt; 0 ? GAP / 2 : 0);</span>
-<span class="fc bfc" id="L104" title="All 2 branches covered.">        double right = ROOM_X + ROOM_WIDTH * (x + width) - (x + width &lt; 1 ? GAP / 2 : 0);</span>
-<span class="fc bfc" id="L105" title="All 2 branches covered.">        double top = ROOM_Y + ROOM_HEIGHT * y + (y &gt; 0 ? GAP / 2 : 0);</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">        double bottom = ROOM_Y + ROOM_HEIGHT * (y + height) - (y + height &lt; 1 ? GAP / 2 : 0);</span>
-<span class="fc" id="L107">        Rectangle part = rounded(left, top, right - left, bottom - top, 0.8);</span>
-<span class="fc" id="L108">        part.setFill(color.deriveColor(0, 1, 1, opacity));</span>
-<span class="fc" id="L109">        part.setStroke(null);</span>
-<span class="fc" id="L110">        return part;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        double left = ROOM_X + ROOM_WIDTH * x + (x &gt; 0 ? GAP / 2 : 0);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        double right = ROOM_X + ROOM_WIDTH * (x + width) - (x + width &lt; 1 ? GAP / 2 : 0);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        double top = ROOM_Y + ROOM_HEIGHT * y + (y &gt; 0 ? GAP / 2 : 0);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        double bottom = ROOM_Y + ROOM_HEIGHT * (y + height) - (y + height &lt; 1 ? GAP / 2 : 0);</span>
+<span class="fc" id="L126">        Rectangle part = rounded(left, top, right - left, bottom - top, 0.8);</span>
+<span class="fc" id="L127">        part.setFill(color.deriveColor(0, 1, 1, opacity));</span>
+<span class="fc" id="L128">        part.setStroke(null);</span>
+<span class="fc" id="L129">        return part;</span>
     }
 
     /** The part of the room a place takes: the same shares it takes of a screen. */
     private static Rectangle part(Color color, WindowPlace place, double opacity) {
-<span class="fc" id="L115">        Rectangle2D share = place.share();</span>
-<span class="fc" id="L116">        return part(color, share.getMinX(), share.getMinY(), share.getWidth(), share.getHeight(), opacity);</span>
+<span class="fc" id="L134">        Rectangle2D share = place.share();</span>
+<span class="fc" id="L135">        return part(color, share.getMinX(), share.getMinY(), share.getWidth(), share.getHeight(), opacity);</span>
     }
 
     /** The frame with the part of it a place takes filled in. */
     static Node placed(Color color, WindowPlace place) {
-<span class="fc" id="L121">        return window(color, part(color, place, 1));</span>
+<span class="fc" id="L140">        return window(color, part(color, place, 1));</span>
     }
 
     /** The frame with each window's place filled in, the window in front's the darkest. */
     static Node arranged(Color color, WindowPlace.Arrangement arrangement) {
-<span class="fc" id="L126">        Pane pane = canvas(frame(color));</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">        boolean all = arrangement.places().size() &gt; 2;</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int index = 0; index &lt; arrangement.places().size(); index++) {</span>
-<span class="fc bfc" id="L129" title="All 4 branches covered.">            pane.getChildren().add(part(color, arrangement.places().get(index), index == 0 || all ? 1 : FAINT));</span>
+<span class="fc" id="L145">        Pane pane = canvas(frame(color));</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        boolean all = arrangement.places().size() &gt; 2;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (int index = 0; index &lt; arrangement.places().size(); index++) {</span>
+<span class="fc bfc" id="L148" title="All 4 branches covered.">            pane.getChildren().add(part(color, arrangement.places().get(index), index == 0 || all ? 1 : FAINT));</span>
         }
-<span class="fc" id="L131">        return pane;</span>
+<span class="fc" id="L150">        return pane;</span>
     }
 
     /** The frame with a window in the middle of it, smaller than the frame. */
     static Node centered(Color color) {
-<span class="fc" id="L136">        Rectangle middle = rounded(5.5, 5.5, 5, 4, 0.8);</span>
-<span class="fc" id="L137">        middle.setFill(color);</span>
-<span class="fc" id="L138">        middle.setStroke(null);</span>
-<span class="fc" id="L139">        return window(color, middle);</span>
+<span class="fc" id="L155">        Rectangle middle = rounded(5.5, 5.5, 5, 4, 0.8);</span>
+<span class="fc" id="L156">        middle.setFill(color);</span>
+<span class="fc" id="L157">        middle.setStroke(null);</span>
+<span class="fc" id="L158">        return window(color, middle);</span>
     }
 
     /** The frame, a filled strip at its left, and an arrow sending the window there. */
     static Node moveAndResize(Color color) {
-<span class="fc" id="L144">        Rectangle strip = rounded(ROOM_X, ROOM_Y, 3, ROOM_HEIGHT, 0.8);</span>
-<span class="fc" id="L145">        strip.setFill(color);</span>
-<span class="fc" id="L146">        strip.setStroke(null);</span>
-<span class="fc" id="L147">        return window(color, strip,</span>
-<span class="fc" id="L148">                line(new Line(12, 7.5, 8.4, 7.5), color),</span>
-<span class="fc" id="L149">                line(new Polyline(9.8, 6.1, 8.4, 7.5, 9.8, 8.9), color));</span>
+<span class="fc" id="L163">        Rectangle strip = rounded(ROOM_X, ROOM_Y, 3, ROOM_HEIGHT, 0.8);</span>
+<span class="fc" id="L164">        strip.setFill(color);</span>
+<span class="fc" id="L165">        strip.setStroke(null);</span>
+<span class="fc" id="L166">        return window(color, strip,</span>
+<span class="fc" id="L167">                line(new Line(12, 7.5, 8.4, 7.5), color),</span>
+<span class="fc" id="L168">                line(new Polyline(9.8, 6.1, 8.4, 7.5, 9.8, 8.9), color));</span>
     }
 
     /** A frame with a bar in it. */
     static Node minimize(Color color) {
-<span class="fc" id="L154">        return canvas(frame(color), line(new Line(5.5, 7.5, 10.5, 7.5), color));</span>
+<span class="fc" id="L173">        return canvas(frame(color), line(new Line(5.5, 7.5, 10.5, 7.5), color));</span>
     }
 
     /** Four corners opening outwards around a small frame. */
     static Node zoom(Color color) {
-<span class="fc" id="L159">        return canvas(</span>
-<span class="fc" id="L160">                line(new Polyline(1.5, 5.5, 1.5, 2.5, 4.5, 2.5), color),</span>
-<span class="fc" id="L161">                line(new Polyline(11.5, 2.5, 14.5, 2.5, 14.5, 5.5), color),</span>
-<span class="fc" id="L162">                line(new Polyline(14.5, 9.5, 14.5, 12.5, 11.5, 12.5), color),</span>
-<span class="fc" id="L163">                line(new Polyline(4.5, 12.5, 1.5, 12.5, 1.5, 9.5), color),</span>
-<span class="fc" id="L164">                line(rounded(5.5, 5.5, 5, 4, 0.8), color));</span>
+<span class="fc" id="L178">        return canvas(</span>
+<span class="fc" id="L179">                line(new Polyline(1.5, 5.5, 1.5, 2.5, 4.5, 2.5), color),</span>
+<span class="fc" id="L180">                line(new Polyline(11.5, 2.5, 14.5, 2.5, 14.5, 5.5), color),</span>
+<span class="fc" id="L181">                line(new Polyline(14.5, 9.5, 14.5, 12.5, 11.5, 12.5), color),</span>
+<span class="fc" id="L182">                line(new Polyline(4.5, 12.5, 1.5, 12.5, 1.5, 9.5), color),</span>
+<span class="fc" id="L183">                line(rounded(5.5, 5.5, 5, 4, 0.8), color));</span>
     }
 
     static Node close(Color color) {
-<span class="fc" id="L168">        Line down = line(new Line(4.2, 4.2, 11.8, 11.8), color);</span>
-<span class="fc" id="L169">        Line up = line(new Line(4.2, 11.8, 11.8, 4.2), color);</span>
-<span class="fc" id="L170">        down.setStrokeWidth(LINE + 0.2);</span>
-<span class="fc" id="L171">        up.setStrokeWidth(LINE + 0.2);</span>
-<span class="fc" id="L172">        return canvas(down, up);</span>
+<span class="fc" id="L187">        Line down = line(new Line(4.2, 4.2, 11.8, 11.8), color);</span>
+<span class="fc" id="L188">        Line up = line(new Line(4.2, 11.8, 11.8, 4.2), color);</span>
+<span class="fc" id="L189">        down.setStrokeWidth(LINE + 0.2);</span>
+<span class="fc" id="L190">        up.setStrokeWidth(LINE + 0.2);</span>
+<span class="fc" id="L191">        return canvas(down, up);</span>
     }
 
     /** A frame in dashes: the window that is there and not shown. */
     static Node hide(Color color) {
-<span class="fc" id="L177">        Rectangle dashed = frame(color);</span>
-<span class="fc" id="L178">        dashed.getStrokeDashArray().setAll(2.0, 1.7);</span>
-<span class="fc" id="L179">        return canvas(dashed);</span>
+<span class="fc" id="L196">        Rectangle dashed = frame(color);</span>
+<span class="fc" id="L197">        dashed.getStrokeDashArray().setAll(2.0, 1.7);</span>
+<span class="fc" id="L198">        return canvas(dashed);</span>
     }
 
     /**
@@ -184,38 +203,38 @@ final class GlyphDrawings {
      * whole. Only the part of the one behind that the one in front leaves in view is drawn.
      */
     static Node twoWindows(Color color, boolean behindDashed) {
-<span class="fc" id="L187">        Polyline behind = line(new Polyline(5.5, 9.5, 1.5, 9.5, 1.5, 2.5, 10.5, 2.5, 10.5, 6.5), color);</span>
-<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (behindDashed) {</span>
-<span class="fc" id="L189">            behind.getStrokeDashArray().setAll(2.0, 1.7);</span>
+<span class="fc" id="L206">        Polyline behind = line(new Polyline(5.5, 9.5, 1.5, 9.5, 1.5, 2.5, 10.5, 2.5, 10.5, 6.5), color);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (behindDashed) {</span>
+<span class="fc" id="L208">            behind.getStrokeDashArray().setAll(2.0, 1.7);</span>
         }
-<span class="fc" id="L191">        return canvas(behind, line(rounded(5.5, 6.5, 9, 7, 2), color));</span>
+<span class="fc" id="L210">        return canvas(behind, line(rounded(5.5, 6.5, 9, 7, 2), color));</span>
     }
 
     /** A rounded square with a cross in it. */
     static Node quit(Color color) {
-<span class="fc" id="L196">        return canvas(</span>
-<span class="fc" id="L197">                line(rounded(2.5, 2.5, 11, 11, 2.8), color),</span>
-<span class="fc" id="L198">                line(new Line(5.8, 5.8, 10.2, 10.2), color),</span>
-<span class="fc" id="L199">                line(new Line(5.8, 10.2, 10.2, 5.8), color));</span>
+<span class="fc" id="L215">        return canvas(</span>
+<span class="fc" id="L216">                line(rounded(2.5, 2.5, 11, 11, 2.8), color),</span>
+<span class="fc" id="L217">                line(new Line(5.8, 5.8, 10.2, 10.2), color),</span>
+<span class="fc" id="L218">                line(new Line(5.8, 10.2, 10.2, 5.8), color));</span>
     }
 
     /** Scissors: two loops and two blades that cross. */
     static Node cut(Color color) {
-<span class="fc" id="L204">        return canvas(</span>
-<span class="fc" id="L205">                line(new Circle(4.3, 4.5, 1.9), color),</span>
-<span class="fc" id="L206">                line(new Circle(4.3, 11.5, 1.9), color),</span>
-<span class="fc" id="L207">                line(new Line(5.9, 5.6, 13.6, 11.7), color),</span>
-<span class="fc" id="L208">                line(new Line(5.9, 10.4, 13.6, 4.3), color));</span>
+<span class="fc" id="L223">        return canvas(</span>
+<span class="fc" id="L224">                line(new Circle(4.3, 4.5, 1.9), color),</span>
+<span class="fc" id="L225">                line(new Circle(4.3, 11.5, 1.9), color),</span>
+<span class="fc" id="L226">                line(new Line(5.9, 5.6, 13.6, 11.7), color),</span>
+<span class="fc" id="L227">                line(new Line(5.9, 10.4, 13.6, 4.3), color));</span>
     }
 
     /** A selection in dashes around what it holds. */
     static Node selectAll(Color color) {
-<span class="fc" id="L213">        Rectangle selection = line(rounded(2.5, 2.5, 11, 11, 1.8), color);</span>
-<span class="fc" id="L214">        selection.getStrokeDashArray().setAll(2.0, 1.7);</span>
-<span class="fc" id="L215">        Rectangle held = rounded(5.5, 5.5, 5, 5, 0.8);</span>
-<span class="fc" id="L216">        held.setFill(color);</span>
-<span class="fc" id="L217">        held.setStroke(null);</span>
-<span class="fc" id="L218">        return canvas(selection, held);</span>
+<span class="fc" id="L232">        Rectangle selection = line(rounded(2.5, 2.5, 11, 11, 1.8), color);</span>
+<span class="fc" id="L233">        selection.getStrokeDashArray().setAll(2.0, 1.7);</span>
+<span class="fc" id="L234">        Rectangle held = rounded(5.5, 5.5, 5, 5, 0.8);</span>
+<span class="fc" id="L235">        held.setFill(color);</span>
+<span class="fc" id="L236">        held.setStroke(null);</span>
+<span class="fc" id="L237">        return canvas(selection, held);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

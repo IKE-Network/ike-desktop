@@ -1,4 +1,22 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StandardMenus.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">StandardMenus.java</span></div><h1>StandardMenus.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StandardMenus.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">StandardMenus.java</span></div><h1>StandardMenus.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/AppMenu.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
 
 import javafx.application.Platform;
 import javafx.scene.control.Menu;
@@ -62,7 +80,7 @@ public final class StandardMenus {
      * @return the menu bar's builder
      */
     public static Builder menuBar(Stage stage, DesktopApp app) {
-<span class="fc" id="L65">        return new Builder(stage, app);</span>
+<span class="fc" id="L83">        return new Builder(stage, app);</span>
     }
 
     /**
@@ -72,17 +90,17 @@ public final class StandardMenus {
 
         private final Stage stage;
         private final DesktopApp app;
-<span class="fc" id="L75">        private final List&lt;MenuItem&gt; fileItems = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L76">        private final List&lt;MenuItem&gt; settingsItems = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L77">        private final List&lt;Menu&gt; menus = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L78">        private final List&lt;MenuItem&gt; helpItems = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L79">        private boolean edit = true;</span>
-<span class="fc" id="L80">        private boolean listed = true;</span>
+<span class="fc" id="L93">        private final List&lt;MenuItem&gt; fileItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L94">        private final List&lt;MenuItem&gt; settingsItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L95">        private final List&lt;Menu&gt; menus = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L96">        private final List&lt;MenuItem&gt; helpItems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L97">        private boolean edit = true;</span>
+<span class="fc" id="L98">        private boolean listed = true;</span>
 
-<span class="fc" id="L82">        private Builder(Stage stage, DesktopApp app) {</span>
-<span class="fc" id="L83">            this.stage = stage;</span>
-<span class="fc" id="L84">            this.app = app;</span>
-<span class="fc" id="L85">        }</span>
+<span class="fc" id="L100">        private Builder(Stage stage, DesktopApp app) {</span>
+<span class="fc" id="L101">            this.stage = stage;</span>
+<span class="fc" id="L102">            this.app = app;</span>
+<span class="fc" id="L103">        }</span>
 
         /**
          * The window's own commands, first in File.
@@ -91,8 +109,8 @@ public final class StandardMenus {
          * @return this builder
          */
         public Builder fileItems(List&lt;? extends MenuItem&gt; items) {
-<span class="fc" id="L94">            fileItems.addAll(items);</span>
-<span class="fc" id="L95">            return this;</span>
+<span class="fc" id="L112">            fileItems.addAll(items);</span>
+<span class="fc" id="L113">            return this;</span>
         }
 
         /**
@@ -102,8 +120,8 @@ public final class StandardMenus {
          * @return this builder
          */
         public Builder settingsItems(List&lt;? extends MenuItem&gt; items) {
-<span class="fc" id="L105">            settingsItems.addAll(items);</span>
-<span class="fc" id="L106">            return this;</span>
+<span class="fc" id="L123">            settingsItems.addAll(items);</span>
+<span class="fc" id="L124">            return this;</span>
         }
 
         /**
@@ -113,8 +131,8 @@ public final class StandardMenus {
          * @return this builder
          */
         public Builder menus(List&lt;Menu&gt; own) {
-<span class="fc" id="L116">            menus.addAll(own);</span>
-<span class="fc" id="L117">            return this;</span>
+<span class="fc" id="L134">            menus.addAll(own);</span>
+<span class="fc" id="L135">            return this;</span>
         }
 
         /**
@@ -124,8 +142,8 @@ public final class StandardMenus {
          * @return this builder
          */
         public Builder helpItems(List&lt;? extends MenuItem&gt; items) {
-<span class="fc" id="L127">            helpItems.addAll(items);</span>
-<span class="fc" id="L128">            return this;</span>
+<span class="fc" id="L145">            helpItems.addAll(items);</span>
+<span class="fc" id="L146">            return this;</span>
         }
 
         /**
@@ -134,8 +152,8 @@ public final class StandardMenus {
          * @return this builder
          */
         public Builder withoutEdit() {
-<span class="fc" id="L137">            edit = false;</span>
-<span class="fc" id="L138">            return this;</span>
+<span class="fc" id="L155">            edit = false;</span>
+<span class="fc" id="L156">            return this;</span>
         }
 
         /**
@@ -145,8 +163,8 @@ public final class StandardMenus {
          * @return this builder
          */
         public Builder unlisted() {
-<span class="fc" id="L148">            listed = false;</span>
-<span class="fc" id="L149">            return this;</span>
+<span class="fc" id="L166">            listed = false;</span>
+<span class="fc" id="L167">            return this;</span>
         }
 
         /**
@@ -156,23 +174,23 @@ public final class StandardMenus {
          * @return the menu bar, to be put at the top of the window
          */
         public MenuBar build() {
-<span class="pc bpc" id="L159" title="1 of 4 branches missed.">            boolean windowMenu = listed &amp;&amp; stage != null;</span>
-<span class="fc" id="L160">            MenuBar menuBar = new MenuBar(fileMenu());</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">            if (edit) {</span>
-<span class="fc" id="L162">                menuBar.getMenus().add(editMenu(stage));</span>
+<span class="pc bpc" id="L177" title="1 of 4 branches missed.">            boolean windowMenu = listed &amp;&amp; stage != null;</span>
+<span class="fc" id="L178">            MenuBar menuBar = new MenuBar(fileMenu());</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (edit) {</span>
+<span class="fc" id="L180">                menuBar.getMenus().add(editMenu(stage));</span>
             }
-<span class="fc" id="L164">            menuBar.getMenus().addAll(menus);</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (windowMenu) {</span>
-<span class="fc" id="L166">                menuBar.getMenus().add(new Menu(WindowMenu.TITLE));</span>
+<span class="fc" id="L182">            menuBar.getMenus().addAll(menus);</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (windowMenu) {</span>
+<span class="fc" id="L184">                menuBar.getMenus().add(new Menu(WindowMenu.TITLE));</span>
             }
-<span class="fc" id="L168">            menuBar.getMenus().add(helpMenu());</span>
-<span class="fc" id="L169">            menuBar.setUseSystemMenuBar(true);</span>
-<span class="pc" id="L170">            MacAppMenu.whenInstalled(() -&gt; withoutAppCommands(menuBar));</span>
-<span class="pc" id="L171">            MacAppMenu.installWhenShown(stage, app, () -&gt; AboutBox.show(frontWindow(stage), app));</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">            if (windowMenu) {</span>
-<span class="fc" id="L173">                WindowMenu.addStage(stage, menuBar, app.inBrowser());</span>
+<span class="fc" id="L186">            menuBar.getMenus().add(helpMenu());</span>
+<span class="fc" id="L187">            menuBar.setUseSystemMenuBar(true);</span>
+<span class="pc" id="L188">            MacAppMenu.whenInstalled(() -&gt; withoutAppCommands(menuBar));</span>
+<span class="pc" id="L189">            MacAppMenu.installWhenShown(stage, app, () -&gt; about(stage, app));</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            if (windowMenu) {</span>
+<span class="fc" id="L191">                WindowMenu.addStage(stage, menuBar, app.inBrowser());</span>
             }
-<span class="fc" id="L175">            return menuBar;</span>
+<span class="fc" id="L193">            return menuBar;</span>
         }
 
         /**
@@ -180,49 +198,49 @@ public final class StandardMenus {
          * leave for the app menu.
          */
         private Menu fileMenu() {
-<span class="fc" id="L183">            Menu file = new Menu(&quot;File&quot;);</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">            if (!fileItems.isEmpty()) {</span>
-<span class="fc" id="L185">                file.getItems().addAll(fileItems);</span>
-<span class="fc" id="L186">                file.getItems().add(new SeparatorMenuItem());</span>
-            }
-<span class="fc" id="L188">            MenuItem closeWindow = StandardGlyph.CLOSE.on(new MenuItem(&quot;Close Window&quot;));</span>
-<span class="fc" id="L189">            closeWindow.setAccelerator(new KeyCodeCombination(KeyCode.W, KeyCombination.SHORTCUT_DOWN));</span>
-            // The request the window's close button makes, so the window does what it does then.
-<span class="fc" id="L191">            closeWindow.setOnAction(event -&gt; stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));</span>
-<span class="pc bpc" id="L192" title="1 of 4 branches missed.">            closeWindow.setDisable(app.inBrowser() || stage == null);</span>
-<span class="fc" id="L193">            file.getItems().add(closeWindow);</span>
-
-<span class="fc" id="L195">            List&lt;MenuItem&gt; settings = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L196">            app.settings().ifPresent(action -&gt; {</span>
-<span class="fc" id="L197">                MenuItem item = StandardGlyph.SETTINGS.on(appCommand(new MenuItem(&quot;Settings…&quot;)));</span>
-<span class="fc" id="L198">                item.setAccelerator(new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN));</span>
-<span class="fc" id="L199">                item.setOnAction(event -&gt; action.run());</span>
-<span class="fc" id="L200">                settings.add(item);</span>
-<span class="fc" id="L201">            });</span>
-<span class="fc" id="L202">            settings.addAll(settingsItems);</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!settings.isEmpty()) {</span>
+<span class="fc" id="L201">            Menu file = new Menu(&quot;File&quot;);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (!fileItems.isEmpty()) {</span>
+<span class="fc" id="L203">                file.getItems().addAll(fileItems);</span>
 <span class="fc" id="L204">                file.getItems().add(new SeparatorMenuItem());</span>
-<span class="fc" id="L205">                file.getItems().addAll(settings);</span>
+            }
+<span class="fc" id="L206">            MenuItem closeWindow = StandardGlyph.CLOSE.on(new MenuItem(&quot;Close Window&quot;));</span>
+<span class="fc" id="L207">            closeWindow.setAccelerator(new KeyCodeCombination(KeyCode.W, KeyCombination.SHORTCUT_DOWN));</span>
+            // The request the window's close button makes, so the window does what it does then.
+<span class="fc" id="L209">            closeWindow.setOnAction(event -&gt; stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));</span>
+<span class="fc bfc" id="L210" title="All 4 branches covered.">            closeWindow.setDisable(app.inBrowser() || stage == null);</span>
+<span class="fc" id="L211">            file.getItems().add(closeWindow);</span>
+
+<span class="fc" id="L213">            List&lt;MenuItem&gt; settings = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L214">            app.settings().ifPresent(action -&gt; {</span>
+<span class="fc" id="L215">                MenuItem item = StandardGlyph.SETTINGS.on(appCommand(new MenuItem(&quot;Settings…&quot;)));</span>
+<span class="fc" id="L216">                item.setAccelerator(new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN));</span>
+<span class="fc" id="L217">                item.setOnAction(event -&gt; action.run());</span>
+<span class="fc" id="L218">                settings.add(item);</span>
+<span class="fc" id="L219">            });</span>
+<span class="fc" id="L220">            settings.addAll(settingsItems);</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (!settings.isEmpty()) {</span>
+<span class="fc" id="L222">                file.getItems().add(new SeparatorMenuItem());</span>
+<span class="fc" id="L223">                file.getItems().addAll(settings);</span>
             }
 
-<span class="fc" id="L208">            MenuItem quit = StandardGlyph.QUIT.on(appCommand(new MenuItem(&quot;Quit&quot;)));</span>
-<span class="fc" id="L209">            quit.setAccelerator(new KeyCodeCombination(KeyCode.Q, KeyCombination.SHORTCUT_DOWN));</span>
-<span class="fc" id="L210">            quit.setOnAction(event -&gt; app.quit().run());</span>
-<span class="fc" id="L211">            file.getItems().addAll(new SeparatorMenuItem(), quit);</span>
-<span class="fc" id="L212">            return file;</span>
+<span class="fc" id="L226">            MenuItem quit = StandardGlyph.QUIT.on(appCommand(new MenuItem(&quot;Quit&quot;)));</span>
+<span class="fc" id="L227">            quit.setAccelerator(new KeyCodeCombination(KeyCode.Q, KeyCombination.SHORTCUT_DOWN));</span>
+<span class="fc" id="L228">            quit.setOnAction(event -&gt; app.quit().run());</span>
+<span class="fc" id="L229">            file.getItems().addAll(new SeparatorMenuItem(), quit);</span>
+<span class="fc" id="L230">            return file;</span>
         }
 
         /** Help: Getting started, the application's own help, and About, which on macOS leaves for the app menu. */
         private Menu helpMenu() {
-<span class="fc" id="L217">            MenuItem gettingStarted = StandardGlyph.GETTING_STARTED.on(new MenuItem(&quot;Getting started&quot;));</span>
-<span class="pc" id="L218">            gettingStarted.setOnAction(event -&gt; open(app.gettingStarted()));</span>
-<span class="fc" id="L219">            MenuItem about = StandardGlyph.ABOUT.on(appCommand(new MenuItem(&quot;About &quot; + app.name())));</span>
-<span class="pc" id="L220">            about.setOnAction(event -&gt; AboutBox.show(frontWindow(stage), app));</span>
-<span class="fc" id="L221">            Menu help = new Menu(&quot;Help&quot;);</span>
-<span class="fc" id="L222">            help.getItems().add(gettingStarted);</span>
-<span class="fc" id="L223">            help.getItems().addAll(helpItems);</span>
-<span class="fc" id="L224">            help.getItems().addAll(new SeparatorMenuItem(), about);</span>
-<span class="fc" id="L225">            return help;</span>
+<span class="fc" id="L235">            MenuItem gettingStarted = StandardGlyph.GETTING_STARTED.on(new MenuItem(&quot;Getting started&quot;));</span>
+<span class="fc" id="L236">            gettingStarted.setOnAction(event -&gt; app.open().accept(app.gettingStarted()));</span>
+<span class="fc" id="L237">            MenuItem about = StandardGlyph.ABOUT.on(appCommand(new MenuItem(&quot;About &quot; + app.name())));</span>
+<span class="fc" id="L238">            about.setOnAction(event -&gt; about(stage, app));</span>
+<span class="fc" id="L239">            Menu help = new Menu(&quot;Help&quot;);</span>
+<span class="fc" id="L240">            help.getItems().add(gettingStarted);</span>
+<span class="fc" id="L241">            help.getItems().addAll(helpItems);</span>
+<span class="fc" id="L242">            help.getItems().addAll(new SeparatorMenuItem(), about);</span>
+<span class="fc" id="L243">            return help;</span>
         }
     }
 
@@ -231,39 +249,52 @@ public final class StandardMenus {
      * does, so each can save or ask, and then exits.
      */
     public static void quit() {
-<span class="nc bnc" id="L234" title="All 2 branches missed.">        for (Window window : List.copyOf(Window.getWindows())) {</span>
-<span class="nc bnc" id="L235" title="All 2 branches missed.">            if (window instanceof Stage stage) {</span>
-<span class="nc" id="L236">                stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));</span>
-<span class="nc" id="L237">                stage.close();</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        for (Window window : List.copyOf(Window.getWindows())) {</span>
+<span class="nc bnc" id="L253" title="All 2 branches missed.">            if (window instanceof Stage stage) {</span>
+<span class="nc" id="L254">                stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));</span>
+<span class="nc" id="L255">                stage.close();</span>
             }
-<span class="nc" id="L239">        }</span>
-<span class="nc" id="L240">        Platform.exit();</span>
-<span class="nc" id="L241">    }</span>
+<span class="nc" id="L257">        }</span>
+<span class="nc" id="L258">        Platform.exit();</span>
+<span class="nc" id="L259">    }</span>
 
     /**
-     * Opens a page in the system's browser, without waiting for it.
+     * Opens a page in the browser of the computer the application runs on, without waiting for it. It is
+     * how an application opens a page unless it says otherwise ({@link DesktopApp#withOpen}), as one that
+     * runs in a web browser does.
      *
      * @param page the page
      */
     public static void open(URI page) {
-<span class="nc" id="L249">        String system = System.getProperty(&quot;os.name&quot;, &quot;&quot;).toLowerCase(Locale.ROOT);</span>
-<span class="nc bnc" id="L250" title="All 2 branches missed.">        List&lt;String&gt; command = system.startsWith(&quot;mac&quot;) ? List.of(&quot;open&quot;, page.toString())</span>
-<span class="nc bnc" id="L251" title="All 2 branches missed.">                : system.startsWith(&quot;windows&quot;) ? List.of(&quot;rundll32&quot;, &quot;url.dll,FileProtocolHandler&quot;, page.toString())</span>
-<span class="nc" id="L252">                : List.of(&quot;xdg-open&quot;, page.toString());</span>
-<span class="nc" id="L253">        Thread.ofVirtual().name(&quot;open-&quot; + page.getHost()).start(() -&gt; {</span>
+<span class="nc" id="L269">        String system = System.getProperty(&quot;os.name&quot;, &quot;&quot;).toLowerCase(Locale.ROOT);</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">        List&lt;String&gt; command = system.startsWith(&quot;mac&quot;) ? List.of(&quot;open&quot;, page.toString())</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">                : system.startsWith(&quot;windows&quot;) ? List.of(&quot;rundll32&quot;, &quot;url.dll,FileProtocolHandler&quot;, page.toString())</span>
+<span class="nc" id="L272">                : List.of(&quot;xdg-open&quot;, page.toString());</span>
+<span class="nc" id="L273">        Thread.ofVirtual().name(&quot;open-&quot; + page.getHost()).start(() -&gt; {</span>
             try {
-<span class="nc" id="L255">                new ProcessBuilder(command).inheritIO().start();</span>
-<span class="nc" id="L256">            } catch (IOException failure) {</span>
-<span class="nc" id="L257">                System.getLogger(StandardMenus.class.getName())</span>
-<span class="nc" id="L258">                        .log(System.Logger.Level.WARNING, &quot;Could not open &quot; + page, failure);</span>
-<span class="nc" id="L259">            }</span>
-<span class="nc" id="L260">        });</span>
-<span class="nc" id="L261">    }</span>
+<span class="nc" id="L275">                new ProcessBuilder(command).inheritIO().start();</span>
+<span class="nc" id="L276">            } catch (IOException failure) {</span>
+<span class="nc" id="L277">                System.getLogger(StandardMenus.class.getName())</span>
+<span class="nc" id="L278">                        .log(System.Logger.Level.WARNING, &quot;Could not open &quot; + page, failure);</span>
+<span class="nc" id="L279">            }</span>
+<span class="nc" id="L280">        });</span>
+<span class="nc" id="L281">    }</span>
+
+    /**
+     * What About does: the application's own About box if it has one, else {@link AboutBox}, belonging to
+     * the window in front.
+     *
+     * @param stage the window the menu bar is for; may be {@code null}
+     * @param app   the application
+     */
+    static void about(Stage stage, DesktopApp app) {
+<span class="pc" id="L291">        app.about().ifPresentOrElse(Runnable::run, () -&gt; AboutBox.show(frontWindow(stage), app));</span>
+<span class="fc" id="L292">    }</span>
 
     /** Marks About, Settings and Quit, which go in the app menu on macOS. */
     static MenuItem appCommand(MenuItem item) {
-<span class="fc" id="L265">        item.getProperties().put(APP_COMMAND, true);</span>
-<span class="fc" id="L266">        return item;</span>
+<span class="fc" id="L296">        item.getProperties().put(APP_COMMAND, true);</span>
+<span class="fc" id="L297">        return item;</span>
     }
 
     /**
@@ -273,19 +304,19 @@ public final class StandardMenus {
      * @param menuBar a standard menu bar
      */
     static void withoutAppCommands(MenuBar menuBar) {
-<span class="fc bfc" id="L276" title="All 2 branches covered.">        for (Menu menu : menuBar.getMenus()) {</span>
-<span class="fc bfc" id="L277" title="All 2 branches covered.">            if (menu.getItems().removeIf(item -&gt; item.getProperties().containsKey(APP_COMMAND))) {</span>
-<span class="fc" id="L278">                List&lt;MenuItem&gt; items = menu.getItems();</span>
-<span class="fc bfc" id="L279" title="All 2 branches covered.">                for (int index = items.size() - 1; index &gt;= 0; index--) {</span>
-<span class="fc bfc" id="L280" title="All 4 branches covered.">                    boolean separatesNothing = index == 0 || index == items.size() - 1</span>
-<span class="pc bpc" id="L281" title="1 of 2 branches missed.">                            || items.get(index - 1) instanceof SeparatorMenuItem;</span>
-<span class="fc bfc" id="L282" title="All 4 branches covered.">                    if (items.get(index) instanceof SeparatorMenuItem &amp;&amp; separatesNothing) {</span>
-<span class="fc" id="L283">                        items.remove(index);</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        for (Menu menu : menuBar.getMenus()) {</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">            if (menu.getItems().removeIf(item -&gt; item.getProperties().containsKey(APP_COMMAND))) {</span>
+<span class="fc" id="L309">                List&lt;MenuItem&gt; items = menu.getItems();</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">                for (int index = items.size() - 1; index &gt;= 0; index--) {</span>
+<span class="fc bfc" id="L311" title="All 4 branches covered.">                    boolean separatesNothing = index == 0 || index == items.size() - 1</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                            || items.get(index - 1) instanceof SeparatorMenuItem;</span>
+<span class="fc bfc" id="L313" title="All 4 branches covered.">                    if (items.get(index) instanceof SeparatorMenuItem &amp;&amp; separatesNothing) {</span>
+<span class="fc" id="L314">                        items.remove(index);</span>
                     }
                 }
             }
-<span class="fc" id="L287">        }</span>
-<span class="fc" id="L288">    }</span>
+<span class="fc" id="L318">        }</span>
+<span class="fc" id="L319">    }</span>
 
     /**
      * Edit: the text commands, each enabled when the menu opens if it applies to the text field or area
@@ -296,18 +327,18 @@ public final class StandardMenus {
      * @return the menu
      */
     static Menu editMenu(Stage stage) {
-<span class="fc" id="L299">        Menu edit = new Menu(&quot;Edit&quot;);</span>
-<span class="fc" id="L300">        edit.getItems().addAll(</span>
-<span class="fc" id="L301">                textCommand(stage, StandardGlyph.UNDO, &quot;Undo&quot;, TextInputControl::isUndoable, TextInputControl::undo),</span>
-<span class="fc" id="L302">                textCommand(stage, StandardGlyph.REDO, &quot;Redo&quot;, TextInputControl::isRedoable, TextInputControl::redo),</span>
+<span class="fc" id="L330">        Menu edit = new Menu(&quot;Edit&quot;);</span>
+<span class="fc" id="L331">        edit.getItems().addAll(</span>
+<span class="fc" id="L332">                textCommand(stage, StandardGlyph.UNDO, &quot;Undo&quot;, TextInputControl::isUndoable, TextInputControl::undo),</span>
+<span class="fc" id="L333">                textCommand(stage, StandardGlyph.REDO, &quot;Redo&quot;, TextInputControl::isRedoable, TextInputControl::redo),</span>
                 new SeparatorMenuItem(),
-<span class="pc bpc" id="L304" title="1 of 4 branches missed.">                textCommand(stage, StandardGlyph.CUT, &quot;Cut&quot;, text -&gt; text.isEditable() &amp;&amp; hasSelection(text), TextInputControl::cut),</span>
-<span class="fc" id="L305">                textCommand(stage, StandardGlyph.COPY, &quot;Copy&quot;, StandardMenus::hasSelection, TextInputControl::copy),</span>
-<span class="fc" id="L306">                textCommand(stage, StandardGlyph.PASTE, &quot;Paste&quot;, TextInputControl::isEditable, TextInputControl::paste),</span>
+<span class="pc bpc" id="L335" title="1 of 4 branches missed.">                textCommand(stage, StandardGlyph.CUT, &quot;Cut&quot;, text -&gt; text.isEditable() &amp;&amp; hasSelection(text), TextInputControl::cut),</span>
+<span class="fc" id="L336">                textCommand(stage, StandardGlyph.COPY, &quot;Copy&quot;, StandardMenus::hasSelection, TextInputControl::copy),</span>
+<span class="fc" id="L337">                textCommand(stage, StandardGlyph.PASTE, &quot;Paste&quot;, TextInputControl::isEditable, TextInputControl::paste),</span>
                 new SeparatorMenuItem(),
-<span class="fc bfc" id="L308" title="All 2 branches covered.">                textCommand(stage, StandardGlyph.SELECT_ALL, &quot;Select All&quot;, text -&gt; text.getLength() &gt; 0, TextInputControl::selectAll));</span>
-<span class="pc" id="L309">        edit.setOnShowing(event -&gt; enableTextCommands(edit, stage));</span>
-<span class="fc" id="L310">        return edit;</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">                textCommand(stage, StandardGlyph.SELECT_ALL, &quot;Select All&quot;, text -&gt; text.getLength() &gt; 0, TextInputControl::selectAll));</span>
+<span class="pc" id="L340">        edit.setOnShowing(event -&gt; enableTextCommands(edit, stage));</span>
+<span class="fc" id="L341">        return edit;</span>
     }
 
     /**
@@ -317,29 +348,29 @@ public final class StandardMenus {
      * @param stage the window the menu bar is for
      */
     static void enableTextCommands(Menu edit, Stage stage) {
-<span class="fc" id="L320">        Optional&lt;TextInputControl&gt; focused = focusedText(stage);</span>
-<span class="fc" id="L321">        edit.getItems().forEach(item -&gt; {</span>
-<span class="fc bfc" id="L322" title="All 2 branches covered.">            if (item.getProperties().get(TEXT_COMMAND) instanceof TextCommand command) {</span>
-<span class="fc" id="L323">                item.setDisable(focused.filter(command.applies()).isEmpty());</span>
+<span class="fc" id="L351">        Optional&lt;TextInputControl&gt; focused = focusedText(stage);</span>
+<span class="fc" id="L352">        edit.getItems().forEach(item -&gt; {</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">            if (item.getProperties().get(TEXT_COMMAND) instanceof TextCommand command) {</span>
+<span class="fc" id="L354">                item.setDisable(focused.filter(command.applies()).isEmpty());</span>
             }
-<span class="fc" id="L325">        });</span>
-<span class="fc" id="L326">    }</span>
+<span class="fc" id="L356">        });</span>
+<span class="fc" id="L357">    }</span>
 
     /** An Edit command: when it applies to a text field or area, and what it does to it. */
-<span class="fc" id="L329">    private record TextCommand(Predicate&lt;TextInputControl&gt; applies, Consumer&lt;TextInputControl&gt; action) {</span>
+<span class="fc" id="L360">    private record TextCommand(Predicate&lt;TextInputControl&gt; applies, Consumer&lt;TextInputControl&gt; action) {</span>
     }
 
     private static MenuItem textCommand(Stage stage, Glyph glyph, String name,
                                         Predicate&lt;TextInputControl&gt; applies, Consumer&lt;TextInputControl&gt; action) {
-<span class="fc" id="L334">        MenuItem item = glyph.on(new MenuItem(name));</span>
-<span class="fc" id="L335">        item.getProperties().put(TEXT_COMMAND, new TextCommand(applies, action));</span>
-<span class="fc" id="L336">        item.setOnAction(event -&gt; focusedText(stage).filter(applies).ifPresent(action));</span>
-<span class="fc" id="L337">        item.setDisable(true);</span>
-<span class="fc" id="L338">        return item;</span>
+<span class="fc" id="L365">        MenuItem item = glyph.on(new MenuItem(name));</span>
+<span class="fc" id="L366">        item.getProperties().put(TEXT_COMMAND, new TextCommand(applies, action));</span>
+<span class="fc" id="L367">        item.setOnAction(event -&gt; focusedText(stage).filter(applies).ifPresent(action));</span>
+<span class="fc" id="L368">        item.setDisable(true);</span>
+<span class="fc" id="L369">        return item;</span>
     }
 
     private static boolean hasSelection(TextInputControl text) {
-<span class="fc bfc" id="L342" title="All 2 branches covered.">        return text.getSelection().getLength() &gt; 0;</span>
+<span class="fc bfc" id="L373" title="All 2 branches covered.">        return text.getSelection().getLength() &gt; 0;</span>
     }
 
     /**
@@ -347,11 +378,11 @@ public final class StandardMenus {
      * bar's own window.
      */
     private static Optional&lt;TextInputControl&gt; focusedText(Stage stage) {
-<span class="fc" id="L350">        Window window = frontWindow(stage);</span>
-<span class="pc bpc" id="L351" title="2 of 4 branches missed.">        if (window == null || window.getScene() == null) {</span>
-<span class="nc" id="L352">            return Optional.empty();</span>
+<span class="fc" id="L381">        Window window = frontWindow(stage);</span>
+<span class="pc bpc" id="L382" title="2 of 4 branches missed.">        if (window == null || window.getScene() == null) {</span>
+<span class="nc" id="L383">            return Optional.empty();</span>
         }
-<span class="pc bpc" id="L354" title="1 of 2 branches missed.">        return window.getScene().getFocusOwner() instanceof TextInputControl text ? Optional.of(text) : Optional.empty();</span>
+<span class="pc bpc" id="L385" title="1 of 2 branches missed.">        return window.getScene().getFocusOwner() instanceof TextInputControl text ? Optional.of(text) : Optional.empty();</span>
     }
 
     /**
@@ -362,10 +393,10 @@ public final class StandardMenus {
      * @return the window
      */
     static Window frontWindow(Stage fallback) {
-<span class="fc" id="L365">        return Window.getWindows().stream()</span>
-<span class="pc bpc" id="L366" title="2 of 4 branches missed.">                .filter(candidate -&gt; candidate instanceof Stage &amp;&amp; candidate.isFocused())</span>
-<span class="fc" id="L367">                .findFirst()</span>
-<span class="fc" id="L368">                .orElse(fallback);</span>
+<span class="fc" id="L396">        return Window.getWindows().stream()</span>
+<span class="pc bpc" id="L397" title="2 of 4 branches missed.">                .filter(candidate -&gt; candidate instanceof Stage &amp;&amp; candidate.isFocused())</span>
+<span class="fc" id="L398">                .findFirst()</span>
+<span class="fc" id="L399">                .orElse(fallback);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

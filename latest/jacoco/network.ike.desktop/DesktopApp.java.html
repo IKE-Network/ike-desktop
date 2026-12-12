@@ -1,4 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DesktopApp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">DesktopApp.java</span></div><h1>DesktopApp.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DesktopApp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">DesktopApp.java</span></div><h1>DesktopApp.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop;
 
 import javafx.scene.image.Image;
 
@@ -6,10 +21,12 @@ import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * An IKE desktop application as its menus and About box need it: its name, what its build recorded, the
- * page Help's Getting started opens, what Settings… and Quit do, and its icons.
+ * page Help's Getting started opens, what Settings… and Quit do, its icons, how it opens a page, and its
+ * own About box if it has one.
  *
  * @param name           the application's name: the app menu's title on macOS, and the About box's
  * @param build          what its build recorded, shown in the About box
@@ -19,9 +36,14 @@ import java.util.Optional;
  * @param icons          the application's icons, smallest first; the About box shows the largest
  * @param inBrowser      whether it runs in a web browser, where windows cannot be closed, minimized or
  *                       placed from a menu
+ * @param open           how it opens a page in a browser: Getting started's, and the IKE Network's from the
+ *                       About box
+ * @param about          what About does, for an application with an About box of its own; without one,
+ *                       About shows {@link AboutBox}
  */
 public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optional&lt;Runnable&gt; settings,
-                         Runnable quit, List&lt;Image&gt; icons, boolean inBrowser) {
+                         Runnable quit, List&lt;Image&gt; icons, boolean inBrowser, Consumer&lt;URI&gt; open,
+                         Optional&lt;Runnable&gt; about) {
 
     /**
      * Checks the values.
@@ -33,19 +55,24 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @param quit           what Quit does
      * @param icons          the icons
      * @param inBrowser      whether it runs in a web browser
+     * @param open           how it opens a page
+     * @param about          what About does, if the application has an About box of its own
      */
-<span class="fc" id="L37">    public DesktopApp {</span>
-<span class="fc" id="L38">        Objects.requireNonNull(name, &quot;name&quot;);</span>
-<span class="fc" id="L39">        Objects.requireNonNull(build, &quot;build&quot;);</span>
-<span class="fc" id="L40">        Objects.requireNonNull(gettingStarted, &quot;gettingStarted&quot;);</span>
-<span class="fc" id="L41">        Objects.requireNonNull(settings, &quot;settings&quot;);</span>
-<span class="fc" id="L42">        Objects.requireNonNull(quit, &quot;quit&quot;);</span>
-<span class="fc" id="L43">        icons = List.copyOf(icons);</span>
-<span class="fc" id="L44">    }</span>
+<span class="fc" id="L61">    public DesktopApp {</span>
+<span class="fc" id="L62">        Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L63">        Objects.requireNonNull(build, &quot;build&quot;);</span>
+<span class="fc" id="L64">        Objects.requireNonNull(gettingStarted, &quot;gettingStarted&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(settings, &quot;settings&quot;);</span>
+<span class="fc" id="L66">        Objects.requireNonNull(quit, &quot;quit&quot;);</span>
+<span class="fc" id="L67">        Objects.requireNonNull(open, &quot;open&quot;);</span>
+<span class="fc" id="L68">        Objects.requireNonNull(about, &quot;about&quot;);</span>
+<span class="fc" id="L69">        icons = List.copyOf(icons);</span>
+<span class="fc" id="L70">    }</span>
 
     /**
      * An application with no settings and no icons, whose Quit closes every window and then exits
-     * ({@link StandardMenus#quit()}).
+     * ({@link StandardMenus#quit()}), which opens a page in the browser of the computer it runs on
+     * ({@link StandardMenus#open(URI)}), and whose About shows {@link AboutBox}.
      *
      * @param name           its name
      * @param build          what its build recorded
@@ -53,7 +80,8 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public static DesktopApp of(String name, BuildInfo build, URI gettingStarted) {
-<span class="fc" id="L56">        return new DesktopApp(name, build, gettingStarted, Optional.empty(), StandardMenus::quit, List.of(), false);</span>
+<span class="fc" id="L83">        return new DesktopApp(name, build, gettingStarted, Optional.empty(), StandardMenus::quit, List.of(), false,</span>
+<span class="fc" id="L84">                StandardMenus::open, Optional.empty());</span>
     }
 
     /**
@@ -63,7 +91,7 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public DesktopApp withSettings(Runnable action) {
-<span class="fc" id="L66">        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons, inBrowser);</span>
+<span class="fc" id="L94">        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons, inBrowser, open, about);</span>
     }
 
     /**
@@ -73,7 +101,7 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public DesktopApp withQuit(Runnable action) {
-<span class="fc" id="L76">        return new DesktopApp(name, build, gettingStarted, settings, action, icons, inBrowser);</span>
+<span class="fc" id="L104">        return new DesktopApp(name, build, gettingStarted, settings, action, icons, inBrowser, open, about);</span>
     }
 
     /**
@@ -83,17 +111,41 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public DesktopApp withIcons(List&lt;Image&gt; images) {
-<span class="fc" id="L86">        return new DesktopApp(name, build, gettingStarted, settings, quit, images, inBrowser);</span>
+<span class="fc" id="L114">        return new DesktopApp(name, build, gettingStarted, settings, quit, images, inBrowser, open, about);</span>
     }
 
     /**
-     * The same application, running in a web browser or not.
+     * The same application, running in a web browser or not. An application that runs in a web browser
+     * opens a page its own way ({@link #withOpen(Consumer)}): the browser of the computer it runs on is not
+     * the one its user is looking at.
      *
      * @param browser whether it runs in a web browser
      * @return the application
      */
     public DesktopApp runningInBrowser(boolean browser) {
-<span class="nc" id="L96">        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser);</span>
+<span class="fc" id="L126">        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser, open, about);</span>
+    }
+
+    /**
+     * The same application, opening a page its own way: through JavaFX's {@code HostServices}, say, which
+     * reaches the user's browser when the application runs in one.
+     *
+     * @param action what opens a page
+     * @return the application
+     */
+    public DesktopApp withOpen(Consumer&lt;URI&gt; action) {
+<span class="fc" id="L137">        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, action, about);</span>
+    }
+
+    /**
+     * The same application, with an About box of its own in place of {@link AboutBox}. About stays where
+     * the standard menus put it: in Help, and in the app menu on macOS.
+     *
+     * @param action what About does
+     * @return the application
+     */
+    public DesktopApp withAbout(Runnable action) {
+<span class="fc" id="L148">        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, open, Optional.of(action));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

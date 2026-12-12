@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WindowPlacer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">WindowPlacer.java</span></div><h1>WindowPlacer.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2015 Integrated Knowledge Management (support@ikm.dev)
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/WindowPlacer.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
+
+import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+
+import java.util.List;
+
+/**
+ * Puts windows in the places of the Window menu ({@link WindowPlace}) and takes one back to the size it had
+ * before. macOS does this itself for an app whose Window menu it manages; JavaFX's menus are not that menu,
+ * so the application moves its own windows, on every platform alike.
+ *
+ * &lt;p&gt;The size to go back to is the one the reader last gave the window: its bounds when the first place was
+ * chosen, or its bounds when a later place was chosen after the reader had moved or resized it again. A
+ * window that was zoomed then goes back to being zoomed, not to the size it had under the zoom.
+ */
+final class WindowPlacer {
+
+    /** The key a window keeps what to go back to under, a {@link Previous}. */
+    private static final String PREVIOUS = &quot;network.ike.desktop.windowPlacer.previous&quot;;
+
+    /**
+     * What a window goes back to.
+     *
+     * @param bounds    its bounds on the screen
+     * @param maximized whether it was zoomed to the screen, which it then is again
+     */
+<span class="fc" id="L49">    private record Previous(Rectangle2D bounds, boolean maximized) {</span>
+    }
+
+    /** The key a window keeps the bounds a place last gave it under. */
+    private static final String PLACED = &quot;network.ike.desktop.windowPlacer.placed&quot;;
+
+    private WindowPlacer() {
+    }
+
+    /**
+     * Puts a window in a place on the screen it is on.
+     *
+     * @param stage the window
+     * @param place the place
+     */
+    static void place(Stage stage, WindowPlace place) {
+<span class="fc" id="L65">        place(stage, place, areaOf(stage));</span>
+<span class="fc" id="L66">    }</span>
+
+    /**
+     * Puts a window in a place of an area. A full-screen window stays as it is: it has no place but the
+     * screen.
+     *
+     * @param stage the window
+     * @param place the place
+     * @param area  the part of a screen that windows may use
+     */
+    static void place(Stage stage, WindowPlace place, Rectangle2D area) {
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (stage.isFullScreen()) {</span>
+<span class="nc" id="L78">            return;</span>
+        }
+        // The window as the reader sees it, read before a zoom is undone: undoing it brings back the size
+        // the window had under the zoom, which the reader may never have seen.
+<span class="fc" id="L82">        Rectangle2D seen = boundsOf(stage);</span>
+<span class="fc" id="L83">        boolean maximized = stage.isMaximized();</span>
+        boolean whereAPlacePutIt = !maximized
+<span class="fc bfc" id="L85" title="All 6 branches covered.">                &amp;&amp; stage.getProperties().get(PLACED) instanceof Rectangle2D placed &amp;&amp; near(placed, seen);</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">        if (!whereAPlacePutIt || !canReturn(stage)) {</span>
+<span class="fc" id="L87">            stage.getProperties().put(PREVIOUS, new Previous(seen, maximized));</span>
+        }
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (maximized) {</span>
+<span class="fc" id="L90">            stage.setMaximized(false);</span>
+        }
+<span class="fc" id="L92">        Rectangle2D target = place.bounds(area, seen);</span>
+<span class="fc" id="L93">        moveTo(stage, target);</span>
+<span class="fc" id="L94">        stage.getProperties().put(PLACED, target);</span>
+        // A window does not go below its smallest size, so it may not be exactly where it was sent. What it
+        // settles at is what &quot;where a place put it&quot; means the next time.
+<span class="fc" id="L97">        Platform.runLater(() -&gt; {</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">            if (stage.getProperties().get(PLACED) == target) {</span>
+<span class="fc" id="L99">                stage.getProperties().put(PLACED, boundsOf(stage));</span>
+            }
+<span class="fc" id="L101">        });</span>
+<span class="fc" id="L102">    }</span>
+
+    /**
+     * Arranges windows on the screen of the first: each takes the arrangement's next place, and the first
+     * ends in front. Windows beyond the arrangement's places stay where they are.
+     *
+     * @param frontFirst  the windows, the one in front first, then by how recently each was used
+     * @param arrangement the arrangement
+     */
+    static void arrange(List&lt;Stage&gt; frontFirst, WindowPlace.Arrangement arrangement) {
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (frontFirst.isEmpty()) {</span>
+<span class="nc" id="L113">            return;</span>
+        }
+<span class="fc" id="L115">        Rectangle2D area = areaOf(frontFirst.getFirst());</span>
+<span class="fc" id="L116">        int count = Math.min(frontFirst.size(), arrangement.places().size());</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int index = 0; index &lt; count; index++) {</span>
+<span class="fc" id="L118">            place(frontFirst.get(index), arrangement.places().get(index), area);</span>
+        }
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int index = count - 1; index &gt;= 0; index--) {</span>
+<span class="fc" id="L121">            frontFirst.get(index).toFront();</span>
+        }
+<span class="fc" id="L123">    }</span>
+
+    /**
+     * Whether a window has a size to go back to: a place was chosen for it since it last went back.
+     *
+     * @param stage the window
+     * @return whether Return to Previous Size applies
+     */
+    static boolean canReturn(Stage stage) {
+<span class="fc" id="L132">        return stage.getProperties().get(PREVIOUS) instanceof Previous;</span>
+    }
+
+    /**
+     * Takes a window back to the bounds it had before a place was chosen for it, or to being zoomed if it
+     * was.
+     *
+     * @param stage the window
+     */
+    static void returnToPreviousSize(Stage stage) {
+<span class="pc bpc" id="L142" title="2 of 4 branches missed.">        if (stage.isFullScreen() || !(stage.getProperties().get(PREVIOUS) instanceof Previous previous)) {</span>
+<span class="nc" id="L143">            return;</span>
+        }
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (previous.maximized()) {</span>
+<span class="fc" id="L146">            stage.setMaximized(true);</span>
+        } else {
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (stage.isMaximized()) {</span>
+<span class="nc" id="L149">                stage.setMaximized(false);</span>
+            }
+<span class="fc" id="L151">            moveTo(stage, previous.bounds());</span>
+        }
+<span class="fc" id="L153">        stage.getProperties().remove(PREVIOUS);</span>
+<span class="fc" id="L154">        stage.getProperties().remove(PLACED);</span>
+<span class="fc" id="L155">    }</span>
+
+    /**
+     * The part of its screen a window may use: the visual bounds of the screen that holds most of the
+     * window, or of the primary screen when the window is on none.
+     *
+     * @param stage the window
+     * @return the area
+     */
+    static Rectangle2D areaOf(Stage stage) {
+<span class="fc" id="L165">        List&lt;Screen&gt; screens = Screen.getScreens();</span>
+<span class="fc" id="L166">        int index = mostCovered(boundsOf(stage), screens.stream().map(Screen::getBounds).toList());</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        return (index &lt; 0 ? Screen.getPrimary() : screens.get(index)).getVisualBounds();</span>
+    }
+
+    /**
+     * Which screen holds most of a window.
+     *
+     * @param window  the window's bounds
+     * @param screens the screens' bounds
+     * @return the index of the screen the window covers most of, or -1 when it is on none
+     */
+    static int mostCovered(Rectangle2D window, List&lt;Rectangle2D&gt; screens) {
+<span class="fc" id="L178">        int best = -1;</span>
+<span class="fc" id="L179">        double bestCover = 0;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (int index = 0; index &lt; screens.size(); index++) {</span>
+<span class="fc" id="L181">            Rectangle2D screen = screens.get(index);</span>
+<span class="fc" id="L182">            double coveredWidth = Math.min(window.getMaxX(), screen.getMaxX()) - Math.max(window.getMinX(), screen.getMinX());</span>
+<span class="fc" id="L183">            double coveredHeight = Math.min(window.getMaxY(), screen.getMaxY()) - Math.max(window.getMinY(), screen.getMinY());</span>
+<span class="pc bpc" id="L184" title="1 of 4 branches missed.">            double cover = coveredWidth &gt; 0 &amp;&amp; coveredHeight &gt; 0 ? coveredWidth * coveredHeight : 0;</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (cover &gt; bestCover) {</span>
+<span class="fc" id="L186">                best = index;</span>
+<span class="fc" id="L187">                bestCover = cover;</span>
+            }
+        }
+<span class="fc" id="L190">        return best;</span>
+    }
+
+    /**
+     * A window's bounds on the screen.
+     *
+     * @param stage the window
+     * @return its bounds
+     */
+    static Rectangle2D boundsOf(Stage stage) {
+<span class="fc" id="L200">        return new Rectangle2D(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());</span>
+    }
+
+    private static void moveTo(Stage stage, Rectangle2D bounds) {
+<span class="fc" id="L204">        stage.setX(bounds.getMinX());</span>
+<span class="fc" id="L205">        stage.setY(bounds.getMinY());</span>
+<span class="fc" id="L206">        stage.setWidth(bounds.getWidth());</span>
+<span class="fc" id="L207">        stage.setHeight(bounds.getHeight());</span>
+<span class="fc" id="L208">    }</span>
+
+    /** Whether two bounds are the same to within a pixel, which rounding on a scaled screen can cost. */
+    private static boolean near(Rectangle2D one, Rectangle2D other) {
+<span class="pc bpc" id="L212" title="1 of 4 branches missed.">        return Math.abs(one.getMinX() - other.getMinX()) &lt;= 1 &amp;&amp; Math.abs(one.getMinY() - other.getMinY()) &lt;= 1</span>
+<span class="pc bpc" id="L213" title="2 of 4 branches missed.">                &amp;&amp; Math.abs(one.getWidth() - other.getWidth()) &lt;= 1 &amp;&amp; Math.abs(one.getHeight() - other.getHeight()) &lt;= 1;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

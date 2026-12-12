@@ -1,4 +1,23 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StandardGlyph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">StandardGlyph.java</span></div><h1>StandardGlyph.java</h1><pre class="source lang-java linenums">package network.ike.desktop;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StandardGlyph.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">StandardGlyph.java</span></div><h1>StandardGlyph.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2015 Integrated Knowledge Management (support@ikm.dev)
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/MenuGlyph.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
 
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
@@ -13,115 +32,115 @@ import java.util.function.Function;
  * are drawn, a frame with the part the window takes filled in, as the system draws them. The system's own
  * symbols can only be had by native code.
  */
-<span class="fc" id="L16">public enum StandardGlyph implements Glyph {</span>
+<span class="fc" id="L35">public enum StandardGlyph implements Glyph {</span>
 
     // The app menu
     /** About the application. */
-<span class="fc" id="L20">    ABOUT(UniconsLine.INFO_CIRCLE),</span>
+<span class="fc" id="L39">    ABOUT(UniconsLine.INFO_CIRCLE),</span>
     /** Settings…. */
-<span class="fc" id="L22">    SETTINGS(UniconsLine.SETTING),</span>
+<span class="fc" id="L41">    SETTINGS(UniconsLine.SETTING),</span>
     /** Hide the application. */
-<span class="fc" id="L24">    HIDE(GlyphDrawings::hide),</span>
+<span class="fc" id="L43">    HIDE(GlyphDrawings::hide),</span>
     /** Hide the other applications. */
-<span class="fc" id="L26">    HIDE_OTHERS(color -&gt; GlyphDrawings.twoWindows(color, true)),</span>
+<span class="fc" id="L45">    HIDE_OTHERS(color -&gt; GlyphDrawings.twoWindows(color, true)),</span>
     /** Show every application. */
-<span class="fc" id="L28">    SHOW_ALL(color -&gt; GlyphDrawings.twoWindows(color, false)),</span>
+<span class="fc" id="L47">    SHOW_ALL(color -&gt; GlyphDrawings.twoWindows(color, false)),</span>
     /** Quit. */
-<span class="fc" id="L30">    QUIT(GlyphDrawings::quit),</span>
+<span class="fc" id="L49">    QUIT(GlyphDrawings::quit),</span>
 
     // File
     /** Open something. */
-<span class="fc" id="L34">    OPEN(UniconsLine.FOLDER_OPEN),</span>
+<span class="fc" id="L53">    OPEN(UniconsLine.FOLDER_OPEN),</span>
     /** Save. */
-<span class="fc" id="L36">    SAVE(UniconsLine.SAVE),</span>
+<span class="fc" id="L55">    SAVE(UniconsLine.SAVE),</span>
     /** Import. */
-<span class="fc" id="L38">    IMPORT(UniconsLine.IMPORT),</span>
+<span class="fc" id="L57">    IMPORT(UniconsLine.IMPORT),</span>
     /** Export. */
-<span class="fc" id="L40">    EXPORT(UniconsLine.EXPORT),</span>
+<span class="fc" id="L59">    EXPORT(UniconsLine.EXPORT),</span>
     /** Preferences other than Settings…. */
-<span class="fc" id="L42">    PREFERENCES(UniconsLine.SLIDERS_V),</span>
+<span class="fc" id="L61">    PREFERENCES(UniconsLine.SLIDERS_V),</span>
 
     // Edit
     /** Undo. */
-<span class="fc" id="L46">    UNDO(UniconsLine.CORNER_UP_LEFT_ALT),</span>
+<span class="fc" id="L65">    UNDO(UniconsLine.CORNER_UP_LEFT_ALT),</span>
     /** Redo. */
-<span class="fc" id="L48">    REDO(UniconsLine.CORNER_UP_RIGHT_ALT),</span>
+<span class="fc" id="L67">    REDO(UniconsLine.CORNER_UP_RIGHT_ALT),</span>
     /** Cut. */
-<span class="fc" id="L50">    CUT(GlyphDrawings::cut),</span>
+<span class="fc" id="L69">    CUT(GlyphDrawings::cut),</span>
     /** Copy. */
-<span class="fc" id="L52">    COPY(UniconsLine.COPY),</span>
+<span class="fc" id="L71">    COPY(UniconsLine.COPY),</span>
     /** Paste. */
-<span class="fc" id="L54">    PASTE(UniconsLine.CLIPBOARD),</span>
+<span class="fc" id="L73">    PASTE(UniconsLine.CLIPBOARD),</span>
     /** Select All. */
-<span class="fc" id="L56">    SELECT_ALL(GlyphDrawings::selectAll),</span>
+<span class="fc" id="L75">    SELECT_ALL(GlyphDrawings::selectAll),</span>
 
     // View
     /** Read again what a window shows. */
-<span class="fc" id="L60">    REFRESH(UniconsLine.REFRESH),</span>
+<span class="fc" id="L79">    REFRESH(UniconsLine.REFRESH),</span>
 
     // Help
     /** Getting started. */
-<span class="fc" id="L64">    GETTING_STARTED(UniconsLine.QUESTION_CIRCLE),</span>
+<span class="fc" id="L83">    GETTING_STARTED(UniconsLine.QUESTION_CIRCLE),</span>
 
     // Window
     /** Close the window. */
-<span class="fc" id="L68">    CLOSE(GlyphDrawings::close),</span>
+<span class="fc" id="L87">    CLOSE(GlyphDrawings::close),</span>
     /** Minimize the window. */
-<span class="fc" id="L70">    MINIMIZE(GlyphDrawings::minimize),</span>
+<span class="fc" id="L89">    MINIMIZE(GlyphDrawings::minimize),</span>
     /** Zoom the window. */
-<span class="fc" id="L72">    ZOOM(GlyphDrawings::zoom),</span>
+<span class="fc" id="L91">    ZOOM(GlyphDrawings::zoom),</span>
     /** Fill the screen with the window. */
-<span class="fc" id="L74">    FILL(color -&gt; GlyphDrawings.placed(color, WindowPlace.FILL)),</span>
+<span class="fc" id="L93">    FILL(color -&gt; GlyphDrawings.placed(color, WindowPlace.FILL)),</span>
     /** Center the window. */
-<span class="fc" id="L76">    CENTER(GlyphDrawings::centered),</span>
+<span class="fc" id="L95">    CENTER(GlyphDrawings::centered),</span>
     /** The Move &amp;amp; Resize submenu. */
-<span class="fc" id="L78">    MOVE_AND_RESIZE(GlyphDrawings::moveAndResize),</span>
+<span class="fc" id="L97">    MOVE_AND_RESIZE(GlyphDrawings::moveAndResize),</span>
     /** Bring All to Front. */
-<span class="fc" id="L80">    BRING_ALL_TO_FRONT(UniconsLine.LAYER_GROUP),</span>
+<span class="fc" id="L99">    BRING_ALL_TO_FRONT(UniconsLine.LAYER_GROUP),</span>
     /** Cycle Through Windows. */
-<span class="fc" id="L82">    CYCLE(UniconsLine.REPEAT),</span>
+<span class="fc" id="L101">    CYCLE(UniconsLine.REPEAT),</span>
     /** Return to Previous Size. */
-<span class="fc" id="L84">    RETURN_TO_PREVIOUS_SIZE(UniconsLine.HISTORY),</span>
+<span class="fc" id="L103">    RETURN_TO_PREVIOUS_SIZE(UniconsLine.HISTORY),</span>
     /** The left half. */
-<span class="fc" id="L86">    LEFT(color -&gt; GlyphDrawings.placed(color, WindowPlace.LEFT)),</span>
+<span class="fc" id="L105">    LEFT(color -&gt; GlyphDrawings.placed(color, WindowPlace.LEFT)),</span>
     /** The right half. */
-<span class="fc" id="L88">    RIGHT(color -&gt; GlyphDrawings.placed(color, WindowPlace.RIGHT)),</span>
+<span class="fc" id="L107">    RIGHT(color -&gt; GlyphDrawings.placed(color, WindowPlace.RIGHT)),</span>
     /** The top half. */
-<span class="fc" id="L90">    TOP(color -&gt; GlyphDrawings.placed(color, WindowPlace.TOP)),</span>
+<span class="fc" id="L109">    TOP(color -&gt; GlyphDrawings.placed(color, WindowPlace.TOP)),</span>
     /** The bottom half. */
-<span class="fc" id="L92">    BOTTOM(color -&gt; GlyphDrawings.placed(color, WindowPlace.BOTTOM)),</span>
+<span class="fc" id="L111">    BOTTOM(color -&gt; GlyphDrawings.placed(color, WindowPlace.BOTTOM)),</span>
     /** The top left quarter. */
-<span class="fc" id="L94">    TOP_LEFT(color -&gt; GlyphDrawings.placed(color, WindowPlace.TOP_LEFT)),</span>
+<span class="fc" id="L113">    TOP_LEFT(color -&gt; GlyphDrawings.placed(color, WindowPlace.TOP_LEFT)),</span>
     /** The top right quarter. */
-<span class="fc" id="L96">    TOP_RIGHT(color -&gt; GlyphDrawings.placed(color, WindowPlace.TOP_RIGHT)),</span>
+<span class="fc" id="L115">    TOP_RIGHT(color -&gt; GlyphDrawings.placed(color, WindowPlace.TOP_RIGHT)),</span>
     /** The bottom left quarter. */
-<span class="fc" id="L98">    BOTTOM_LEFT(color -&gt; GlyphDrawings.placed(color, WindowPlace.BOTTOM_LEFT)),</span>
+<span class="fc" id="L117">    BOTTOM_LEFT(color -&gt; GlyphDrawings.placed(color, WindowPlace.BOTTOM_LEFT)),</span>
     /** The bottom right quarter. */
-<span class="fc" id="L100">    BOTTOM_RIGHT(color -&gt; GlyphDrawings.placed(color, WindowPlace.BOTTOM_RIGHT)),</span>
+<span class="fc" id="L119">    BOTTOM_RIGHT(color -&gt; GlyphDrawings.placed(color, WindowPlace.BOTTOM_RIGHT)),</span>
     /** Two windows, left and right. */
-<span class="fc" id="L102">    LEFT_AND_RIGHT(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.LEFT_AND_RIGHT)),</span>
+<span class="fc" id="L121">    LEFT_AND_RIGHT(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.LEFT_AND_RIGHT)),</span>
     /** Two windows, right and left. */
-<span class="fc" id="L104">    RIGHT_AND_LEFT(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.RIGHT_AND_LEFT)),</span>
+<span class="fc" id="L123">    RIGHT_AND_LEFT(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.RIGHT_AND_LEFT)),</span>
     /** Two windows, top and bottom. */
-<span class="fc" id="L106">    TOP_AND_BOTTOM(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.TOP_AND_BOTTOM)),</span>
+<span class="fc" id="L125">    TOP_AND_BOTTOM(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.TOP_AND_BOTTOM)),</span>
     /** Two windows, bottom and top. */
-<span class="fc" id="L108">    BOTTOM_AND_TOP(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.BOTTOM_AND_TOP)),</span>
+<span class="fc" id="L127">    BOTTOM_AND_TOP(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.BOTTOM_AND_TOP)),</span>
     /** Four windows, one in each quarter. */
-<span class="fc" id="L110">    QUARTERS(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.QUARTERS));</span>
+<span class="fc" id="L129">    QUARTERS(color -&gt; GlyphDrawings.arranged(color, WindowPlace.Arrangement.QUARTERS));</span>
 
     private final Function&lt;Color, Node&gt; drawing;
 
     StandardGlyph(Ikon ikon) {
-<span class="fc" id="L115">        this(color -&gt; GlyphDrawings.fromFont(ikon, color));</span>
-<span class="fc" id="L116">    }</span>
+<span class="fc" id="L134">        this(color -&gt; GlyphDrawings.fromFont(ikon, color));</span>
+<span class="fc" id="L135">    }</span>
 
-<span class="fc" id="L118">    StandardGlyph(Function&lt;Color, Node&gt; drawing) {</span>
-<span class="fc" id="L119">        this.drawing = drawing;</span>
-<span class="fc" id="L120">    }</span>
+<span class="fc" id="L137">    StandardGlyph(Function&lt;Color, Node&gt; drawing) {</span>
+<span class="fc" id="L138">        this.drawing = drawing;</span>
+<span class="fc" id="L139">    }</span>
 
     @Override
     public Node draw(Color color) {
-<span class="fc" id="L124">        return drawing.apply(color);</span>
+<span class="fc" id="L143">        return drawing.apply(color);</span>
     }
 
     /**
@@ -131,7 +150,7 @@ import java.util.function.Function;
      * @return its glyph
      */
     static StandardGlyph of(WindowPlace place) {
-<span class="fc" id="L134">        return valueOf(place.name());</span>
+<span class="fc" id="L153">        return valueOf(place.name());</span>
     }
 
     /**
@@ -141,7 +160,7 @@ import java.util.function.Function;
      * @return its glyph
      */
     static StandardGlyph of(WindowPlace.Arrangement arrangement) {
-<span class="fc" id="L144">        return valueOf(arrangement.name());</span>
+<span class="fc" id="L163">        return valueOf(arrangement.name());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
