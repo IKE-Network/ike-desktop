@@ -268,6 +268,51 @@ class StandardMenusTest {
         assertFalse(Fx.on(window.stage()::isShowing));
     }
 
+    /**
+     * On macOS a window or dialog that has an owner and no menu bar of its own shows its owner's menus in
+     * the screen's menu bar, so the owner's Close Window is the one a person reaches while that window is in
+     * front. It must close the window in front, not the owner behind it.
+     */
+    @Test
+    void closeWindowAsksTheWindowInFrontWhenThatWindowShowsItsOwnersMenus() {
+        Window owner = Fx.on(() -> {
+            Window made = new Window();
+            made.stage().show();
+            return made;
+        });
+        MenuBar bar = Fx.on(() -> install(owner, StandardMenus.menuBar(owner.stage(), app(false))));
+        Stage owned = Fx.on(() -> {
+            Stage made = new Stage();
+            made.initOwner(owner.stage());
+            made.setScene(new Scene(new BorderPane(), 200, 100));
+            made.show();
+            made.requestFocus();
+            return made;
+        });
+        try {
+            assertTrue(Fx.on(owned::isFocused), "the owned window is in front");
+            fire(menu(bar, "File"), "Close Window");
+            assertFalse(Fx.on(owned::isShowing), "the window in front closed");
+            assertTrue(Fx.on(owner.stage()::isShowing), "its owner stayed open");
+
+            Fx.on(() -> {
+                owned.show();
+                owned.requestFocus();
+                return null;
+            });
+            assertTrue(Fx.on(owned::isFocused), "the owned window is in front again");
+            fire(menu(bar, "Window"), "Close");
+            assertFalse(Fx.on(owned::isShowing), "Window > Close closed the window in front too");
+            assertTrue(Fx.on(owner.stage()::isShowing), "and its owner stayed open");
+        } finally {
+            Fx.on(() -> {
+                owned.hide();
+                return null;
+            });
+            hide(owner);
+        }
+    }
+
     @Test
     void theWindowMenuHasTheSystemsCommandsAndThenTheOpenWindows() {
         Window window = Fx.on(Window::new);

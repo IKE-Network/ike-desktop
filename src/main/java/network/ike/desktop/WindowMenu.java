@@ -30,7 +30,6 @@ import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.stage.WindowEvent;
 import javafx.util.Subscription;
 
 import java.util.ArrayList;
@@ -194,7 +193,8 @@ public final class WindowMenu implements ListChangeListener<Window> {
 
         // Close has no shortcut here: File's Close Window has Command-W, and one shortcut names one command.
         MenuItem close = StandardGlyph.CLOSE.on(new MenuItem("Close"));
-        close.setOnAction(event -> windowStage.fireEvent(new WindowEvent(windowStage, WindowEvent.WINDOW_CLOSE_REQUEST)));
+        // The window in front, as File's Close Window: on macOS a window with no menu bar shows its owner's.
+        close.setOnAction(event -> StandardMenus.requestClose(StandardMenus.inFrontOf(windowStage)));
         close.setDisable(browser);
 
         MenuItem minimize = StandardGlyph.MINIMIZE.on(new MenuItem("Minimize"));

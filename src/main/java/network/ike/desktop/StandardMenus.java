@@ -205,8 +205,9 @@ public final class StandardMenus {
             }
             MenuItem closeWindow = StandardGlyph.CLOSE.on(new MenuItem("Close Window"));
             closeWindow.setAccelerator(new KeyCodeCombination(KeyCode.W, KeyCombination.SHORTCUT_DOWN));
-            // The request the window's close button makes, so the window does what it does then.
-            closeWindow.setOnAction(event -> stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));
+            // The request the window's close button makes, so the window does what it does then. It goes to
+            // the window in front, which on macOS is not always this menu bar's window.
+            closeWindow.setOnAction(event -> requestClose(inFrontOf(stage)));
             closeWindow.setDisable(app.inBrowser() || stage == null);
             file.getItems().add(closeWindow);
 
@@ -397,5 +398,54 @@ public final class StandardMenus {
                 .filter(candidate -> candidate instanceof Stage && candidate.isFocused())
                 .findFirst()
                 .orElse(fallback);
+    }
+
+    /**
+     * The window a command of a window's menu bar is about when it acts on "this window": the window itself,
+     * or a window of its own that is in front of it. On macOS a window or dialog that has an owner and no
+     * menu bar of its own shows its owner's menus in the screen's menu bar, so a command reached there is
+     * about the window the person is looking at, not the owner behind it. A window that is not the
+     * stage's own, however many owners down, never counts.
+     *
+     * @param stage the menu bar's window; may be {@code null}
+     * @return the focused window furthest down from the stage among those it owns, or the stage itself
+     */
+    static Window inFrontOf(Stage stage) {
+        Window front = stage;
+        int furthest = 0;
+        for (Window candidate : Window.getWindows()) {
+            if (candidate instanceof Stage owned && owned.isShowing() && owned.isFocused()) {
+                int below = ownersDownFrom(stage, owned);
+                if (below > furthest) {
+                    furthest = below;
+                    front = owned;
+                }
+            }
+        }
+        return front;
+    }
+
+    /** How many owners down from a stage a window is; 0 for the stage itself and for a window that is not its own. */
+    private static int ownersDownFrom(Stage stage, Stage window) {
+        int below = 0;
+        for (Window at = window; at instanceof Stage owned; at = owned.getOwner()) {
+            if (at == stage) {
+                return below;
+            }
+            below++;
+        }
+        return 0;
+    }
+
+    /**
+     * Asks a window to close, as its close button does: a window whose own handler refuses stays open, and
+     * a dialog closes only if it can be cancelled.
+     *
+     * @param window the window; may be {@code null}, when nothing is asked
+     */
+    static void requestClose(Window window) {
+        if (window != null) {
+            window.fireEvent(new WindowEvent(window, WindowEvent.WINDOW_CLOSE_REQUEST));
+        }
     }
 }
