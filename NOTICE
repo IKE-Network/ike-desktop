@@ -1,0 +1,10 @@
+IKE Desktop
+Copyright 2026 IKE Network
+
+This product includes software developed by Integrated Knowledge Management
+(https://ikm.dev): the standard menus, the glyphs beside their commands, the
+Window menu, the macOS app menu and the reading of what a build recorded were
+copied on 2026-12-11 from Komet Desktop (https://github.com/ikmdev/komet-desktop,
+commit 7d13270), licensed under the Apache License, Version 2.0, and changed.
+Each file that was copied names the file it came from, and keeps the copyright
+notice that file carried.

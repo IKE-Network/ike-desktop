@@ -123,6 +123,20 @@
     </dependencies>
 
     <build>
+        <!-- The license and the notice travel in the jar, as the Apache License asks of a copy. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <!-- MacAppMenu reaches the macOS app menu through JavaFX's glass classes. -->
             <plugin>

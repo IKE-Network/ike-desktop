@@ -52,3 +52,9 @@ app.withAbout(() -> new AboutDialog().showAndWait());
 
 An application's test can ask which glyph is beside a command, to see that none of its own was left
 without: `Glyph.beside(menuItem)`.
+
+== License
+
+The Apache License, Version 2.0: see `LICENSE`.
+Much of the code was copied from Komet Desktop, of Integrated Knowledge Management: see `NOTICE`.
+Both are in the jar, under `META-INF`.
