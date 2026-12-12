@@ -14,7 +14,7 @@
 
     <groupId>network.ike.desktop</groupId>
     <artifactId>ike-desktop</artifactId>
-    <version>2-SNAPSHOT</version>
+    <version>2</version>
     <packaging>jar</packaging>
 
     <name>IKE Desktop</name>
