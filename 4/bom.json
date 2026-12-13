@@ -1,0 +1,1073 @@
+{
+  "bomFormat" : "CycloneDX",
+  "specVersion" : "1.6",
+  "serialNumber" : "urn:uuid:3fafb2cb-e575-3333-bc30-c797b2645eb9",
+  "version" : 1,
+  "metadata" : {
+    "lifecycles" : [
+      {
+        "phase" : "build"
+      }
+    ],
+    "tools" : {
+      "components" : [
+        {
+          "type" : "library",
+          "author" : "OWASP Foundation",
+          "group" : "org.cyclonedx",
+          "name" : "cyclonedx-maven-plugin",
+          "version" : "2.9.0",
+          "description" : "CycloneDX Maven plugin",
+          "hashes" : [
+            {
+              "alg" : "MD5",
+              "content" : "dfaeab7ec837ce07874e2ee66fdc57d3"
+            },
+            {
+              "alg" : "SHA-1",
+              "content" : "8bab47bafc8183d0a5f37790ff55ed05ead1ae2d"
+            },
+            {
+              "alg" : "SHA-256",
+              "content" : "67117e03eae4a03ca8bab3add044995f4899aa21798a2510b8265ef8101e90ac"
+            },
+            {
+              "alg" : "SHA-512",
+              "content" : "ae6b706516bb76da806b7854aef9e348fa593f5159ae9d693ad38942165c0ebc0846d977a477f6029612d43468fd2cd73a5aa253c228a94fb8d184e0acefc3d2"
+            },
+            {
+              "alg" : "SHA-384",
+              "content" : "ee872354d8b0dcd6f9835a913b3aaba70d9365a46043be78020183282a1e9fca812e969246cbe31d642541591b46648b"
+            },
+            {
+              "alg" : "SHA3-384",
+              "content" : "e5167f9e7ceba3b7b4d1900c404543907868745334bedc69cdf79c271727148413033a3b1426b733b7549e612e44adee"
+            },
+            {
+              "alg" : "SHA3-256",
+              "content" : "41fc0bc2275f354e2c7da01041ce73ce677364799cba53920a180aa5d4571c63"
+            },
+            {
+              "alg" : "SHA3-512",
+              "content" : "ed7f97900b09b818dbc0b8a23c00a2843e1bc34e2e8eb5b6df52533af0a15b721de6f7d5c2fd9352b8d4fde768e080053b40a16f0f9f04c336fe9b44abe83fc0"
+            }
+          ]
+        }
+      ]
+    },
+    "component" : {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.desktop/ike-desktop@4?type=jar",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.desktop",
+      "name" : "ike-desktop",
+      "version" : "4",
+      "description" : "What every IKE desktop application has the same: the standard menus of its windows, in the screen's menu bar on macOS with About, Settings and Quit in the app menu, a glyph beside each command, the macOS Window menu with its places for windows, and the About box. Komet, the Kourier Dashboard, Kourier Curator and the IKE Dashboard share it. Depends on JavaFX and the Unicons line set of Ikonli.",
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.desktop/ike-desktop@4?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://ike.network/ike-desktop/"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-platform/ike-desktop"
+        }
+      ]
+    },
+    "properties" : [
+      {
+        "name" : "maven.goal",
+        "value" : "makeBom"
+      },
+      {
+        "name" : "maven.scopes",
+        "value" : "compile,provided,runtime,system"
+      },
+      {
+        "name" : "cdx:reproducible",
+        "value" : "enabled"
+      }
+    ]
+  },
+  "components" : [
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?type=jar",
+      "group" : "org.openjfx",
+      "name" : "javafx-controls",
+      "version" : "27.0.1.1",
+      "description" : "OpenJFX javafx-controls",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "a4b11a53c864b6bf7e727e1350550470"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "e5eba1d1451995432251fcaf8486751bff589d07"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "c784433ff123030dace20263dd9a1963337ad913ffb447353388ad76b66dac30"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "6e6fcaf676a08dc3d281c4ebf373bbd7d854e2a89e7521a72d8b785c3c390efdf492a90ff3c673814bccb5e317c87f902fccceb9f41c070b3dedf107c3a34d7d"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "2194328ac4847dd0d59cf073d9bcf3d63ddc48e28a7df98f2b4589ff2a3aadd4702edb788d51f318ff10106f686d571a"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "f3f7fa77b66a68644092a912e9b89cdc6c2f16ad7a5346d248df19d6bd2a07e69a1c7d607410a073897ca537f5f8c14b"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "644abdf73908a3a2b837ccac9ef265880b99604d3c8fa4957539849d8b9dac2b"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "0ad76281ba0c03c1d72fd638bc55d416fc29664c342a43a9fe982c2cee783ee0eda9202d018f8c1d0ee03d62ca86b91d194b34b82d337173f24c3ec307c467be"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "GPL-2.0-with-classpath-exception"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://openjdk.java.net/projects/openjfx/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/openjdk/jfx/javafx-controls"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "group" : "org.openjfx",
+      "name" : "javafx-controls",
+      "version" : "27.0.1.1",
+      "description" : "OpenJFX javafx-controls",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "0a12a34a6bfd44ebaac7ad4e816f1fe2"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "cc59c4fcb6a3ccfa40ff7308d730132b06870cdb"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "b0ffde4e9ae3b0eccc128e7d293b7cebbdd4f7dd41cd6f72197ba2d5968eac5c"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "4e6d4f1e54aa99e159adc1dbc731d6a9e2ce12c61cee9a20fdf7eccd66f4cf751b46943a8aa2b58b703ddbd0bb8c456376c161f379cf13811f34823b1e2b0d81"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "f21e06a7554b3f9b32aeeb0ac71f29846f547d4dd0294d160148112fadac81af774d0eaa1ab8230c3e879a7b7d6a229a"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "192127424fb582303cdae5dd362e01a4a3a5adaa6a192291a8ce29067bbf2d8837767513430d28cb8e75acfb0f999483"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "c4216c00fef263a54908480e74d7590a22483f2d57e3fd6f6ca7e23407f1ed63"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "f2e61bb083d294b3bd2182c040dc0be04e9153381dc4522cedb8e5d117904a8c68c5172040c906151f7b8dc3f7cd72ae5dfda0f0c0ed17d239ac78f72379cff4"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "GPL-2.0-with-classpath-exception"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://openjdk.java.net/projects/openjfx/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/openjdk/jfx/javafx-controls"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?type=jar",
+      "group" : "org.openjfx",
+      "name" : "javafx-graphics",
+      "version" : "27.0.1.1",
+      "description" : "OpenJFX javafx-graphics",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "fefbe4c7c5d69c2d7ec4e6601966f278"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "3a4cf095c63ba63292aab007f527e25d8b137332"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "3c491d46bdbf2e6b2654834b29eb6f26da290c35acb1d58d78defccecfe8bb5b"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "3cb285fa5d73e70a14201cf649552f98750da53460d27c6562e68cf96a51012e7c743cf92b3e1e2c898985ebfd96ea6202cd2738b380b2b8d7d909cd03e66171"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "7ba7b77aab6796296915d8d6bf435d49f07d928e0a8689dfae4867ac055131b398c03890fa41fbaa81ee93863a398e3c"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "2f65f8fe14e4e1a4af04f13c8a1b6adcd23e62e93e3ba9320207cf08ec40495c737fee6834f5569e520c4acd9a891a12"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "2e17c080d4f565d7b34277a791107c90e8dc26746a9e896b81913401f67a7092"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "053e126b11cebee14b6522febbaf6bffbf4c9b4bcc2d51ccf3816cf2d0e6715c8e7991a227faf818bd147e2a1d474d71a2c6e6fcb331d815a6978da755819417"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "GPL-2.0-with-classpath-exception"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://openjdk.java.net/projects/openjfx/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/openjdk/jfx/javafx-graphics"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "group" : "org.openjfx",
+      "name" : "javafx-graphics",
+      "version" : "27.0.1.1",
+      "description" : "OpenJFX javafx-graphics",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "a55de2faa57f1714f96de48b1a5a782a"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "9fc35e70927d62c36c542493aba5879874349b34"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "a8bcd1f316a71359506764165f78f84210bf0e852d0612234fb335b452866c88"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "bf84e4921711add574011ceda80e65d6e96cc28ed2d71a000e65eeb330b3cb8a47192e7a23c9a7e7af4aca53c169e089d2cd2b4b2b6cc7453b90d09cea025040"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "da02dd3d9e5fb70d349bf8bdad44d1ecaa7c79c357709df45a49d996c2b0e02cc7e853ed95f01df1962dcdb06bbc90ef"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "ddb57ac06bf73bf4f371aeed82c0bfb8346196252608ced1c7bcf5e58b2623d9a4637fd92a33b82267f5152f87154327"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "9cc9eef0c55cf775e05ed88bb87053e0de986c29886cd78515023ca98ea26de8"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "a041c6b79e8a7499399bb88a0d12f75859cddf123366cc1392817d72a879b7073bbec9d514e6b5aba43493c73beb958b21dfda367f04bf7e56754f4d9fa55b59"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "GPL-2.0-with-classpath-exception"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://openjdk.java.net/projects/openjfx/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/openjdk/jfx/javafx-graphics"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.openjfx/javafx-base@27.0.1.1?type=jar",
+      "group" : "org.openjfx",
+      "name" : "javafx-base",
+      "version" : "27.0.1.1",
+      "description" : "OpenJFX javafx-base",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "3dea9099cd3044b06f91d897bb60b93f"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "04c20b9a172c4dbdba00a7b8fcae80fd5cd67cb8"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "96d6cf65983b431a39e7f6c4cd9aae245f9ec986e71537ef800353dc615d16b9"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "aece9d48a436145b4be582ed1d41de8fa7537d262b070e83b31d978e0a0dc28856c0a2dc2c698ffef9acd5a099b3417ca15336f80d3f93ef67ed56fda5204d67"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "2b2e0c69afed4fc11737f58c4ae7582e0e6cca883739038e6d00942b6974ba2dbcfbf828d2ff408f812b6b476a83d124"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "d8778746636754bb4cbc921162a28d91d2028361082daf7118003a20b34fae228a1327f99759ed6421be0eb9e1863087"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "1553d28aecf02145663ba6b83f0bef83dfb52ab141a52737dbc69afccd6366ac"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "afafe6a2adc4cbe4f07359548145faf8ce2e32f12d96b1dba8b305a22f44c02e334a06b513b71e1b782ef7d02cb55999f9d5d4b9e1371f6f564c97bed8960d9f"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "GPL-2.0-with-classpath-exception"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.openjfx/javafx-base@27.0.1.1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://openjdk.java.net/projects/openjfx/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/openjdk/jfx/javafx-base"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.openjfx/javafx-base@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "group" : "org.openjfx",
+      "name" : "javafx-base",
+      "version" : "27.0.1.1",
+      "description" : "OpenJFX javafx-base",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "d9a3745a61f30b4a157d2e672d8cf015"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "f2a9f4180a1f499171abaf7e54b8c33de7205361"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "db1954b79b9152df4562864489f9a901b9bdd7abb4d647ae13f66a45a2789537"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "653967f9ceb589d49ba27400442e7b64356cd3bfd0793e0d27bfbffe83268ac7ecbc965c9f8f7b16f3db062cd1bb3c15fd7b90a108eb9ef766b8427611650760"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "2519c276ac107ce6d3ea21ccfab0e41e1c4fa1c43550d64b1186a27ab8c15077cb31432c86e27810d7e48d916ddac778"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "5ac719f03bc782ec8893b0ecfd28954e3d4d501771de2c018bcf0c3ff0d3bb94ec79e96d23e48869fd53b25989193a97"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "94da00fc3a4598edf1193b29d817d7ed01a3cc4f4a8900f0ddaca1ccb746ef6b"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "1a3c9ac0e4e0b497053dddf687f6dc9c6df99af8f7b6148d8203a02a456f941bc9fac62e6e2a6b762d7e9fc90c6a33625a7f91526937ec2ee512a24b1e528a5e"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "GPL-2.0-with-classpath-exception"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.openjfx/javafx-base@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://openjdk.java.net/projects/openjfx/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/openjdk/jfx/javafx-base"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar",
+      "group" : "org.kordamp.ikonli",
+      "name" : "ikonli-core",
+      "version" : "12.3.1",
+      "description" : "Icon packs for Java applications",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "386f3412416af592980301b3c0a4f709"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "50c5658c1a5aeeec30320c6be71274d01f5fb869"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "18dd0b3af5bbd7a64abef5af746ce49bbd66bd80f1fb89743d1e3a0f8b0fe56b"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "938b6498bf8ba5c4f220be4fcb71f31c56edec0eb51045efdd77df782b76b68faf54886cfe6211fb4729e08e3676beec9d206637069bba585f452b47b97acc8b"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "66e06f938c72cd23366364d1f5ca9c53dddb69f5ef8e7eb2e961af147794592742603e76a380120443f7d284293196fa"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "f257ec3f527dd31972146f9014ba08e357b56d296af92d58f82b8d3d8d5f14393535a1e7bdc37616233071e068d894e8"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "2f09e4279c4fc5a9d9dfdaa2968d83431a9c0d33d966f43f2ccdcd8f31b5dac9"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "684e025d6c1b8f2798ebfbe59f74fb90d0cfa14eb8467eaf412afa2c801ae00c57950f4d45c677ddd037951bcdae23f48aa27a8349446fe2eb9a744e93f97ec3"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0",
+            "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/kordamp/ikonli"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/kordamp/ikonli"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.kordamp.ikonli/ikonli-javafx@12.3.1-ike-1?type=jar",
+      "group" : "org.kordamp.ikonli",
+      "name" : "ikonli-javafx",
+      "version" : "12.3.1-ike-1",
+      "description" : "Icon packs for Java applications",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "ac35e0ee4fa85b03038fc5cecbc7acb2"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "641eb28390d0aa14a9836538f78d4d2ed26b61c3"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "361e0f5d89a15a606a938fd9899bb5ea898b2e89e367c94ba002a60f13d63c62"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "10f4af813c2177cdd6d97d3009d12fe3d4a7d6c62bbc8240562bd0f234fbad6e6ac7d658363fd9fad29a14a613582ccc39b8abf1b288041628956ce043c07348"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "7445e4da0ca51f2ed3b1c1b9659e893ca578e57a1e10e98067fd99c151a66f4c0bb0d53d3b7d28ffbd4a91f0813307ad"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "3d6d9e312db43595856e53f8dcfc1ea084a86e1986f09e8dba84d9d88990e423f70bbc89c0871d132e0d475a4f994008"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "6adaa0d5a95ef6a11aa699623597be2247925ceede09a39461792cac27aa3cfd"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "94b3ff756d4e39b48543855044b1acf35c76fcf8740dbcee5e52c04037f340a15cff8991b04079d68e4299e8ef9f48d117f8aea348d489add9f6bf4e8b5b0ddc"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0",
+            "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.kordamp.ikonli/ikonli-javafx@12.3.1-ike-1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/kordamp/ikonli"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/kordamp/ikonli"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.kordamp.ikonli/ikonli-unicons-pack@12.3.1?type=jar",
+      "group" : "org.kordamp.ikonli",
+      "name" : "ikonli-unicons-pack",
+      "version" : "12.3.1",
+      "description" : "Icon packs for Java applications",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "d02940274d07ea92a977391d5272d0e1"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "ed0a5154d3a8441d671da86601107d8f1289dd0b"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "63349bcbffd1a4b8db8017e87b7fb1eeed5c3d2ffce685269917c70e13e98b24"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "5817cab4aacd926bd38afd880ebea30bb913acf10629a03ddc22d5bc7add63a02b157d3b7c2b19595fa1bc15b4bd8e8e4b0486b7d7a36fe126617ddf091c5fe2"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "31d56a2bc409eb73e1672e399cfe70ce548198dfed57100875410ccf2b75c6cb85fa3ef43d210b25dc1ced2beb4845c2"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "cc5740107288532e055bd16ee86ae8cde0ffea59ccff418fe07acaf001ca82c3beb4a26f44a8665d5141cbb640f4672d"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "064907a2e80d7bcb90a7e0edc4ba082a06a6b9de0ea9c11c05330702b69e44df"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "64b1e53fe3866049c320babbbb19a9c803bb1c255df8e6cbcea529d3b0b5991dfa015f267331cafe2af1dca78da6b70ad651396632942b6a3c30b79e00f2a8f1"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0",
+            "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.kordamp.ikonli/ikonli-unicons-pack@12.3.1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/kordamp/ikonli"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/kordamp/ikonli"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.tooling",
+      "name" : "ike-build-standards",
+      "version" : "287",
+      "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "813cd80add3850b572ccc5ed1da47f56"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "ee496f660fd349160a6c2719d3abf92b158e7929"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "83e5d6e1c42787b76614003ce4d5f11c4cb3410e747360cc0cc139684cac71bb"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "04ee1b328b60cc6a0ef149f69f9a91c99d5b3664034ff217f30f9caf5cb183a17f917bb1a9169be12b4fd725903c491c691bdbfaafd443d3e2b758d6d41c2e3b"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "ceb28e819e9ef69156e14bcd54f871da517dd96f544f187c668b17acdc4e89a4b78e081a15868c1ee88932e57b6d8ac2"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "15e1b1323e07589cf43288a71c65e6bfb93bdb597d0b665d42a234ad23ffa041eb8b669fd18a6f0cefea44851bbd652d"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "a6fcad7e4530fe7552668fdd72a51278dcf2cdc4ed0132795cb17d2b475667ad"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "5b3877b4141e2e740073780518a9d8c80abdb80b77a60d0dab873d1df2fb4f72b0db19a2e713eebaea5c5c8483908d3c9a5b2c7795cdc6e9bbc08dcf145d5adf"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://ike.network/ike-tooling/ike-build-standards/"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-tooling/ike-build-standards"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&type=zip",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.tooling",
+      "name" : "ike-build-standards",
+      "version" : "287",
+      "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "c517676fc816090d28cea2ec643508e0"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "930ff9d06549f52282d059b47dafffd3ff4820fb"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "9278bf9ee46839af46cbf486e88017fb309c81bd9e0d2e3dcd1be395d0786fc9"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "2d06c7ac1fc21dfe6ce3dce18ff08852b90c8c82386af8758d9324a9de3f64da8282a6d1a95ad1ac29959b2071abbacd3ba8ebfc938ebc35cdbb37a2e83526c8"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "1ce4de15601918a201fe1ddb9c30900a159327666092e850324a28a051a9aab288eba3e664d9dcf375fa6258039638e4"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "140c1249b10541ae9a59ec1f67b60abd49305fa2af1e857ddff8cb5ce3b9c76571e1ac59a5be7cddfe6bedb1e5823e79"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "3a701f473ada95af69c08e8f222d15e981aa4cb455897ac99f704360c980a959"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "18c653c8dfbb2dafcbb28704ae622bce18b7bb2cb0625feff25711f7a44008c3eaa0b3baf876e6a47b7fa763bc8c54151b57098b5b57aaaf4507009e896a8fee"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&type=zip",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://ike.network/ike-tooling/ike-build-standards/"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-tooling/ike-build-standards"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&type=zip",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.tooling",
+      "name" : "ike-build-standards",
+      "version" : "287",
+      "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "331c4492d0a06d7f98165647d2b34489"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "4629834fa26a9a24e3294b97c7256270a176208a"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "e7b5474a2c0a2c046b4dc9571bc477e9e823d6deaa1251cfd0cc35a3316455bc"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "0b7b2ebd6fa3c60b35c7a171ce679d65b0b8b086be704d1bcc0b957e4de9e7fcd7b352f8429ac1496bf2d47a665e554c051db5914bf5ab14b00542191a02af10"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "34f97ff9fd7b05185e8db3234923dc6e936525669de02fcd333499ba1e2a6563738e2c037544616ac3a0d79f06e3d81a"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "45945cdb7231d4528de34a9393f6e3c799bc18568963909414a9989ca26dfecb4cb439960d58e9fb4a3b6bac65af8458"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "92fd3a5073791266dff7bd7086c6576ec69e5e532864aab7da7bc61aca42a53a"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "c9f2fd089192d084ef6ff66ab307eb34e046ea61112a1dde7ba21dff56a9759f9f694f4eb60a2144397596006b994ec0af9e5db754997d816643234db0c227d9"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&type=zip",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://ike.network/ike-tooling/ike-build-standards/"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-tooling/ike-build-standards"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
+      "publisher" : "QOS.ch",
+      "group" : "org.slf4j",
+      "name" : "slf4j-api",
+      "version" : "2.0.20",
+      "description" : "The slf4j API",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "a7a6798aa78b29152479f89565f57446"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "7fea9d92ba67e9b3c8f03515fb202b86a1fe44f6"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "6abf6218c2558a0059f35cecc24db3ef1552dbccdfb8f32d6c9d1d8b11fd545405e04e79673219d19e17b99ca6a2a3da7d92006bcaedaa15646bf07737115d17"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "26e4fcbbda8d1037d722e04af82efacf58e28ab93b002921eadb426387c61031d80c9574f45f6a42b423b550424b9323"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "2fbe14046e3b0ffc759d8fd91cccd6913174de77085e294a10375fc453427c040b4a0b4c3d003cc1cee8263013513f31"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "3514a97b9dbec95fe329f277628bc4b2c542c5ec33727aa781d590d5dcfad3d9"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "0dcb60d4abbe2b2474585b0512d3c83c993e79872dfb49ae1880468cb875898e1eeb71d05e7537ad057f8ca666007aa85c0f51d4e272432cd30e320c0710908e"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "MIT",
+            "url" : "https://opensource.org/license/mit/"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "http://www.slf4j.org"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/qos-ch/slf4j/slf4j-parent/slf4j-api"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike/ike-base-parent@16?classifier=site-theme&type=zip",
+      "publisher" : "IKE Network",
+      "group" : "network.ike",
+      "name" : "ike-base-parent",
+      "version" : "16",
+      "description" : "Tier 0 foundation parent for the IKE Network — the apex of the parent inheritance forest, inherited by ike-tooling, ike-docs, and ike-platform. Carries shared publishing metadata, GPG signing, and Maven Central publishing configuration.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "4861c2d91f5315ae16e6d381ab776295"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "4afc8947e350270efb31619ea72252be9600400d"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "b0f1174b8b14d70f8993296cff2d83869ab68b36f7c0805224de1040f480af9b"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "66f649231b69e41e582dddcaf5e5f49d98645f341b34a4563b12e5afd6fa562d573a96b915a233286f1d824a85a49d5f7441ce4c6a4376842e40f12c699debe7"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "671f0977a818e3b7857e4c2541bc70e53422db31de9aa06edf3bf28a60f471f4304fe94894d25a52739554c6dea55def"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "2511991bcd905dcf6ec3f440fa6fef55b94e776c4fc36e6723e241bfa26c5b9b3ba903fa4b60452ec60552d6d48d9b48"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "7fecf8403f801f26fe771f150ffd242907d55fa5f88c76fa2a5ad51dc44cfe49"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "6c5465212bf0eed21f914ff15d2bc521e4075978dc48ee6383691e22ce9d82ac0ee4ab3901809b2cfc8710e6a756bbc862a0831b8a713b22976f861fe8e989ff"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike/ike-base-parent@16?classifier=site-theme&type=zip",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://ike.network/ike-base-parent/"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-base-parent"
+        }
+      ]
+    }
+  ],
+  "dependencies" : [
+    {
+      "ref" : "pkg:maven/network.ike.desktop/ike-desktop@4?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?type=jar",
+        "pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar",
+        "pkg:maven/org.kordamp.ikonli/ikonli-javafx@12.3.1-ike-1?type=jar",
+        "pkg:maven/org.kordamp.ikonli/ikonli-unicons-pack@12.3.1?type=jar",
+        "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
+        "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&type=zip",
+        "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&type=zip",
+        "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
+        "pkg:maven/network.ike/ike-base-parent@16?classifier=site-theme&type=zip"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?classifier=mac-aarch64&type=jar",
+        "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.openjfx/javafx-controls@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?classifier=mac-aarch64&type=jar",
+        "pkg:maven/org.openjfx/javafx-base@27.0.1.1?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.openjfx/javafx-graphics@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/org.openjfx/javafx-base@27.0.1.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.openjfx/javafx-base@27.0.1.1?classifier=mac-aarch64&type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.openjfx/javafx-base@27.0.1.1?classifier=mac-aarch64&type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/org.kordamp.ikonli/ikonli-javafx@12.3.1-ike-1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.kordamp.ikonli/ikonli-unicons-pack@12.3.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&type=zip",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&type=zip",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike/ike-base-parent@16?classifier=site-theme&type=zip",
+      "dependsOn" : [ ]
+    }
+  ]
+}

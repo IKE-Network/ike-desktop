@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HelpPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">HelpPage.java</span></div><h1>HelpPage.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop;
+
+import javafx.scene.control.MenuItem;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * A help book an application carries as one HTML page on its class path, opened in the person's browser from
+ * a copy on their own computer: at once, and with no network. The page is a book of IKE's help built as one
+ * page that names nothing on the network, at {@code META-INF/help-html/&lt;book id&gt;.html}.
+ *
+ * &lt;p&gt;The copy is written into the application's folder in the user's cache folder, one folder for each
+ * version of the application, so each version opens its own help. It is written again when the page it was
+ * copied from has changed, as it does from one development build to the next.
+ *
+ * @param title    the book's title: the name of its command in Help
+ * @param resource where the page is on the class path, such as {@code META-INF/help-html/ike-dashboard.html}
+ * @param loader   the class loader that finds it
+ */
+public record HelpPage(String title, String resource, ClassLoader loader) {
+
+    /** Where IKE's help books keep their one-page HTML on the class path. */
+    public static final String FOLDER = &quot;META-INF/help-html/&quot;;
+
+    /** The version folder of an application whose build recorded no version. */
+    static final String DEVELOPMENT = &quot;development&quot;;
+
+<span class="fc" id="L54">    private static final System.Logger LOG = System.getLogger(HelpPage.class.getName());</span>
+
+    /**
+     * Checks the values.
+     *
+     * @param title    the book's title
+     * @param resource where the page is on the class path
+     * @param loader   the class loader that finds it
+     */
+<span class="fc" id="L63">    public HelpPage {</span>
+<span class="fc" id="L64">        Objects.requireNonNull(title, &quot;title&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(resource, &quot;resource&quot;);</span>
+<span class="fc" id="L66">        Objects.requireNonNull(loader, &quot;loader&quot;);</span>
+<span class="fc" id="L67">    }</span>
+
+    /**
+     * A book by its id, whose page is at {@code META-INF/help-html/&lt;book id&gt;.html}, found by the class loader
+     * of this library, which in an application's image is the application's own.
+     *
+     * @param title  the book's title
+     * @param bookId the book's id
+     * @return the book
+     */
+    public static HelpPage of(String title, String bookId) {
+<span class="fc" id="L78">        return new HelpPage(title, FOLDER + bookId + &quot;.html&quot;, HelpPage.class.getClassLoader());</span>
+    }
+
+    /**
+     * Whether the page is on the class path.
+     *
+     * @return whether it is
+     */
+    public boolean present() {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        return loader.getResource(resource) != null;</span>
+    }
+
+    /**
+     * The command in Help that opens the book, named by its title, for {@link StandardMenus.Builder#helpItems}.
+     * There is none when the page is not on the class path, and none for an application that runs in a web
+     * browser: a file on the computer it runs on is not on the person's.
+     *
+     * @param app the application
+     * @return the command, if there is one
+     */
+    public Optional&lt;MenuItem&gt; command(DesktopApp app) {
+<span class="nc" id="L99">        return command(app, cacheFolder());</span>
+    }
+
+    /** The command, keeping its copy of the page under a given cache folder. */
+    Optional&lt;MenuItem&gt; command(DesktopApp app, Path cacheFolder) {
+<span class="fc bfc" id="L104" title="All 4 branches covered.">        if (app.inBrowser() || !present()) {</span>
+<span class="fc" id="L105">            return Optional.empty();</span>
+        }
+<span class="fc" id="L107">        MenuItem item = StandardGlyph.HELP_BOOK.on(new MenuItem(title));</span>
+<span class="fc" id="L108">        item.setOnAction(event -&gt; open(app, cacheFolder));</span>
+<span class="fc" id="L109">        return Optional.of(item);</span>
+    }
+
+    /**
+     * Opens the book in the person's browser: its copy, written first if it is not there yet or the page has
+     * changed, opened the application's way ({@link DesktopApp#open()}).
+     *
+     * @param app         the application
+     * @param cacheFolder the user's cache folder
+     */
+    void open(DesktopApp app, Path cacheFolder) {
+        URI page;
+        try {
+<span class="fc" id="L122">            page = localCopy(folder(app, cacheFolder)).toUri();</span>
+<span class="nc" id="L123">        } catch (IOException failure) {</span>
+<span class="nc" id="L124">            LOG.log(System.Logger.Level.WARNING, &quot;Could not write the help book &quot; + title + &quot; to open it&quot;, failure);</span>
+<span class="nc" id="L125">            return;</span>
+<span class="fc" id="L126">        }</span>
+<span class="fc" id="L127">        app.open().accept(page);</span>
+<span class="fc" id="L128">    }</span>
+
+    /**
+     * The page's copy in a folder: the file already there when it is the same page, else the page written
+     * there anew. It is written beside its place and then moved into it, so a browser never reads half a page.
+     *
+     * @param folder the folder
+     * @return the copy
+     * @throws IOException when the page cannot be read or written
+     */
+    Path localCopy(Path folder) throws IOException {
+        byte[] page;
+<span class="fc" id="L140">        try (InputStream in = loader.getResourceAsStream(resource)) {</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            if (in == null) {</span>
+<span class="nc" id="L142">                throw new IOException(&quot;No help page on the class path at &quot; + resource);</span>
+            }
+<span class="fc" id="L144">            page = in.readAllBytes();</span>
+        }
+<span class="fc" id="L146">        Path copy = folder.resolve(fileName());</span>
+<span class="fc bfc" id="L147" title="All 4 branches covered.">        if (Files.isRegularFile(copy) &amp;&amp; Arrays.equals(Files.readAllBytes(copy), page)) {</span>
+<span class="fc" id="L148">            return copy;</span>
+        }
+<span class="fc" id="L150">        Files.createDirectories(folder);</span>
+<span class="fc" id="L151">        Path written = Files.createTempFile(folder, &quot;.help-&quot;, &quot;.html&quot;);</span>
+        try {
+<span class="fc" id="L153">            Files.write(written, page);</span>
+            try {
+<span class="fc" id="L155">                Files.move(written, copy, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);</span>
+<span class="nc" id="L156">            } catch (AtomicMoveNotSupportedException notAtomic) {</span>
+<span class="nc" id="L157">                Files.move(written, copy, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="fc" id="L158">            }</span>
+        } finally {
+<span class="fc" id="L160">            Files.deleteIfExists(written);</span>
+        }
+<span class="fc" id="L162">        return copy;</span>
+    }
+
+    /** The page's file name: the last part of its place on the class path. */
+    private String fileName() {
+<span class="fc" id="L167">        return resource.substring(resource.lastIndexOf('/') + 1);</span>
+    }
+
+    /**
+     * The folder an application keeps the copies of its help pages in: {@code IKE/&lt;application&gt;/help/&lt;version&gt;}
+     * in the user's cache folder, with {@value #DEVELOPMENT} for a build that recorded no version.
+     *
+     * @param app         the application
+     * @param cacheFolder the user's cache folder
+     * @return the folder
+     */
+    static Path folder(DesktopApp app, Path cacheFolder) {
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        String version = app.build().version().isBlank() ? DEVELOPMENT : app.build().version();</span>
+<span class="fc" id="L180">        return cacheFolder.resolve(&quot;IKE&quot;).resolve(safe(app.name())).resolve(&quot;help&quot;).resolve(safe(version));</span>
+    }
+
+    /** A name as one part of a path: any character a file name may not have becomes a hyphen. */
+    private static String safe(String name) {
+<span class="fc" id="L185">        String safe = name.replaceAll(&quot;[^\\p{L}\\p{N} ._-]&quot;, &quot;-&quot;).strip();</span>
+<span class="pc bpc" id="L186" title="3 of 6 branches missed.">        return safe.isEmpty() || safe.chars().allMatch(c -&gt; c == '.') ? &quot;-&quot; : safe;</span>
+    }
+
+    /**
+     * The user's cache folder on the computer the application runs on.
+     *
+     * @return the folder
+     */
+    static Path cacheFolder() {
+<span class="nc" id="L195">        return cacheFolder(System.getProperty(&quot;os.name&quot;, &quot;&quot;), System.getenv(),</span>
+<span class="nc" id="L196">                Path.of(System.getProperty(&quot;user.home&quot;)));</span>
+    }
+
+    /**
+     * The user's cache folder, as each system has it: {@code ~/Library/Caches} on macOS, {@code %LOCALAPPDATA%}
+     * on Windows, and on Linux and the rest {@code $XDG_CACHE_HOME}, or {@code ~/.cache} when that is not set
+     * or not an absolute path.
+     *
+     * @param system      the system's name, as {@code os.name} gives it
+     * @param environment the environment
+     * @param home        the user's home folder
+     * @return the folder
+     */
+    static Path cacheFolder(String system, Map&lt;String, String&gt; environment, Path home) {
+<span class="fc" id="L210">        String name = system.toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        if (name.startsWith(&quot;mac&quot;)) {</span>
+<span class="fc" id="L212">            return home.resolve(&quot;Library&quot;).resolve(&quot;Caches&quot;);</span>
+        }
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (name.startsWith(&quot;windows&quot;)) {</span>
+<span class="fc" id="L215">            String local = environment.get(&quot;LOCALAPPDATA&quot;);</span>
+<span class="pc bpc" id="L216" title="1 of 4 branches missed.">            return local == null || local.isBlank() ? home.resolve(&quot;AppData&quot;).resolve(&quot;Local&quot;) : Path.of(local);</span>
+        }
+<span class="fc" id="L218">        String xdg = environment.get(&quot;XDG_CACHE_HOME&quot;);</span>
+<span class="pc bpc" id="L219" title="1 of 6 branches missed.">        if (xdg != null &amp;&amp; !xdg.isBlank() &amp;&amp; Path.of(xdg).isAbsolute()) {</span>
+<span class="fc" id="L220">            return Path.of(xdg);</span>
+        }
+<span class="fc" id="L222">        return home.resolve(&quot;.cache&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

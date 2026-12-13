@@ -28,7 +28,6 @@ import javafx.scene.text.Font;
 import javafx.stage.Modality;
 import javafx.stage.Window;
 
-import java.net.URI;
 import java.time.Year;
 
 /**
@@ -36,9 +35,6 @@ import java.time.Year;
  * IKE, which opens the IKE Network's site, the copyright year, the version, and when it was built.
  */
 public final class AboutBox {
-
-    /** The page Powered by IKE opens. */
-<span class="fc" id="L41">    static final URI IKE_NETWORK = URI.create(&quot;https://ike.network&quot;);</span>
 
     /** The width the Powered by IKE picture is shown at. */
     private static final double LOGO_WIDTH = 150;
@@ -56,8 +52,8 @@ public final class AboutBox {
      * @param app   the application
      */
     public static void show(Window owner, DesktopApp app) {
-<span class="nc" id="L59">        dialog(owner, app).showAndWait();</span>
-<span class="nc" id="L60">    }</span>
+<span class="nc" id="L55">        dialog(owner, app).showAndWait();</span>
+<span class="nc" id="L56">    }</span>
 
     /**
      * The About box of an application, not yet shown.
@@ -67,17 +63,17 @@ public final class AboutBox {
      * @return the dialog
      */
     static Dialog&lt;ButtonType&gt; dialog(Window owner, DesktopApp app) {
-<span class="fc" id="L70">        Dialog&lt;ButtonType&gt; dialog = new Dialog&lt;&gt;();</span>
-<span class="fc" id="L71">        dialog.setTitle(&quot;About &quot; + app.name());</span>
+<span class="fc" id="L66">        Dialog&lt;ButtonType&gt; dialog = new Dialog&lt;&gt;();</span>
+<span class="fc" id="L67">        dialog.setTitle(&quot;About &quot; + app.name());</span>
         // Owned, so the Windows task bar does not show the dialog as a second window of the application.
-<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (owner != null) {</span>
-<span class="nc" id="L74">            dialog.initOwner(owner);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (owner != null) {</span>
+<span class="nc" id="L70">            dialog.initOwner(owner);</span>
         }
-<span class="fc" id="L76">        dialog.initModality(Modality.APPLICATION_MODAL);</span>
-<span class="fc" id="L77">        dialog.setResizable(false);</span>
-<span class="fc" id="L78">        dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);</span>
-<span class="fc" id="L79">        dialog.getDialogPane().setContent(content(app));</span>
-<span class="fc" id="L80">        return dialog;</span>
+<span class="fc" id="L72">        dialog.initModality(Modality.APPLICATION_MODAL);</span>
+<span class="fc" id="L73">        dialog.setResizable(false);</span>
+<span class="fc" id="L74">        dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);</span>
+<span class="fc" id="L75">        dialog.getDialogPane().setContent(content(app));</span>
+<span class="fc" id="L76">        return dialog;</span>
     }
 
     /**
@@ -87,39 +83,39 @@ public final class AboutBox {
      * @return the content
      */
     static VBox content(DesktopApp app) {
-<span class="fc" id="L90">        VBox content = new VBox(4);</span>
-<span class="fc" id="L91">        content.setAlignment(Pos.CENTER);</span>
-<span class="fc" id="L92">        content.setPadding(new Insets(8, 24, 4, 24));</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (!app.icons().isEmpty()) {</span>
-<span class="fc" id="L94">            ImageView icon = new ImageView(app.icons().getLast());</span>
-<span class="fc" id="L95">            icon.setFitWidth(ICON_SIZE);</span>
-<span class="fc" id="L96">            icon.setFitHeight(ICON_SIZE);</span>
-<span class="fc" id="L97">            icon.setPreserveRatio(true);</span>
-<span class="fc" id="L98">            icon.setSmooth(true);</span>
-<span class="fc" id="L99">            content.getChildren().add(icon);</span>
+<span class="fc" id="L86">        VBox content = new VBox(4);</span>
+<span class="fc" id="L87">        content.setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L88">        content.setPadding(new Insets(8, 24, 4, 24));</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (!app.icons().isEmpty()) {</span>
+<span class="fc" id="L90">            ImageView icon = new ImageView(app.icons().getLast());</span>
+<span class="fc" id="L91">            icon.setFitWidth(ICON_SIZE);</span>
+<span class="fc" id="L92">            icon.setFitHeight(ICON_SIZE);</span>
+<span class="fc" id="L93">            icon.setPreserveRatio(true);</span>
+<span class="fc" id="L94">            icon.setSmooth(true);</span>
+<span class="fc" id="L95">            content.getChildren().add(icon);</span>
         }
-<span class="fc" id="L101">        Label name = new Label(app.name());</span>
-<span class="fc" id="L102">        name.setFont(Font.font(24));</span>
-<span class="fc" id="L103">        name.getStyleClass().add(&quot;about-name&quot;);</span>
-<span class="fc" id="L104">        content.getChildren().add(name);</span>
+<span class="fc" id="L97">        Label name = new Label(app.name());</span>
+<span class="fc" id="L98">        name.setFont(Font.font(24));</span>
+<span class="fc" id="L99">        name.getStyleClass().add(&quot;about-name&quot;);</span>
+<span class="fc" id="L100">        content.getChildren().add(name);</span>
 
-<span class="fc" id="L106">        ImageView poweredByIke = new ImageView(new Image(</span>
-<span class="fc" id="L107">                AboutBox.class.getResource(&quot;powered-by-ike-color-on-light.png&quot;).toExternalForm()));</span>
-<span class="fc" id="L108">        poweredByIke.setFitWidth(LOGO_WIDTH);</span>
-<span class="fc" id="L109">        poweredByIke.setPreserveRatio(true);</span>
-<span class="fc" id="L110">        poweredByIke.setSmooth(true);</span>
-<span class="fc" id="L111">        poweredByIke.setCursor(Cursor.HAND);</span>
-<span class="fc" id="L112">        poweredByIke.setOnMouseClicked(event -&gt; app.open().accept(IKE_NETWORK));</span>
-<span class="fc" id="L113">        VBox.setMargin(poweredByIke, new Insets(6, 0, 10, 0));</span>
-<span class="fc" id="L114">        content.getChildren().add(poweredByIke);</span>
+<span class="fc" id="L102">        ImageView poweredByIke = new ImageView(new Image(</span>
+<span class="fc" id="L103">                AboutBox.class.getResource(&quot;powered-by-ike-color-on-light.png&quot;).toExternalForm()));</span>
+<span class="fc" id="L104">        poweredByIke.setFitWidth(LOGO_WIDTH);</span>
+<span class="fc" id="L105">        poweredByIke.setPreserveRatio(true);</span>
+<span class="fc" id="L106">        poweredByIke.setSmooth(true);</span>
+<span class="fc" id="L107">        poweredByIke.setCursor(Cursor.HAND);</span>
+<span class="fc" id="L108">        poweredByIke.setOnMouseClicked(event -&gt; app.open().accept(StandardMenus.IKE_NETWORK));</span>
+<span class="fc" id="L109">        VBox.setMargin(poweredByIke, new Insets(6, 0, 10, 0));</span>
+<span class="fc" id="L110">        content.getChildren().add(poweredByIke);</span>
 
-<span class="fc" id="L116">        content.getChildren().add(new Label(&quot;Copyright © &quot; + Year.now().getValue()));</span>
-<span class="fc" id="L117">        String version = app.build().version();</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">        content.getChildren().add(new Label(&quot;Version: &quot; + (version.isBlank() ? &quot;Development version&quot; : version)));</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (!app.build().builtAt().isBlank()) {</span>
-<span class="fc" id="L120">            content.getChildren().add(new Label(&quot;Built: &quot; + app.build().builtAt()));</span>
+<span class="fc" id="L112">        content.getChildren().add(new Label(&quot;Copyright © &quot; + Year.now().getValue()));</span>
+<span class="fc" id="L113">        String version = app.build().version();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        content.getChildren().add(new Label(&quot;Version: &quot; + (version.isBlank() ? &quot;Development version&quot; : version)));</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (!app.build().builtAt().isBlank()) {</span>
+<span class="fc" id="L116">            content.getChildren().add(new Label(&quot;Built: &quot; + app.build().builtAt()));</span>
         }
-<span class="fc" id="L122">        return content;</span>
+<span class="fc" id="L118">        return content;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

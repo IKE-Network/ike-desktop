@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:4aa3c82e-4ae9-35dc-8444-ef7b8465346f" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:3fafb2cb-e575-3333-bc30-c797b2645eb9" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,11 +27,11 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.desktop/ike-desktop@3?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.desktop/ike-desktop@4?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.desktop</group>
       <name>ike-desktop</name>
-      <version>3</version>
+      <version>4</version>
       <description>What every IKE desktop application has the same: the standard menus of its windows, in the
         screen's menu bar on macOS with About, Settings and Quit in the app menu, a glyph beside each
         command, the macOS Window menu with its places for windows, and the About box. Komet, the
@@ -42,7 +42,7 @@
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.desktop/ike-desktop@3?type=jar</purl>
+      <purl>pkg:maven/network.ike.desktop/ike-desktop@4?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-desktop/</url>
@@ -344,31 +344,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip">
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&amp;type=zip">
       <publisher>IKE Network</publisher>
       <group>network.ike.tooling</group>
       <name>ike-build-standards</name>
-      <version>286</version>
+      <version>287</version>
       <description>Versioned Claude instruction files for IKE projects.
         Modular standards (Maven, Java, IKE-specific) distributed
         as a classified Maven artifact.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">77caf23967afabe6a05e609c908e2ccb</hash>
-        <hash alg="SHA-1">37c51f083f2eaedd6fa707d1245efef8d236a140</hash>
-        <hash alg="SHA-256">385a7da3c4a7f810a8c49ed56a5af5755f97f9e87c408c2acfe9749f9fc5366a</hash>
-        <hash alg="SHA-512">6c23b1d86856142be557e374870184f1ee72cc2ccbbd6377f7942af90b21a631ad44f6f9e4138fa6377aa50cf44accd0d4ebc43892a37f6e371bdfd3d09f01e0</hash>
-        <hash alg="SHA-384">139551365217909639b286cd0cb94de8c66ead8bada51b70badcc810aa1314f972349635379940b12904aaf4ae859740</hash>
-        <hash alg="SHA3-384">85f8a008adbad7d7b6b908f916dd3b0a447de8dec2a6d5b6bdfb9aed521ff275ac2bbe3be352d9c97dd37cdc78fcfa84</hash>
-        <hash alg="SHA3-256">ed842c4d23950539acd5b1550ea28b141f80e1851d65cc501ec70dd9d64c354d</hash>
-        <hash alg="SHA3-512">fc52d3d8b245e648d73a1227749c97c7488ee7d2dce3c96a194ee11571938f70bff50f4325354dfda45f7e27d382f22d7a009b3cb29d4bb5fba2e834dfb0504a</hash>
+        <hash alg="MD5">813cd80add3850b572ccc5ed1da47f56</hash>
+        <hash alg="SHA-1">ee496f660fd349160a6c2719d3abf92b158e7929</hash>
+        <hash alg="SHA-256">83e5d6e1c42787b76614003ce4d5f11c4cb3410e747360cc0cc139684cac71bb</hash>
+        <hash alg="SHA-512">04ee1b328b60cc6a0ef149f69f9a91c99d5b3664034ff217f30f9caf5cb183a17f917bb1a9169be12b4fd725903c491c691bdbfaafd443d3e2b758d6d41c2e3b</hash>
+        <hash alg="SHA-384">ceb28e819e9ef69156e14bcd54f871da517dd96f544f187c668b17acdc4e89a4b78e081a15868c1ee88932e57b6d8ac2</hash>
+        <hash alg="SHA3-384">15e1b1323e07589cf43288a71c65e6bfb93bdb597d0b665d42a234ad23ffa041eb8b669fd18a6f0cefea44851bbd652d</hash>
+        <hash alg="SHA3-256">a6fcad7e4530fe7552668fdd72a51278dcf2cdc4ed0132795cb17d2b475667ad</hash>
+        <hash alg="SHA3-512">5b3877b4141e2e740073780518a9d8c80abdb80b77a60d0dab873d1df2fb4f72b0db19a2e713eebaea5c5c8483908d3c9a5b2c7795cdc6e9bbc08dcf145d5adf</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip</purl>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&amp;type=zip</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-tooling/ike-build-standards/</url>
@@ -381,31 +381,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=config&amp;type=zip">
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&amp;type=zip">
       <publisher>IKE Network</publisher>
       <group>network.ike.tooling</group>
       <name>ike-build-standards</name>
-      <version>286</version>
+      <version>287</version>
       <description>Versioned Claude instruction files for IKE projects.
         Modular standards (Maven, Java, IKE-specific) distributed
         as a classified Maven artifact.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">07676f2ad50f1d53c2cd6c47db43ffc3</hash>
-        <hash alg="SHA-1">f4ef044d99dc723b549a935b72ac94d1aaa57b67</hash>
-        <hash alg="SHA-256">29527364b90872e23788fa02c856447c09f8f44da45b4185fce5e080b49df3eb</hash>
-        <hash alg="SHA-512">3d0e92492ad6c8cba9d33d3847d0544c8c67c8fcdcc354a1a7d4f899be7a6bde46b554103f13a71266a3e7dc3b51e100b8da88cf90ed47492d8a31d42568a604</hash>
-        <hash alg="SHA-384">ceb9e8d807737aa2fd272028d39536eeec5d023202a57ea59b07814ecc08adc4ea7d9e6b60713bd719cc5b85611c3c68</hash>
-        <hash alg="SHA3-384">56e100da7f43f0d97fc87688bf6d13ceb23c02d03f0ec4a138a9654c51098349d9a24d9657ba7beffe6bdd4a8d6d3702</hash>
-        <hash alg="SHA3-256">73206bad2961873349d4cb943080432cd1abd036ded2d80e5d10c99e325be3f8</hash>
-        <hash alg="SHA3-512">0a076731d4fb0c36e1585f5e2fd7b610f135cdbde3b29ebc2347451edd81f94e14895c78a309d38d2f63e412773ebd9e20ab3195703dec5bbf872abc7f0cef2d</hash>
+        <hash alg="MD5">c517676fc816090d28cea2ec643508e0</hash>
+        <hash alg="SHA-1">930ff9d06549f52282d059b47dafffd3ff4820fb</hash>
+        <hash alg="SHA-256">9278bf9ee46839af46cbf486e88017fb309c81bd9e0d2e3dcd1be395d0786fc9</hash>
+        <hash alg="SHA-512">2d06c7ac1fc21dfe6ce3dce18ff08852b90c8c82386af8758d9324a9de3f64da8282a6d1a95ad1ac29959b2071abbacd3ba8ebfc938ebc35cdbb37a2e83526c8</hash>
+        <hash alg="SHA-384">1ce4de15601918a201fe1ddb9c30900a159327666092e850324a28a051a9aab288eba3e664d9dcf375fa6258039638e4</hash>
+        <hash alg="SHA3-384">140c1249b10541ae9a59ec1f67b60abd49305fa2af1e857ddff8cb5ce3b9c76571e1ac59a5be7cddfe6bedb1e5823e79</hash>
+        <hash alg="SHA3-256">3a701f473ada95af69c08e8f222d15e981aa4cb455897ac99f704360c980a959</hash>
+        <hash alg="SHA3-512">18c653c8dfbb2dafcbb28704ae622bce18b7bb2cb0625feff25711f7a44008c3eaa0b3baf876e6a47b7fa763bc8c54151b57098b5b57aaaf4507009e896a8fee</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=config&amp;type=zip</purl>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&amp;type=zip</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-tooling/ike-build-standards/</url>
@@ -418,31 +418,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=scaffold&amp;type=zip">
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&amp;type=zip">
       <publisher>IKE Network</publisher>
       <group>network.ike.tooling</group>
       <name>ike-build-standards</name>
-      <version>286</version>
+      <version>287</version>
       <description>Versioned Claude instruction files for IKE projects.
         Modular standards (Maven, Java, IKE-specific) distributed
         as a classified Maven artifact.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">26ea63284ab74bf0d5952efb01392573</hash>
-        <hash alg="SHA-1">015c1ce93a165e29c0550df16754ea8fb17f6000</hash>
-        <hash alg="SHA-256">feee449e46312864086a0e2d94f368c1bcfb89963f9e7e5f6b5ca9b33ed14cef</hash>
-        <hash alg="SHA-512">e47d6dde80f56bd6964c5bd31acbdce40ec524253bc204d76353d4cbd59eba63c39aa85e3cddadce7ecb192360a0ad88f2b51a477c79f34696eac1a09dee352d</hash>
-        <hash alg="SHA-384">eec85ffb41a6f06f4e89d4dd3006b34f527804e3fda4b34cb89d43330e8fae8c829e32461788114fa1e416378538041b</hash>
-        <hash alg="SHA3-384">56fa16b0d10cc8af746e33230269492c485807fb25a692c61b101d834c6c1ec2648a8cc484397d3d483961914a78e055</hash>
-        <hash alg="SHA3-256">28bfc752f25add0dd3dbcf8b2a4944bc314df268e2930acae3c63e05b4edc147</hash>
-        <hash alg="SHA3-512">e01436ad7b973ca40c090db31b5554d17227327727d7feba7da342526b25733ab87d09c1b02e5eedfe130c7bcc647d745622b37e5e7e53bad3bf4a4a97e342c1</hash>
+        <hash alg="MD5">331c4492d0a06d7f98165647d2b34489</hash>
+        <hash alg="SHA-1">4629834fa26a9a24e3294b97c7256270a176208a</hash>
+        <hash alg="SHA-256">e7b5474a2c0a2c046b4dc9571bc477e9e823d6deaa1251cfd0cc35a3316455bc</hash>
+        <hash alg="SHA-512">0b7b2ebd6fa3c60b35c7a171ce679d65b0b8b086be704d1bcc0b957e4de9e7fcd7b352f8429ac1496bf2d47a665e554c051db5914bf5ab14b00542191a02af10</hash>
+        <hash alg="SHA-384">34f97ff9fd7b05185e8db3234923dc6e936525669de02fcd333499ba1e2a6563738e2c037544616ac3a0d79f06e3d81a</hash>
+        <hash alg="SHA3-384">45945cdb7231d4528de34a9393f6e3c799bc18568963909414a9989ca26dfecb4cb439960d58e9fb4a3b6bac65af8458</hash>
+        <hash alg="SHA3-256">92fd3a5073791266dff7bd7086c6576ec69e5e532864aab7da7bc61aca42a53a</hash>
+        <hash alg="SHA3-512">c9f2fd089192d084ef6ff66ab307eb34e046ea61112a1dde7ba21dff56a9759f9f694f4eb60a2144397596006b994ec0af9e5db754997d816643234db0c227d9</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=scaffold&amp;type=zip</purl>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&amp;type=zip</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-tooling/ike-build-standards/</url>
@@ -531,14 +531,14 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.desktop/ike-desktop@3?type=jar">
+    <dependency ref="pkg:maven/network.ike.desktop/ike-desktop@4?type=jar">
       <dependency ref="pkg:maven/org.openjfx/javafx-controls@27.0.1.1?type=jar"/>
       <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar"/>
       <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-javafx@12.3.1-ike-1?type=jar"/>
       <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-unicons-pack@12.3.1?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip"/>
-      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=config&amp;type=zip"/>
-      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=scaffold&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&amp;type=zip"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"/>
       <dependency ref="pkg:maven/network.ike/ike-base-parent@16?classifier=site-theme&amp;type=zip"/>
     </dependency>
@@ -563,9 +563,9 @@
     <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-unicons-pack@12.3.1?type=jar">
       <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip"/>
-    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=config&amp;type=zip"/>
-    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=scaffold&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=config&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=scaffold&amp;type=zip"/>
     <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"/>
     <dependency ref="pkg:maven/network.ike/ike-base-parent@16?classifier=site-theme&amp;type=zip"/>
   </dependencies>

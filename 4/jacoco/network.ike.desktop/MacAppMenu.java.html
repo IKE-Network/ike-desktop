@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MacAppMenu.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop</a> &gt; <span class="el_source">MacAppMenu.java</span></div><h1>MacAppMenu.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Copied on 2026-12-11 from komet-desktop (https://github.com/ikmdev/komet-desktop),
+ * src/main/java/dev/ikm/komet/desktop/MacAppMenu.java, and changed by IKE Network.
+ */
+package network.ike.desktop;
+
+import com.sun.glass.ui.Application;
+import com.sun.glass.ui.Menu;
+import com.sun.glass.ui.MenuItem;
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.lang.reflect.Method;
+import java.nio.IntBuffer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The application menu on macOS, the one beside the Apple menu that is named after the application: About
+ * and Settings… go there, and its Quit is the application's Quit, as on every Mac app. JavaFX makes that menu
+ * itself, with Hide, Hide Others, Show All and a Quit that asks each window to close in turn, and has no
+ * public API for it. So this reaches it through JavaFX's internal glass classes, which the application's
+ * launcher makes reachable:
+ * &lt;pre&gt;
+ * --add-exports javafx.graphics/com.sun.glass.ui=network.ike.desktop
+ * --add-opens javafx.graphics/com.sun.glass.ui.mac=network.ike.desktop
+ * &lt;/pre&gt;
+ * The second is for the app menu itself, which only the package-private {@code MacApplication} hands out.
+ * JavaFX names its Hide and Quit after the app bundle, so in a run without one (a development run) they
+ * said &quot;Hide java&quot; and &quot;Quit java&quot;; they say the application's name now. Each command of the menu has a
+ * glyph beside it, as the commands of the application's own menus have ({@link Glyph}).
+ *
+ * &lt;p&gt;JavaFX makes the app menu with the first window it shows, and keeps it when the window in front
+ * changes: it rebuilds only the menus after it. So the items go in once, after the first window is shown,
+ * and stay. Until then, and on every other platform, About stays in Help and Settings and Quit in File.
+ * They stay there too when the app menu cannot be reached, because a launcher lacks the flags or a JavaFX
+ * release has changed what this relies on; that is logged as a warning on macOS.
+ */
+final class MacAppMenu {
+
+<span class="fc" id="L60">    private static final System.Logger LOG = System.getLogger(MacAppMenu.class.getName());</span>
+
+    /** The glass package of {@code Application}, {@code Menu} and {@code MenuItem}. */
+    private static final String GLASS = &quot;com.sun.glass.ui&quot;;
+
+    /** The glass package of {@code MacApplication}, whose {@code getAppleMenu()} gives the app menu. */
+    private static final String GLASS_MAC = &quot;com.sun.glass.ui.mac&quot;;
+
+    /** Glass's ⌘ modifier, {@code com.sun.glass.events.KeyEvent.MODIFIER_COMMAND}. */
+    private static final int COMMAND = 16;
+
+    /** Where the app menu is: not reached yet, holding the application's commands, or out of reach. */
+<span class="fc" id="L72">    enum State { PENDING, INSTALLED, UNAVAILABLE }</span>
+
+    private static State state;
+
+    /** What the menu bars built before the app menu got the application's commands do once it has them. */
+<span class="fc" id="L77">    private static final List&lt;Runnable&gt; whenInstalled = new ArrayList&lt;&gt;();</span>
+
+    private MacAppMenu() {
+    }
+
+    /**
+     * Runs {@code action} once the app menu holds About, Settings and Quit: now if it does, later if it may,
+     * never if it cannot. A menu bar gives it the removal of its own About, Settings and Quit.
+     *
+     * @param action what to do, on the JavaFX application thread
+     */
+    static void whenInstalled(Runnable action) {
+<span class="pc bpc" id="L89" title="2 of 3 branches missed.">        switch (state()) {</span>
+<span class="nc" id="L90">            case INSTALLED -&gt; action.run();</span>
+<span class="nc" id="L91">            case PENDING -&gt; whenInstalled.add(action);</span>
+            case UNAVAILABLE -&gt; {
+            }
+        }
+<span class="fc" id="L95">    }</span>
+
+    /**
+     * Puts About, Settings and Quit in the app menu once {@code stage} is showing, if they are not there yet
+     * and can be.
+     *
+     * @param stage a window that is or will be shown; nothing is done for {@code null}
+     * @param app   the application, whose name the menu takes and whose Settings and Quit it holds
+     * @param about what About does
+     */
+    static void installWhenShown(Stage stage, DesktopApp app, Runnable about) {
+<span class="pc bpc" id="L106" title="1 of 4 branches missed.">        if (stage == null || state() != State.PENDING) {</span>
+<span class="fc" id="L107">            return;</span>
+        }
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (stage.isShowing()) {</span>
+<span class="nc" id="L110">            Platform.runLater(() -&gt; install(app, about));</span>
+<span class="nc" id="L111">            return;</span>
+        }
+<span class="nc" id="L113">        stage.showingProperty().addListener(new ChangeListener&lt;&gt;() {</span>
+            @Override
+            public void changed(ObservableValue&lt;? extends Boolean&gt; showing, Boolean was, Boolean now) {
+<span class="nc bnc" id="L116" title="All 2 branches missed.">                if (now) {</span>
+<span class="nc" id="L117">                    showing.removeListener(this);</span>
+<span class="nc" id="L118">                    Platform.runLater(() -&gt; install(app, about));</span>
+                }
+<span class="nc" id="L120">            }</span>
+        });
+<span class="nc" id="L122">    }</span>
+
+    /**
+     * Whether the app menu may be reached: on macOS, with JavaFX's glass packages made reachable to this
+     * module.
+     *
+     * @return whether the app menu may take About, Settings and Quit
+     */
+    static boolean reachable() {
+<span class="fc" id="L131">        Module graphics = Window.class.getModule();</span>
+<span class="fc" id="L132">        Module desktop = MacAppMenu.class.getModule();</span>
+<span class="pc bpc" id="L133" title="5 of 6 branches missed.">        return macGlass() &amp;&amp; graphics.isExported(GLASS, desktop) &amp;&amp; graphics.isOpen(GLASS_MAC, desktop);</span>
+    }
+
+    /**
+     * Whether JavaFX draws with its macOS glass, which makes the app menu. The headless toolkit tests run
+     * on, Monocle, is chosen by {@code glass.platform} and has no app menu, on a Mac or not.
+     */
+    private static boolean macGlass() {
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        return System.getProperty(&quot;os.name&quot;, &quot;&quot;).startsWith(&quot;Mac&quot;)</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                &amp;&amp; !&quot;Monocle&quot;.equalsIgnoreCase(System.getProperty(&quot;glass.platform&quot;));</span>
+    }
+
+    /**
+     * Where the app menu is.
+     *
+     * @return the state
+     */
+    static State state() {
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (state == null) {</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">            state = reachable() ? State.PENDING : State.UNAVAILABLE;</span>
+<span class="pc bpc" id="L153" title="2 of 4 branches missed.">            if (state == State.UNAVAILABLE &amp;&amp; macGlass()) {</span>
+<span class="nc" id="L154">                LOG.log(System.Logger.Level.WARNING, &quot;The macOS app menu cannot be reached: the application was &quot;</span>
+                        + &quot;started without --add-exports javafx.graphics/{0}=network.ike.desktop and --add-opens &quot;
+                        + &quot;javafx.graphics/{1}=network.ike.desktop, so About stays in Help and Settings and Quit &quot;
+                        + &quot;in File&quot;, GLASS, GLASS_MAC);
+            }
+        }
+<span class="fc" id="L160">        return state;</span>
+    }
+
+    private static void install(DesktopApp app, Runnable about) {
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (state() != State.PENDING) {</span>
+<span class="nc" id="L165">            return;</span>
+        }
+        try {
+<span class="nc bnc" id="L168" title="All 2 branches missed.">            if (!Glass.install(app, about)) {</span>
+                // JavaFX had not made the app menu yet; the next window shown tries again.
+<span class="nc" id="L170">                return;</span>
+            }
+<span class="nc" id="L172">            state = State.INSTALLED;</span>
+<span class="nc" id="L173">            whenInstalled.forEach(Runnable::run);</span>
+<span class="nc" id="L174">        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {</span>
+            // A LinkageError too: this is compiled against one JavaFX and runs on the application's, and
+            // a glass method that has changed since fails to link, which is an error and no exception.
+<span class="nc" id="L177">            state = State.UNAVAILABLE;</span>
+<span class="nc" id="L178">            LOG.log(System.Logger.Level.WARNING,</span>
+                    &quot;The macOS app menu could not take About, Settings and Quit; they stay in Help and File&quot;, failure);
+        } finally {
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            if (state != State.PENDING) {</span>
+<span class="nc" id="L182">                whenInstalled.clear();</span>
+            }
+        }
+<span class="nc" id="L185">    }</span>
+
+    /** The calls into glass, in a class of their own so that nothing loads them where they cannot run. */
+    private static final class Glass {
+
+        /**
+         * Puts About and Settings… at the top of the app menu and makes its Quit the application's.
+         *
+         * &lt;p&gt;JavaFX's glass puts a separator at the end of a menu wherever it is asked to insert one, where
+         * macOS does not draw it, so a separator cannot be inserted between About and Hide. The menu is
+         * built again instead, in order, with items that are appended: About, Settings…, then JavaFX's
+         * Hide, Hide Others and Show All as new items that keep their callbacks and shortcuts, then Quit.
+         * An item taken out of a glass menu has its native item released, so none goes back in.
+         *
+         * @return whether it did; {@code false} when JavaFX has not made the app menu yet
+         * @throws ReflectiveOperationException when this JavaFX hands out the app menu differently
+         */
+        static boolean install(DesktopApp app, Runnable about) throws ReflectiveOperationException {
+<span class="nc" id="L203">            Application application = Application.GetApplication();</span>
+<span class="nc" id="L204">            Method appleMenu = application.getClass().getMethod(&quot;getAppleMenu&quot;);</span>
+<span class="nc" id="L205">            appleMenu.setAccessible(true);</span>
+<span class="nc bnc" id="L206" title="All 2 branches missed.">            if (!(appleMenu.invoke(application) instanceof Menu menu)) {</span>
+<span class="nc" id="L207">                return false;</span>
+            }
+            // JavaFX's items, in order: Hide, Hide Others, Show All, a separator, Quit. Quit must be there.
+            // A separator is null in glass, which List.copyOf would refuse.
+<span class="nc" id="L211">            List&lt;Object&gt; javaFxItems = new ArrayList&lt;&gt;(menu.getItems());</span>
+<span class="nc" id="L212">            commandItem(menu, 'q');</span>
+<span class="nc" id="L213">            commandItem(menu, 'h');</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">            for (int index = javaFxItems.size() - 1; index &gt;= 0; index--) {</span>
+<span class="nc" id="L215">                menu.remove(index);</span>
+            }
+
+<span class="nc" id="L218">            Map&lt;MenuItem, Glyph&gt; glyphs = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L219">            MenuItem aboutItem = application.createMenuItem(&quot;About &quot; + app.name(), new Action(about));</span>
+<span class="nc" id="L220">            menu.add(aboutItem);</span>
+<span class="nc" id="L221">            menu.add(MenuItem.Separator);</span>
+<span class="nc" id="L222">            glyphs.put(aboutItem, StandardGlyph.ABOUT);</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            if (app.settings().isPresent()) {</span>
+<span class="nc" id="L224">                MenuItem settings = application.createMenuItem(&quot;Settings…&quot;, new Action(app.settings().get()), ',', COMMAND);</span>
+<span class="nc" id="L225">                menu.add(settings);</span>
+<span class="nc" id="L226">                menu.add(MenuItem.Separator);</span>
+<span class="nc" id="L227">                glyphs.put(settings, StandardGlyph.SETTINGS);</span>
+            }
+<span class="nc bnc" id="L229" title="All 2 branches missed.">            for (Object item : javaFxItems) {</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">                if (!(item instanceof MenuItem javaFx)) {</span>
+<span class="nc" id="L231">                    menu.add(MenuItem.Separator);</span>
+<span class="nc" id="L232">                    continue;</span>
+                }
+<span class="nc" id="L234">                boolean quit = isCommand(javaFx, 'q');</span>
+<span class="nc" id="L235">                boolean hide = isCommand(javaFx, 'h');</span>
+                // JavaFX names them after the bundle, which is &quot;java&quot; in a run without one.
+<span class="nc bnc" id="L237" title="All 4 branches missed.">                String title = quit ? &quot;Quit &quot; + app.name() : hide ? &quot;Hide &quot; + app.name() : javaFx.getTitle();</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">                MenuItem.Callback callback = quit ? new Action(app.quit()) : javaFx.getCallback();</span>
+<span class="nc bnc" id="L239" title="All 2 branches missed.">                MenuItem copy = javaFx.getShortcutKey() == 0 ? application.createMenuItem(title, callback)</span>
+<span class="nc" id="L240">                        : application.createMenuItem(title, callback, javaFx.getShortcutKey(), javaFx.getShortcutModifiers());</span>
+<span class="nc" id="L241">                menu.add(copy);</span>
+<span class="nc bnc" id="L242" title="All 4 branches missed.">                Glyph glyph = quit ? StandardGlyph.QUIT : hide ? StandardGlyph.HIDE</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">                        : &quot;Hide Others&quot;.equals(title) ? StandardGlyph.HIDE_OTHERS</span>
+<span class="nc bnc" id="L244" title="All 2 branches missed.">                        : &quot;Show All&quot;.equals(title) ? StandardGlyph.SHOW_ALL : null;</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">                if (glyph != null) {</span>
+<span class="nc" id="L246">                    glyphs.put(copy, glyph);</span>
+                }
+<span class="nc" id="L248">            }</span>
+<span class="nc" id="L249">            LOG.log(System.Logger.Level.INFO, &quot;The macOS app menu holds {0}&quot;, titles(menu));</span>
+<span class="nc" id="L250">            showGlyphs(glyphs);</span>
+<span class="nc" id="L251">            MenuIcons.whenAppearanceChanges(() -&gt; showGlyphs(glyphs));</span>
+<span class="nc" id="L252">            return true;</span>
+        }
+
+        private static boolean isCommand(MenuItem item, char key) {
+<span class="nc bnc" id="L256" title="All 4 branches missed.">            return item.getShortcutKey() == key &amp;&amp; item.getShortcutModifiers() == COMMAND;</span>
+        }
+
+        /**
+         * Shows each item's glyph beside it, as the application's own menus show theirs, drawn for the
+         * system's appearance as it is now. The app menu works without them: a failure is logged and the
+         * items stay as they are.
+         */
+        private static void showGlyphs(Map&lt;MenuItem, Glyph&gt; glyphs) {
+<span class="nc bnc" id="L265" title="All 2 branches missed.">            if (!MenuIcons.inMenus()) {</span>
+<span class="nc" id="L266">                return;</span>
+            }
+            try {
+<span class="nc" id="L269">                int scale = MenuIcons.scale();</span>
+<span class="nc" id="L270">                int side = Glyph.SIZE * scale;</span>
+<span class="nc" id="L271">                boolean dark = MenuIcons.dark();</span>
+<span class="nc" id="L272">                glyphs.forEach((item, glyph) -&gt; item.setPixels(Application.GetApplication().createPixels(side, side,</span>
+<span class="nc" id="L273">                        IntBuffer.wrap(MenuIcons.pixels(glyph, dark, scale)), scale, scale)));</span>
+<span class="nc" id="L274">            } catch (RuntimeException | LinkageError failure) {</span>
+<span class="nc" id="L275">                LOG.log(System.Logger.Level.WARNING, &quot;The macOS app menu is shown without pictures&quot;, failure);</span>
+<span class="nc" id="L276">            }</span>
+<span class="nc" id="L277">        }</span>
+
+        /** The app menu's item with the shortcut ⌘ and {@code key}: JavaFX's Quit (⌘Q) or Hide (⌘H). */
+        private static MenuItem commandItem(Menu menu, char key) {
+<span class="nc" id="L281">            return menu.getItems().stream()</span>
+<span class="nc" id="L282">                    .filter(item -&gt; item instanceof MenuItem candidate</span>
+<span class="nc bnc" id="L283" title="All 6 branches missed.">                            &amp;&amp; candidate.getShortcutKey() == key &amp;&amp; candidate.getShortcutModifiers() == COMMAND)</span>
+<span class="nc" id="L284">                    .map(MenuItem.class::cast)</span>
+<span class="nc" id="L285">                    .findFirst()</span>
+<span class="nc" id="L286">                    .orElseThrow(() -&gt; new IllegalStateException(</span>
+<span class="nc" id="L287">                            &quot;The app menu has no ⌘&quot; + Character.toUpperCase(key) + &quot; item: &quot; + titles(menu)));</span>
+        }
+
+        private static List&lt;String&gt; titles(Menu menu) {
+<span class="nc" id="L291">            return menu.getItems().stream()</span>
+<span class="nc bnc" id="L292" title="All 2 branches missed.">                    .map(item -&gt; item instanceof MenuItem menuItem ? menuItem.getTitle() : &quot;—&quot;)</span>
+<span class="nc" id="L293">                    .toList();</span>
+        }
+
+        /** A glass menu item's action: glass asks it to validate before the menu opens, and these need not. */
+<span class="nc" id="L297">        private record Action(Runnable run) implements MenuItem.Callback {</span>
+            @Override
+            public void action() {
+<span class="nc" id="L300">                run.run();</span>
+<span class="nc" id="L301">            }</span>
+
+            @Override
+            public void validate() {
+<span class="nc" id="L305">            }</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
