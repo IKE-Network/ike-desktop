@@ -28,7 +28,6 @@ import javafx.scene.text.Font;
 import javafx.stage.Modality;
 import javafx.stage.Window;
 
-import java.net.URI;
 import java.time.Year;
 
 /**
@@ -36,9 +35,6 @@ import java.time.Year;
  * IKE, which opens the IKE Network's site, the copyright year, the version, and when it was built.
  */
 public final class AboutBox {
-
-    /** The page Powered by IKE opens. */
-    static final URI IKE_NETWORK = URI.create("https://ike.network");
 
     /** The width the Powered by IKE picture is shown at. */
     private static final double LOGO_WIDTH = 150;
@@ -109,7 +105,7 @@ public final class AboutBox {
         poweredByIke.setPreserveRatio(true);
         poweredByIke.setSmooth(true);
         poweredByIke.setCursor(Cursor.HAND);
-        poweredByIke.setOnMouseClicked(event -> app.open().accept(IKE_NETWORK));
+        poweredByIke.setOnMouseClicked(event -> app.open().accept(StandardMenus.IKE_NETWORK));
         VBox.setMargin(poweredByIke, new Insets(6, 0, 10, 0));
         content.getChildren().add(poweredByIke);
 

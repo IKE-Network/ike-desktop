@@ -49,7 +49,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The standard menu bar, built headless with Monocle: the menus in their order and their commands, every
- * separator separating something, no shortcut naming two commands, the Edit commands on the focused text,
+ * separator separating something, no shortcut naming two commands, Help with or without Getting started and
+ * always with About the IKE Network, the Edit commands on the focused text,
  * Close Window asking the window to close, the macOS Window menu putting windows in places, every command
  * with a glyph, and About, Settings and Quit leaving for the macOS app menu, which Monocle never has.
  */
@@ -122,7 +123,8 @@ class StandardMenusTest {
         assertEquals(List.of("Open Something", "—", "Close Window", "—", "Settings…", "Other Preferences…", "—", "Quit"),
                 titles(menu(bar, "File")));
         assertEquals(List.of("Undo", "Redo", "—", "Cut", "Copy", "Paste", "—", "Select All"), titles(menu(bar, "Edit")));
-        assertEquals(List.of("Getting started", "The Guide", "—", "About Example App"), titles(menu(bar, "Help")));
+        assertEquals(List.of("Getting started", "The Guide", "—", "About the IKE Network", "—", "About Example App"),
+                titles(menu(bar, "Help")));
         assertEquals("Shortcut+W", item(menu(bar, "File"), "Close Window").getAccelerator().getName());
         assertEquals("Shortcut+Comma", item(menu(bar, "File"), "Settings…").getAccelerator().getName());
         assertEquals("Shortcut+Q", item(menu(bar, "File"), "Quit").getAccelerator().getName());
@@ -188,6 +190,46 @@ class StandardMenusTest {
     }
 
     @Test
+    void anApplicationWithNoGettingStartedPageHasNoGettingStarted() {
+        DesktopApp noPage = DesktopApp.of("Example App", BuildInfo.UNRECORDED);
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, noPage).unlisted().build());
+        // Nothing comes before About the IKE Network, so no separator sets it apart.
+        assertEquals(List.of("About the IKE Network", "—", "About Example App"), titles(menu(bar, "Help")));
+
+        MenuBar withHelp = Fx.on(() -> StandardMenus.menuBar(null, noPage)
+                .helpItems(List.of(Glyph.of("guide", UniconsLine.BOOK_OPEN).on(new MenuItem("The Guide"))))
+                .unlisted().build());
+        assertEquals(List.of("The Guide", "—", "About the IKE Network", "—", "About Example App"),
+                titles(menu(withHelp, "Help")));
+    }
+
+    @Test
+    void aboutTheIkeNetworkOpensTheNetworksSiteTheApplicationsWay() {
+        List<URI> opened = new ArrayList<>();
+        DesktopApp inBrowser = DesktopApp.of("Example App", BuildInfo.UNRECORDED).runningInBrowser(true)
+                .withOpen(opened::add);
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, inBrowser).unlisted().build());
+        fire(menu(bar, "Help"), "About the IKE Network");
+        assertEquals(List.of(URI.create("https://ike.network")), opened);
+    }
+
+    @Test
+    void theApplicationsHelpBringsNoLooseSeparators() {
+        // Separators of the application's own at the ends of its help would sit next to Help's own.
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, app(false))
+                .helpItems(List.of(new SeparatorMenuItem(), new MenuItem("The Guide"), new SeparatorMenuItem()))
+                .unlisted().build());
+        Menu help = menu(bar, "Help");
+        assertEquals(List.of("Getting started", "—", "The Guide", "—", "About the IKE Network", "—",
+                "About Example App"), titles(help));
+        assertTrue(separatorsSeparate(help), titles(help).toString());
+
+        MenuBar onlySeparators = Fx.on(() -> StandardMenus.menuBar(null, DesktopApp.of("Example App",
+                BuildInfo.UNRECORDED)).helpItems(List.of(new SeparatorMenuItem())).unlisted().build());
+        assertEquals(List.of("About the IKE Network", "—", "About Example App"), titles(menu(onlySeparators, "Help")));
+    }
+
+    @Test
     void withNoAppMenuToReachAboutSettingsAndQuitStayInHelpAndFile() {
         assertEquals(MacAppMenu.State.UNAVAILABLE, MacAppMenu.state(), "Monocle has no app menu");
         MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, app(true)).unlisted().build());
@@ -204,8 +246,28 @@ class StandardMenusTest {
             return null;
         });
         assertEquals(List.of("Close Window", "—", "Other Preferences…"), titles(menu(bar, "File")));
-        assertEquals(List.of("Getting started"), titles(menu(bar, "Help")));
+        assertEquals(List.of("Getting started", "—", "About the IKE Network"), titles(menu(bar, "Help")));
         bar.getMenus().forEach(menu -> assertTrue(separatorsSeparate(menu), menu.getText() + ": " + titles(menu)));
+    }
+
+    @Test
+    void onMacHelpKeepsAboutTheIkeNetworkWhenAboutLeaves() {
+        // With no Getting started and no help of its own, About the IKE Network is all Help has left.
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, DesktopApp.of("Example App", BuildInfo.UNRECORDED))
+                .unlisted().build());
+        Fx.on(() -> {
+            StandardMenus.withoutAppCommands(bar);
+            return null;
+        });
+        assertEquals(List.of("About the IKE Network"), titles(menu(bar, "Help")));
+
+        MenuBar withHelp = Fx.on(() -> StandardMenus.menuBar(null, DesktopApp.of("Example App", BuildInfo.UNRECORDED))
+                .helpItems(List.of(new MenuItem("The Guide"))).unlisted().build());
+        Fx.on(() -> {
+            StandardMenus.withoutAppCommands(withHelp);
+            return null;
+        });
+        assertEquals(List.of("The Guide", "—", "About the IKE Network"), titles(menu(withHelp, "Help")));
     }
 
     @Test

@@ -73,7 +73,7 @@ class AboutBoxTest {
             poweredByIke.getOnMouseClicked().handle(null);
             return null;
         });
-        assertEquals(List.of(AboutBox.IKE_NETWORK), opened);
+        assertEquals(List.of(StandardMenus.IKE_NETWORK), opened);
     }
 
     @Test

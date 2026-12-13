@@ -50,7 +50,8 @@ import java.util.function.Predicate;
  *   <li>Edit: Undo, Redo, Cut, Copy, Paste and Select All, on the text that has the focus;</li>
  *   <li>the application's own menus, View first;</li>
  *   <li>Window: the macOS Window menu ({@link WindowMenu});</li>
- *   <li>Help: Getting started, the application's own help, and About.</li>
+ *   <li>Help: Getting started, for an application with a getting-started page, the application's own help,
+ *       About the IKE Network, and About.</li>
  * </ul>
  * Each command has a glyph ({@link Glyph}), which the menus of macOS show beside it as the system's own menus
  * do; the menus drawn in a window on Windows and Linux leave it out.
@@ -64,6 +65,9 @@ public final class StandardMenus {
 
     /** The key About, Settings and Quit are marked with, the commands that go in the app menu on macOS. */
     static final String APP_COMMAND = "network.ike.desktop.appCommand";
+
+    /** The IKE Network's site, which Help's About the IKE Network and the About box's Powered by IKE open. */
+    public static final URI IKE_NETWORK = URI.create("https://ike.network");
 
     /** The key an Edit item keeps its {@link TextCommand} under, for the menu to enable it as it opens. */
     private static final String TEXT_COMMAND = "network.ike.desktop.textCommand";
@@ -136,7 +140,8 @@ public final class StandardMenus {
         }
 
         /**
-         * The application's own help, after Getting started.
+         * The application's own help, after Getting started and before About the IKE Network: the commands
+         * of its help books ({@link HelpPage#command}), say.
          *
          * @param items the commands
          * @return this builder
@@ -231,16 +236,27 @@ public final class StandardMenus {
             return file;
         }
 
-        /** Help: Getting started, the application's own help, and About, which on macOS leaves for the app menu. */
+        /**
+         * Help: Getting started, for an application with a page of its own to start from; the application's
+         * own help; About the IKE Network; and About, which on macOS leaves for the app menu. A separator
+         * sets About the IKE Network apart from the help before it, and About from it.
+         */
         private Menu helpMenu() {
-            MenuItem gettingStarted = StandardGlyph.GETTING_STARTED.on(new MenuItem("Getting started"));
-            gettingStarted.setOnAction(event -> app.open().accept(app.gettingStarted()));
+            Menu help = new Menu("Help");
+            app.gettingStarted().ifPresent(page -> {
+                MenuItem gettingStarted = StandardGlyph.GETTING_STARTED.on(new MenuItem("Getting started"));
+                gettingStarted.setOnAction(event -> app.open().accept(page));
+                help.getItems().add(gettingStarted);
+            });
+            help.getItems().addAll(helpItems);
+            MenuItem network = StandardGlyph.IKE_NETWORK.on(new MenuItem("About the IKE Network"));
+            network.setOnAction(event -> app.open().accept(IKE_NETWORK));
             MenuItem about = StandardGlyph.ABOUT.on(appCommand(new MenuItem("About " + app.name())));
             about.setOnAction(event -> about(stage, app));
-            Menu help = new Menu("Help");
-            help.getItems().add(gettingStarted);
-            help.getItems().addAll(helpItems);
-            help.getItems().addAll(new SeparatorMenuItem(), about);
+            help.getItems().addAll(new SeparatorMenuItem(), network, new SeparatorMenuItem(), about);
+            // With no Getting started and no help of the application's own, the first separator sets
+            // nothing apart; an application's help may also bring separators of its own.
+            withoutLooseSeparators(help.getItems());
             return help;
         }
     }
@@ -307,14 +323,23 @@ public final class StandardMenus {
     static void withoutAppCommands(MenuBar menuBar) {
         for (Menu menu : menuBar.getMenus()) {
             if (menu.getItems().removeIf(item -> item.getProperties().containsKey(APP_COMMAND))) {
-                List<MenuItem> items = menu.getItems();
-                for (int index = items.size() - 1; index >= 0; index--) {
-                    boolean separatesNothing = index == 0 || index == items.size() - 1
-                            || items.get(index - 1) instanceof SeparatorMenuItem;
-                    if (items.get(index) instanceof SeparatorMenuItem && separatesNothing) {
-                        items.remove(index);
-                    }
-                }
+                withoutLooseSeparators(menu.getItems());
+            }
+        }
+    }
+
+    /**
+     * Takes out of a menu's items every separator that separates nothing: one that is first or last, or
+     * that follows another separator.
+     *
+     * @param items the menu's items
+     */
+    static void withoutLooseSeparators(List<MenuItem> items) {
+        for (int index = items.size() - 1; index >= 0; index--) {
+            boolean separatesNothing = index == 0 || index == items.size() - 1
+                    || items.get(index - 1) instanceof SeparatorMenuItem;
+            if (items.get(index) instanceof SeparatorMenuItem && separatesNothing) {
+                items.remove(index);
             }
         }
     }

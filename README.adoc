@@ -6,6 +6,8 @@ Dashboard, Kourier Curator and the IKE Dashboard:
 * the standard menus of every window: File, Edit, the application's own menus, Window and Help, in
   the screen's menu bar on macOS, with About, Settings and Quit in the app menu named after the
   application;
+* in Help, Getting started for an application that names a page to start from, then the
+  application's own help, About the IKE Network, which opens https://ike.network, and About;
 * a glyph beside each command, drawn sharp for a Retina screen and redrawn when the system's
   appearance changes;
 * the macOS Window menu: Close, Minimize, Zoom, Fill, Center, Move & Resize with the halves,
@@ -22,6 +24,22 @@ DesktopApp app = DesktopApp.of("Kourier Curator", BuildInfo.ofApplication(),
         URI.create("https://github.com/IKE-Network/ike-kourier")).withIcons(icons());
 Menu view = new Menu("View", null, StandardGlyph.REFRESH.on(refresh));
 window.setTop(StandardMenus.menuBar(stage, app).menus(List.of(view)).build());
+----
+
+An application with no page of its own to start from leaves the page out,
+`DesktopApp.of(name, BuildInfo.ofApplication())`, and its Help has no Getting started.
+
+An application carries its help as one HTML page for each book, built by IKE's help repository at
+`META-INF/help-html/<book id>.html` on its class path. `HelpPage` gives the book a command in Help, by its
+title. The command opens a copy of the page, written into the user's cache folder once for each version of
+the application, so the browser shows it at once and with no network. An application whose page is not on
+the class path gets no command:
+
+[source,java]
+----
+StandardMenus.menuBar(stage, app)
+        .helpItems(HelpPage.of("Using the IKE Dashboard", "ike-dashboard").command(app).stream().toList())
+        .build();
 ----
 
 On macOS the launcher makes JavaFX's glass classes reachable, so that About, Settings and Quit go

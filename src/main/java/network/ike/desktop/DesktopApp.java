@@ -25,23 +25,24 @@ import java.util.function.Consumer;
 
 /**
  * An IKE desktop application as its menus and About box need it: its name, what its build recorded, the
- * page Help's Getting started opens, what Settings… and Quit do, its icons, how it opens a page, and its
- * own About box if it has one.
+ * page Help's Getting started opens if it has one, what Settings… and Quit do, its icons, how it opens a
+ * page, and its own About box if it has one.
  *
  * @param name           the application's name: the app menu's title on macOS, and the About box's
  * @param build          what its build recorded, shown in the About box
- * @param gettingStarted the page Help's Getting started opens in the browser
+ * @param gettingStarted the page Help's Getting started opens in the browser; without one there is no
+ *                       Getting started
  * @param settings       what Settings… does; without settings there is no Settings…
  * @param quit           what Quit does
  * @param icons          the application's icons, smallest first; the About box shows the largest
  * @param inBrowser      whether it runs in a web browser, where windows cannot be closed, minimized or
  *                       placed from a menu
- * @param open           how it opens a page in a browser: Getting started's, and the IKE Network's from the
- *                       About box
+ * @param open           how it opens a page in a browser: Getting started's, and the IKE Network's from
+ *                       Help's About the IKE Network and the About box
  * @param about          what About does, for an application with an About box of its own; without one,
  *                       About shows {@link AboutBox}
  */
-public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optional<Runnable> settings,
+public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStarted, Optional<Runnable> settings,
                          Runnable quit, List<Image> icons, boolean inBrowser, Consumer<URI> open,
                          Optional<Runnable> about) {
 
@@ -50,7 +51,7 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      *
      * @param name           the name
      * @param build          what its build recorded
-     * @param gettingStarted the getting-started page
+     * @param gettingStarted the getting-started page, if there is one
      * @param settings       what Settings… does, if there are settings
      * @param quit           what Quit does
      * @param icons          the icons
@@ -70,9 +71,23 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
     }
 
     /**
-     * An application with no settings and no icons, whose Quit closes every window and then exits
-     * ({@link StandardMenus#quit()}), which opens a page in the browser of the computer it runs on
-     * ({@link StandardMenus#open(URI)}), and whose About shows {@link AboutBox}.
+     * An application with no getting-started page, no settings and no icons, whose Quit closes every window
+     * and then exits ({@link StandardMenus#quit()}), which opens a page in the browser of the computer it runs
+     * on ({@link StandardMenus#open(URI)}), and whose About shows {@link AboutBox}. Its Help has no Getting
+     * started: About the IKE Network is in every application's Help.
+     *
+     * @param name  its name
+     * @param build what its build recorded
+     * @return the application
+     */
+    public static DesktopApp of(String name, BuildInfo build) {
+        return new DesktopApp(name, build, Optional.empty(), Optional.empty(), StandardMenus::quit, List.of(), false,
+                StandardMenus::open, Optional.empty());
+    }
+
+    /**
+     * An application as {@link #of(String, BuildInfo)} makes it, with a page of its own for Help's Getting
+     * started to open.
      *
      * @param name           its name
      * @param build          what its build recorded
@@ -80,8 +95,17 @@ public record DesktopApp(String name, BuildInfo build, URI gettingStarted, Optio
      * @return the application
      */
     public static DesktopApp of(String name, BuildInfo build, URI gettingStarted) {
-        return new DesktopApp(name, build, gettingStarted, Optional.empty(), StandardMenus::quit, List.of(), false,
-                StandardMenus::open, Optional.empty());
+        return of(name, build).withGettingStarted(gettingStarted);
+    }
+
+    /**
+     * The same application, with a page of its own for Help's Getting started to open.
+     *
+     * @param page the page
+     * @return the application
+     */
+    public DesktopApp withGettingStarted(URI page) {
+        return new DesktopApp(name, build, Optional.of(page), settings, quit, icons, inBrowser, open, about);
     }
 
     /**
