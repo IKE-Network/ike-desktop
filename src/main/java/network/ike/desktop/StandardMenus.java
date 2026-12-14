@@ -30,6 +30,8 @@ import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.stage.WindowEvent;
+import network.ike.desktop.reports.ProblemReports;
+import network.ike.desktop.reports.ReportDraft;
 
 import java.io.IOException;
 import java.net.URI;
@@ -51,7 +53,8 @@ import java.util.function.Predicate;
  *   <li>the application's own menus, View first;</li>
  *   <li>Window: the macOS Window menu ({@link WindowMenu});</li>
  *   <li>Help: Getting started, for an application with a getting-started page, the application's own help,
- *       About the IKE Network, and About.</li>
+ *       Report a Problem… and Reported Problems, for an application that takes problem reports, About the IKE
+ *       Network, and About.</li>
  * </ul>
  * Each command has a glyph ({@link Glyph}), which the menus of macOS show beside it as the system's own menus
  * do; the menus drawn in a window on Windows and Linux leave it out.
@@ -238,8 +241,9 @@ public final class StandardMenus {
 
         /**
          * Help: Getting started, for an application with a page of its own to start from; the application's
-         * own help; About the IKE Network; and About, which on macOS leaves for the app menu. A separator
-         * sets About the IKE Network apart from the help before it, and About from it.
+         * own help; Report a Problem… and Reported Problems, for an application that takes problem reports;
+         * About the IKE Network; and About, which on macOS leaves for the app menu. A separator sets each
+         * group apart from the one before it.
          */
         private Menu helpMenu() {
             Menu help = new Menu("Help");
@@ -249,6 +253,11 @@ public final class StandardMenus {
                 help.getItems().add(gettingStarted);
             });
             help.getItems().addAll(helpItems);
+            app.problemReports().ifPresent(settings -> {
+                // made when first asked for, from these items or from elsewhere in the application
+                ProblemReports.offer(() -> problemReports(app));
+                help.getItems().addAll(reportItems(stage, app));
+            });
             MenuItem network = StandardGlyph.IKE_NETWORK.on(new MenuItem("About the IKE Network"));
             network.setOnAction(event -> app.open().accept(IKE_NETWORK));
             MenuItem about = StandardGlyph.ABOUT.on(appCommand(new MenuItem("About " + app.name())));
@@ -259,6 +268,34 @@ public final class StandardMenus {
             withoutLooseSeparators(help.getItems());
             return help;
         }
+    }
+
+    /**
+     * Report a Problem… and Reported Problems, after a separator: the windows of the application's problem
+     * reports, each opened in front of the window the person is looking at.
+     *
+     * @param stage the window the menu bar is for; may be {@code null}
+     * @param app   an application that takes problem reports
+     * @return the items
+     */
+    static List<MenuItem> reportItems(Stage stage, DesktopApp app) {
+        MenuItem report = StandardGlyph.REPORT_A_PROBLEM.on(new MenuItem("Report a Problem…"));
+        report.setOnAction(event -> problemReports(app).showForm(frontWindow(stage), ReportDraft.empty()));
+        MenuItem reported = StandardGlyph.REPORTED_PROBLEMS.on(new MenuItem("Reported Problems"));
+        reported.setOnAction(event -> problemReports(app).showList(frontWindow(stage)));
+        return List.of(new SeparatorMenuItem(), report, reported);
+    }
+
+    /**
+     * The problem reports of an application that takes them, made the first time they are asked for. Their
+     * windows have the application's standard menu bar, Edit included, so text can be copied and pasted.
+     *
+     * @param app the application
+     * @return its problem reports
+     */
+    public static ProblemReports problemReports(DesktopApp app) {
+        return ProblemReports.of(app.name(), app.build().version(), app.problemReports().orElseThrow(), app.open(),
+                window -> menuBar(window, app).build());
     }
 
     /**

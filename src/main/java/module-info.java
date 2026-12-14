@@ -27,6 +27,11 @@
  */
 module network.ike.desktop {
     exports network.ike.desktop;
+    // Problem reports: the Report a Problem and Reported Problems windows, and the GitHub sign-in behind them.
+    exports network.ike.desktop.reports;
+
+    // GitHub's REST API and device sign-in.
+    requires java.net.http;
 
     requires transitive javafx.controls;
     // A command's glyph may be any icon of an Ikonli font; the Unicons line set is the one IKE's menus use.

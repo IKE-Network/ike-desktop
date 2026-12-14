@@ -16,6 +16,7 @@
 package network.ike.desktop;
 
 import javafx.scene.image.Image;
+import network.ike.desktop.reports.ReportSettings;
 
 import java.net.URI;
 import java.util.List;
@@ -41,10 +42,12 @@ import java.util.function.Consumer;
  *                       Help's About the IKE Network and the About box
  * @param about          what About does, for an application with an About box of its own; without one,
  *                       About shows {@link AboutBox}
+ * @param problemReports where problem reports about it go; without them Help has no Report a Problem… and no
+ *                       Reported Problems
  */
 public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStarted, Optional<Runnable> settings,
                          Runnable quit, List<Image> icons, boolean inBrowser, Consumer<URI> open,
-                         Optional<Runnable> about) {
+                         Optional<Runnable> about, Optional<ReportSettings> problemReports) {
 
     /**
      * Checks the values.
@@ -58,6 +61,7 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @param inBrowser      whether it runs in a web browser
      * @param open           how it opens a page
      * @param about          what About does, if the application has an About box of its own
+     * @param problemReports where problem reports go, if the application takes them
      */
     public DesktopApp {
         Objects.requireNonNull(name, "name");
@@ -67,6 +71,7 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
         Objects.requireNonNull(quit, "quit");
         Objects.requireNonNull(open, "open");
         Objects.requireNonNull(about, "about");
+        Objects.requireNonNull(problemReports, "problemReports");
         icons = List.copyOf(icons);
     }
 
@@ -82,7 +87,7 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      */
     public static DesktopApp of(String name, BuildInfo build) {
         return new DesktopApp(name, build, Optional.empty(), Optional.empty(), StandardMenus::quit, List.of(), false,
-                StandardMenus::open, Optional.empty());
+                StandardMenus::open, Optional.empty(), Optional.empty());
     }
 
     /**
@@ -105,7 +110,8 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp withGettingStarted(URI page) {
-        return new DesktopApp(name, build, Optional.of(page), settings, quit, icons, inBrowser, open, about);
+        return new DesktopApp(name, build, Optional.of(page), settings, quit, icons,
+                inBrowser, open, about, problemReports);
     }
 
     /**
@@ -115,7 +121,8 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp withSettings(Runnable action) {
-        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons, inBrowser, open, about);
+        return new DesktopApp(name, build, gettingStarted, Optional.of(action), quit, icons,
+                inBrowser, open, about, problemReports);
     }
 
     /**
@@ -125,7 +132,8 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp withQuit(Runnable action) {
-        return new DesktopApp(name, build, gettingStarted, settings, action, icons, inBrowser, open, about);
+        return new DesktopApp(name, build, gettingStarted, settings, action, icons,
+                inBrowser, open, about, problemReports);
     }
 
     /**
@@ -135,7 +143,8 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp withIcons(List<Image> images) {
-        return new DesktopApp(name, build, gettingStarted, settings, quit, images, inBrowser, open, about);
+        return new DesktopApp(name, build, gettingStarted, settings, quit, images,
+                inBrowser, open, about, problemReports);
     }
 
     /**
@@ -147,7 +156,7 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp runningInBrowser(boolean browser) {
-        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser, open, about);
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, browser, open, about, problemReports);
     }
 
     /**
@@ -158,7 +167,8 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp withOpen(Consumer<URI> action) {
-        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, action, about);
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons,
+                inBrowser, action, about, problemReports);
     }
 
     /**
@@ -169,6 +179,19 @@ public record DesktopApp(String name, BuildInfo build, Optional<URI> gettingStar
      * @return the application
      */
     public DesktopApp withAbout(Runnable action) {
-        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, open, Optional.of(action));
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons,
+                inBrowser, open, Optional.of(action), problemReports);
+    }
+
+    /**
+     * The same application, taking problem reports: Help gains Report a Problem… and Reported Problems, which
+     * send reports to a GitHub repository and list the open ones.
+     *
+     * @param reports where the reports go
+     * @return the application
+     */
+    public DesktopApp withProblemReports(ReportSettings reports) {
+        return new DesktopApp(name, build, gettingStarted, settings, quit, icons, inBrowser, open, about,
+                Optional.of(reports));
     }
 }

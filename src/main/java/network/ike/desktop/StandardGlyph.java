@@ -85,6 +85,10 @@ public enum StandardGlyph implements Glyph {
     IKE_NETWORK(UniconsLine.GLOBE),
     /** A help book ({@link HelpPage}). */
     HELP_BOOK(UniconsLine.BOOK_OPEN),
+    /** Report a Problem…. */
+    REPORT_A_PROBLEM(UniconsLine.COMMENT_ALT_EXCLAMATION),
+    /** Reported Problems. */
+    REPORTED_PROBLEMS(UniconsLine.LIST_UL),
 
     // Window
     /** Close the window. */

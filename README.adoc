@@ -7,7 +7,8 @@ Dashboard, Kourier Curator and the IKE Dashboard:
   the screen's menu bar on macOS, with About, Settings and Quit in the app menu named after the
   application;
 * in Help, Getting started for an application that names a page to start from, then the
-  application's own help, About the IKE Network, which opens https://ike.network, and About;
+  application's own help, Report a Problem… and Reported Problems for an application that takes
+  problem reports, About the IKE Network, which opens https://ike.network, and About;
 * a glyph beside each command, drawn sharp for a Retina screen and redrawn when the system's
   appearance changes;
 * the macOS Window menu: Close, Minimize, Zoom, Fill, Center, Move & Resize with the halves,
@@ -67,6 +68,42 @@ An application with an About box of its own keeps it, where the standard menus p
 ----
 app.withAbout(() -> new AboutDialog().showAndWait());
 ----
+
+== Problem reports
+
+An application that takes problem reports names the GitHub repository they go to, the GitHub App
+people sign in through, and what each report says about the application:
+
+[source,java]
+----
+Subject komet = new Subject("Komet", "from:komet", "komet-report.yml", KometFacts::text);
+app.withProblemReports(ReportSettings.of(ReportSettings.IKE_ISSUES, ReportSettings.IKE_REPORTS_APP, komet)
+        .withRecentLog(RecentLog::lines));
+----
+
+Help then has *Report a Problem…*, a form whose text is the repository's issue template, and
+*Reported Problems*, the open reports labeled for the application, the person's own first.
+
+* A person signs in to GitHub once, with a code shown in the application and entered on GitHub's
+  page: the application never sees their password. The sign-in is kept in the login keychain on
+  macOS, Credential Manager on Windows and the Secret Service on Linux, and shared by every IKE
+  application on the computer. A report is then sent under the person's own GitHub name.
+* Without a sign-in, *Open on GitHub…* opens GitHub's new-issue page with the report filled in, and
+  the person clicks Create there.
+* Either way, the person sees the whole report and sends it. A home folder becomes `~`, the
+  computer's name becomes "this computer", and an email address, a key or the person's user name
+  stops the report until they remove or keep it. Recent warnings and errors go only when chosen.
+* An application whose report may be about another, such as the IKE Dashboard about Komet, names
+  both subjects; the form asks which one.
+* A trial sends reports elsewhere with `-Dnetwork.ike.reports.repository=<owner/name>` and
+  `-Dnetwork.ike.reports.clientId=<Client ID>`.
+
+`ProblemReports.running()` gives the reports of the running application, for an assistant that
+drafts a report (`showForm(owner, draft)`, which the person reads and sends) or reads the person's
+reports and their replies (`reportsBy(login, …)`).
+
+The library reads GitHub through `java.net.http` and keeps its sign-in through the computer's own
+tools (`security`, PowerShell, `secret-tool`): it adds no dependency.
 
 An application's test can ask which glyph is beside a command, to see that none of its own was left
 without: `Glyph.beside(menuItem)`.

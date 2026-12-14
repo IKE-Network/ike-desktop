@@ -31,6 +31,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import network.ike.desktop.reports.ReportSettings;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kordamp.ikonli.unicons.UniconsLine;
@@ -211,6 +212,32 @@ class StandardMenusTest {
         MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, inBrowser).unlisted().build());
         fire(menu(bar, "Help"), "About the IKE Network");
         assertEquals(List.of(URI.create("https://ike.network")), opened);
+    }
+
+    @Test
+    void anApplicationThatTakesProblemReportsHasThemInHelpAfterItsOwnHelp() {
+        ReportSettings reports = ReportSettings.of("IKE-Network/ike-issues", "",
+                new ReportSettings.Subject("Example App", "from:example", "example-report.yml", () -> ""));
+        DesktopApp taking = DesktopApp.of("Example App", BuildInfo.UNRECORDED).withProblemReports(reports);
+        MenuBar bar = Fx.on(() -> StandardMenus.menuBar(null, taking)
+                .helpItems(List.of(Glyph.of("guide", UniconsLine.BOOK_OPEN).on(new MenuItem("The Guide"))))
+                .unlisted().build());
+        Menu help = menu(bar, "Help");
+        assertEquals(List.of("The Guide", "—", "Report a Problem…", "Reported Problems", "—", "About the IKE Network",
+                "—", "About Example App"), titles(help));
+        assertTrue(separatorsSeparate(help), titles(help).toString());
+        assertTrue(MenuIcons.glyphOf(item(help, "Report a Problem…")) != null);
+        assertTrue(MenuIcons.glyphOf(item(help, "Reported Problems")) != null);
+
+        // With nothing before them, no separator comes first.
+        MenuBar alone = Fx.on(() -> StandardMenus.menuBar(null, taking).unlisted().build());
+        assertEquals(List.of("Report a Problem…", "Reported Problems", "—", "About the IKE Network", "—",
+                "About Example App"), titles(menu(alone, "Help")));
+
+        // An application that does not take them has neither.
+        MenuBar not = Fx.on(() -> StandardMenus.menuBar(null, DesktopApp.of("Example App", BuildInfo.UNRECORDED))
+                .unlisted().build());
+        assertTrue(titles(menu(not, "Help")).stream().noneMatch(title -> title.startsWith("Report")));
     }
 
     @Test

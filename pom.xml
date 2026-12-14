@@ -148,6 +148,21 @@
                         <arg>javafx.graphics/com.sun.glass.ui=network.ike.desktop</arg>
                     </compilerArgs>
                 </configuration>
+                <executions>
+                    <!-- The problem-report tests answer as GitHub does from a server of the JDK's own
+                         (jdk.httpserver), which the library itself never reads. -->
+                    <execution>
+                        <id>default-testCompile</id>
+                        <configuration>
+                            <compilerArgs combine.children="append">
+                                <arg>--add-modules</arg>
+                                <arg>jdk.httpserver</arg>
+                                <arg>--add-reads</arg>
+                                <arg>network.ike.desktop=jdk.httpserver</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
