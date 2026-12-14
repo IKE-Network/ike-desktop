@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:3fafb2cb-e575-3333-bc30-c797b2645eb9" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:a0aaace1-2b97-38d2-9c61-38373046af00" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,11 +27,11 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.desktop/ike-desktop@4?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.desktop/ike-desktop@5?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.desktop</group>
       <name>ike-desktop</name>
-      <version>4</version>
+      <version>5</version>
       <description>What every IKE desktop application has the same: the standard menus of its windows, in the
         screen's menu bar on macOS with About, Settings and Quit in the app menu, a glyph beside each
         command, the macOS Window menu with its places for windows, and the About box. Komet, the
@@ -42,7 +42,7 @@
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.desktop/ike-desktop@4?type=jar</purl>
+      <purl>pkg:maven/network.ike.desktop/ike-desktop@5?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-desktop/</url>
@@ -531,7 +531,7 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.desktop/ike-desktop@4?type=jar">
+    <dependency ref="pkg:maven/network.ike.desktop/ike-desktop@5?type=jar">
       <dependency ref="pkg:maven/org.openjfx/javafx-controls@27.0.1.1?type=jar"/>
       <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-core@12.3.1?type=jar"/>
       <dependency ref="pkg:maven/org.kordamp.ikonli/ikonli-javafx@12.3.1-ike-1?type=jar"/>

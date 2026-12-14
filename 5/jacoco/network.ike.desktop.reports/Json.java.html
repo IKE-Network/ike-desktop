@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Json.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">Json.java</span></div><h1>Json.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The JSON GitHub's answers and requests are written in, read into plain values and written from them, so the
+ * library needs no JSON library: an object is a {@code Map&lt;String, Object&gt;} in the order of its members, an array
+ * a {@code List&lt;Object&gt;}, a number a {@code Long} when it is whole and a {@code Double} otherwise, and a string,
+ * a boolean or {@code null} itself.
+ */
+final class Json {
+
+    private final String text;
+    private int at;
+
+<span class="fc" id="L34">    private Json(String text) {</span>
+<span class="fc" id="L35">        this.text = text;</span>
+<span class="fc" id="L36">    }</span>
+
+    /**
+     * Reads a JSON document.
+     *
+     * @param text the document
+     * @return its value
+     * @throws IllegalArgumentException if the text is not JSON
+     */
+    static Object read(String text) {
+<span class="fc" id="L46">        Json json = new Json(text);</span>
+<span class="fc" id="L47">        json.skipSpace();</span>
+<span class="fc" id="L48">        Object value = json.value();</span>
+<span class="fc" id="L49">        json.skipSpace();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (json.at != text.length()) {</span>
+<span class="fc" id="L51">            throw json.fault(&quot;more text after the value&quot;);</span>
+        }
+<span class="fc" id="L53">        return value;</span>
+    }
+
+    /**
+     * Reads a JSON document that is an object.
+     *
+     * @param text the document
+     * @return its members
+     * @throws IllegalArgumentException if the text is not a JSON object
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    static Map&lt;String, Object&gt; object(String text) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (read(text) instanceof Map&lt;?, ?&gt; members) {</span>
+<span class="fc" id="L66">            return (Map&lt;String, Object&gt;) members;</span>
+        }
+<span class="fc" id="L68">        throw new IllegalArgumentException(&quot;Not a JSON object&quot;);</span>
+    }
+
+    /**
+     * Reads a JSON document that is an array of objects, as GitHub's lists are.
+     *
+     * @param text the document
+     * @return its objects; a value that is not an object is left out
+     * @throws IllegalArgumentException if the text is not a JSON array
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    static List&lt;Map&lt;String, Object&gt;&gt; objects(String text) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (!(read(text) instanceof List&lt;?&gt; values)) {</span>
+<span class="fc" id="L81">            throw new IllegalArgumentException(&quot;Not a JSON array&quot;);</span>
+        }
+<span class="fc" id="L83">        List&lt;Map&lt;String, Object&gt;&gt; objects = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (Object value : values) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (value instanceof Map&lt;?, ?&gt; members) {</span>
+<span class="fc" id="L86">                objects.add((Map&lt;String, Object&gt;) members);</span>
+            }
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        return objects;</span>
+    }
+
+    /**
+     * A member's value as text.
+     *
+     * @param members an object
+     * @param name    the member
+     * @return its text, a number's digits, or the empty string when it is missing or {@code null}
+     */
+    static String text(Map&lt;String, Object&gt; members, String name) {
+<span class="fc" id="L100">        Object value = members.get(name);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        return value == null ? &quot;&quot; : value.toString();</span>
+    }
+
+    /**
+     * A member's value as a whole number.
+     *
+     * @param members  an object
+     * @param name     the member
+     * @param fallback the number when the member is missing or not a number
+     * @return the number
+     */
+    static long number(Map&lt;String, Object&gt; members, String name, long fallback) {
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        return members.get(name) instanceof Number number ? number.longValue() : fallback;</span>
+    }
+
+    /**
+     * A member that is an object.
+     *
+     * @param members an object
+     * @param name    the member
+     * @return its members, or none when it is missing or not an object
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    static Map&lt;String, Object&gt; member(Map&lt;String, Object&gt; members, String name) {
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        return members.get(name) instanceof Map&lt;?, ?&gt; inner ? (Map&lt;String, Object&gt;) inner : Map.of();</span>
+    }
+
+    /**
+     * Writes a value as JSON.
+     *
+     * @param value a map with string keys, a list, a string, a number, a boolean or {@code null}
+     * @return the JSON text
+     */
+    static String write(Object value) {
+<span class="fc" id="L135">        StringBuilder out = new StringBuilder();</span>
+<span class="fc" id="L136">        write(value, out);</span>
+<span class="fc" id="L137">        return out.toString();</span>
+    }
+
+    private static void write(Object value, StringBuilder out) {
+<span class="pc bpc" id="L141" title="3 of 9 branches missed.">        switch (value) {</span>
+<span class="fc" id="L142">            case null -&gt; out.append(&quot;null&quot;);</span>
+<span class="fc" id="L143">            case String string -&gt; string(string, out);</span>
+<span class="fc" id="L144">            case Boolean bool -&gt; out.append(bool);</span>
+<span class="fc" id="L145">            case Long whole -&gt; out.append(whole);</span>
+<span class="nc" id="L146">            case Integer whole -&gt; out.append(whole);</span>
+<span class="nc" id="L147">            case Number number -&gt; out.append(number.doubleValue());</span>
+<span class="fc" id="L148">            case Map&lt;?, ?&gt; members -&gt; {</span>
+<span class="fc" id="L149">                out.append('{');</span>
+<span class="fc" id="L150">                boolean first = true;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                for (Map.Entry&lt;?, ?&gt; member : members.entrySet()) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                    if (!first) {</span>
+<span class="fc" id="L153">                        out.append(',');</span>
+                    }
+<span class="fc" id="L155">                    first = false;</span>
+<span class="fc" id="L156">                    string(String.valueOf(member.getKey()), out);</span>
+<span class="fc" id="L157">                    out.append(':');</span>
+<span class="fc" id="L158">                    write(member.getValue(), out);</span>
+<span class="fc" id="L159">                }</span>
+<span class="fc" id="L160">                out.append('}');</span>
+<span class="fc" id="L161">            }</span>
+<span class="fc" id="L162">            case List&lt;?&gt; values -&gt; {</span>
+<span class="fc" id="L163">                out.append('[');</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                for (int index = 0; index &lt; values.size(); index++) {</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">                    if (index &gt; 0) {</span>
+<span class="fc" id="L166">                        out.append(',');</span>
+                    }
+<span class="fc" id="L168">                    write(values.get(index), out);</span>
+                }
+<span class="fc" id="L170">                out.append(']');</span>
+<span class="fc" id="L171">            }</span>
+<span class="nc" id="L172">            default -&gt; string(value.toString(), out);</span>
+        }
+<span class="fc" id="L174">    }</span>
+
+    private static void string(String string, StringBuilder out) {
+<span class="fc" id="L177">        out.append('&quot;');</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int index = 0; index &lt; string.length(); index++) {</span>
+<span class="fc" id="L179">            char c = string.charAt(index);</span>
+<span class="pc bpc" id="L180" title="3 of 8 branches missed.">            switch (c) {</span>
+<span class="fc" id="L181">                case '&quot;' -&gt; out.append(&quot;\\\&quot;&quot;);</span>
+<span class="fc" id="L182">                case '\\' -&gt; out.append(&quot;\\\\&quot;);</span>
+<span class="fc" id="L183">                case '\n' -&gt; out.append(&quot;\\n&quot;);</span>
+<span class="nc" id="L184">                case '\r' -&gt; out.append(&quot;\\r&quot;);</span>
+<span class="fc" id="L185">                case '\t' -&gt; out.append(&quot;\\t&quot;);</span>
+<span class="nc" id="L186">                case '\b' -&gt; out.append(&quot;\\b&quot;);</span>
+<span class="nc" id="L187">                case '\f' -&gt; out.append(&quot;\\f&quot;);</span>
+                default -&gt; {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                    if (c &lt; 0x20) {</span>
+<span class="fc" id="L190">                        out.append(&quot;\\u%04x&quot;.formatted((int) c));</span>
+                    } else {
+<span class="fc" id="L192">                        out.append(c);</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L197">        out.append('&quot;');</span>
+<span class="fc" id="L198">    }</span>
+
+    private Object value() {
+<span class="fc" id="L201">        char c = peek();</span>
+<span class="fc bfc" id="L202" title="All 7 branches covered.">        return switch (c) {</span>
+<span class="fc" id="L203">            case '{' -&gt; object();</span>
+<span class="fc" id="L204">            case '[' -&gt; array();</span>
+<span class="fc" id="L205">            case '&quot;' -&gt; string();</span>
+<span class="fc" id="L206">            case 't' -&gt; literal(&quot;true&quot;, Boolean.TRUE);</span>
+<span class="fc" id="L207">            case 'f' -&gt; literal(&quot;false&quot;, Boolean.FALSE);</span>
+<span class="fc" id="L208">            case 'n' -&gt; literal(&quot;null&quot;, null);</span>
+<span class="fc" id="L209">            default -&gt; number();</span>
+        };
+    }
+
+    private Map&lt;String, Object&gt; object() {
+<span class="fc" id="L214">        at++;</span>
+<span class="fc" id="L215">        Map&lt;String, Object&gt; members = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L216">        skipSpace();</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        if (peek() == '}') {</span>
+<span class="fc" id="L218">            at++;</span>
+<span class="fc" id="L219">            return members;</span>
+        }
+        while (true) {
+<span class="fc" id="L222">            skipSpace();</span>
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            if (peek() != '&quot;') {</span>
+<span class="nc" id="L224">                throw fault(&quot;a member's name&quot;);</span>
+            }
+<span class="fc" id="L226">            String name = string();</span>
+<span class="fc" id="L227">            skipSpace();</span>
+<span class="fc" id="L228">            expect(':');</span>
+<span class="fc" id="L229">            skipSpace();</span>
+<span class="fc" id="L230">            members.put(name, value());</span>
+<span class="fc" id="L231">            skipSpace();</span>
+<span class="fc" id="L232">            char next = peek();</span>
+<span class="fc" id="L233">            at++;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            if (next == '}') {</span>
+<span class="fc" id="L235">                return members;</span>
+            }
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (next != ',') {</span>
+<span class="nc" id="L238">                throw fault(&quot;',' or '}'&quot;);</span>
+            }
+<span class="fc" id="L240">        }</span>
+    }
+
+    private List&lt;Object&gt; array() {
+<span class="fc" id="L244">        at++;</span>
+<span class="fc" id="L245">        List&lt;Object&gt; values = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L246">        skipSpace();</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (peek() == ']') {</span>
+<span class="fc" id="L248">            at++;</span>
+<span class="fc" id="L249">            return values;</span>
+        }
+        while (true) {
+<span class="fc" id="L252">            skipSpace();</span>
+<span class="fc" id="L253">            values.add(value());</span>
+<span class="fc" id="L254">            skipSpace();</span>
+<span class="fc" id="L255">            char next = peek();</span>
+<span class="fc" id="L256">            at++;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (next == ']') {</span>
+<span class="fc" id="L258">                return values;</span>
+            }
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">            if (next != ',') {</span>
+<span class="nc" id="L261">                throw fault(&quot;',' or ']'&quot;);</span>
+            }
+<span class="fc" id="L263">        }</span>
+    }
+
+    private String string() {
+<span class="fc" id="L267">        at++;</span>
+<span class="fc" id="L268">        StringBuilder out = new StringBuilder();</span>
+        while (true) {
+<span class="pc bpc" id="L270" title="1 of 2 branches missed.">            if (at &gt;= text.length()) {</span>
+<span class="nc" id="L271">                throw fault(&quot;the end of a string&quot;);</span>
+            }
+<span class="fc" id="L273">            char c = text.charAt(at++);</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (c == '&quot;') {</span>
+<span class="fc" id="L275">                return out.toString();</span>
+            }
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            if (c != '\\') {</span>
+<span class="fc" id="L278">                out.append(c);</span>
+<span class="fc" id="L279">                continue;</span>
+            }
+<span class="fc" id="L281">            char escaped = peek();</span>
+<span class="fc" id="L282">            at++;</span>
+<span class="pc bpc" id="L283" title="3 of 8 branches missed.">            switch (escaped) {</span>
+<span class="fc" id="L284">                case '&quot;', '\\', '/' -&gt; out.append(escaped);</span>
+<span class="nc" id="L285">                case 'b' -&gt; out.append('\b');</span>
+<span class="nc" id="L286">                case 'f' -&gt; out.append('\f');</span>
+<span class="fc" id="L287">                case 'n' -&gt; out.append('\n');</span>
+<span class="nc" id="L288">                case 'r' -&gt; out.append('\r');</span>
+<span class="fc" id="L289">                case 't' -&gt; out.append('\t');</span>
+                case 'u' -&gt; {
+<span class="pc bpc" id="L291" title="1 of 2 branches missed.">                    if (at + 4 &gt; text.length()) {</span>
+<span class="nc" id="L292">                        throw fault(&quot;four hex digits&quot;);</span>
+                    }
+                    try {
+<span class="fc" id="L295">                        out.append((char) Integer.parseInt(text.substring(at, at + 4), 16));</span>
+<span class="nc" id="L296">                    } catch (NumberFormatException notHex) {</span>
+<span class="nc" id="L297">                        throw fault(&quot;four hex digits&quot;);</span>
+<span class="fc" id="L298">                    }</span>
+<span class="fc" id="L299">                    at += 4;</span>
+<span class="fc" id="L300">                }</span>
+<span class="fc" id="L301">                default -&gt; throw fault(&quot;an escape&quot;);</span>
+            }
+<span class="fc" id="L303">        }</span>
+    }
+
+    private Object literal(String word, Object value) {
+<span class="pc bpc" id="L307" title="1 of 2 branches missed.">        if (!text.startsWith(word, at)) {</span>
+<span class="nc" id="L308">            throw fault(word);</span>
+        }
+<span class="fc" id="L310">        at += word.length();</span>
+<span class="fc" id="L311">        return value;</span>
+    }
+
+    private Number number() {
+<span class="fc" id="L315">        int start = at;</span>
+<span class="fc bfc" id="L316" title="All 4 branches covered.">        while (at &lt; text.length() &amp;&amp; &quot;+-0123456789.eE&quot;.indexOf(text.charAt(at)) &gt;= 0) {</span>
+<span class="fc" id="L317">            at++;</span>
+        }
+<span class="fc" id="L319">        String digits = text.substring(start, at);</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">        if (digits.isEmpty()) {</span>
+<span class="fc" id="L321">            throw fault(&quot;a value&quot;);</span>
+        }
+        try {
+<span class="pc bpc" id="L324" title="2 of 6 branches missed.">            boolean whole = digits.indexOf('.') &lt; 0 &amp;&amp; digits.indexOf('e') &lt; 0 &amp;&amp; digits.indexOf('E') &lt; 0;</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">            return whole ? (Number) Long.parseLong(digits) : (Number) Double.parseDouble(digits);</span>
+<span class="nc" id="L326">        } catch (NumberFormatException notANumber) {</span>
+<span class="nc" id="L327">            at = start;</span>
+<span class="nc" id="L328">            throw fault(&quot;a number&quot;);</span>
+        }
+    }
+
+    private void skipSpace() {
+<span class="fc bfc" id="L333" title="All 4 branches covered.">        while (at &lt; text.length() &amp;&amp; Character.isWhitespace(text.charAt(at))) {</span>
+<span class="fc" id="L334">            at++;</span>
+        }
+<span class="fc" id="L336">    }</span>
+
+    private char peek() {
+<span class="fc bfc" id="L339" title="All 2 branches covered.">        if (at &gt;= text.length()) {</span>
+<span class="fc" id="L340">            throw fault(&quot;more text&quot;);</span>
+        }
+<span class="fc" id="L342">        return text.charAt(at);</span>
+    }
+
+    private void expect(char c) {
+<span class="pc bpc" id="L346" title="1 of 2 branches missed.">        if (peek() != c) {</span>
+<span class="nc" id="L347">            throw fault(&quot;'&quot; + c + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L349">        at++;</span>
+<span class="fc" id="L350">    }</span>
+
+    private IllegalArgumentException fault(String expected) {
+<span class="fc" id="L353">        return new IllegalArgumentException(&quot;Not JSON: expected &quot; + expected + &quot; at character &quot; + at);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

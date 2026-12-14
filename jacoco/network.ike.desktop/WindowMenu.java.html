@@ -117,7 +117,7 @@ public final class WindowMenu implements ListChangeListener&lt;Window&gt; {
 <span class="fc" id="L117">        boolean changed = false;</span>
 <span class="fc bfc" id="L118" title="All 2 branches covered.">        while (change.next()) {</span>
 <span class="fc bfc" id="L119" title="All 2 branches covered.">            for (Window removed : change.getRemoved()) {</span>
-<span class="fc bfc" id="L120" title="All 4 branches covered.">                if (removed instanceof Stage stage &amp;&amp; managedMenus.containsKey(stage)) {</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">                if (removed instanceof Stage stage &amp;&amp; managedMenus.containsKey(stage)) {</span>
 <span class="fc" id="L121">                    LOG.log(System.Logger.Level.DEBUG, &quot;Window closed: {0}&quot;, stage.getTitle());</span>
                     // The closed window's own Window menu follows every other window's focus; released, the
                     // windows that stay open no longer hold the closed one.

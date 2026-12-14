@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GitHubSignIn.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">GitHubSignIn.java</span></div><h1>GitHubSignIn.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.io.IOException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+
+/**
+ * A person's sign-in to GitHub on this computer, for one GitHub app: signing in with a device code, keeping
+ * the sign-in in the credential store, renewing it before it expires, forgetting it when GitHub no longer
+ * accepts it, and signing out.
+ *
+ * &lt;p&gt;Every IKE application on the computer that uses the same GitHub app shares the one sign-in, since they
+ * share the credential store's item.
+ */
+public final class GitHubSignIn {
+
+    /** The credential store's service for a sign-in, the same for every IKE application. */
+    static final String SERVICE = &quot;network.ike.github-sign-in&quot;;
+
+    /** The credential store's name for a sign-in, as Keychain Access shows it. */
+    static final String LABEL = &quot;IKE Network: GitHub sign-in&quot;;
+
+    private final GitHubClient github;
+    private final String clientId;
+    private final CredentialStore store;
+    private final Clock clock;
+    private final Duration second;
+<span class="fc" id="L50">    private final List&lt;Runnable&gt; listeners = new CopyOnWriteArrayList&lt;&gt;();</span>
+
+    /**
+     * The sign-in for a GitHub app, kept in this computer's credential store.
+     *
+     * @param github   the client of GitHub
+     * @param clientId the GitHub app's client ID
+     * @return the sign-in
+     */
+    public static GitHubSignIn forThisComputer(GitHubClient github, String clientId) {
+<span class="fc" id="L60">        return new GitHubSignIn(github, clientId, CredentialStore.forThisComputer(SERVICE, clientId, LABEL),</span>
+<span class="fc" id="L61">                Clock.systemUTC(), Duration.ofSeconds(1));</span>
+    }
+
+    /**
+     * A sign-in kept in a given store.
+     *
+     * @param github   the client of GitHub
+     * @param clientId the GitHub app's client ID
+     * @param store    where the sign-in is kept
+     * @param clock    the clock that says when a token expires
+     * @param second   how long a second GitHub asks to wait is: a second, except in a test
+     */
+<span class="fc" id="L73">    GitHubSignIn(GitHubClient github, String clientId, CredentialStore store, Clock clock, Duration second) {</span>
+<span class="fc" id="L74">        this.github = Objects.requireNonNull(github, &quot;github&quot;);</span>
+<span class="fc" id="L75">        this.clientId = Objects.requireNonNull(clientId, &quot;clientId&quot;);</span>
+<span class="fc" id="L76">        this.store = Objects.requireNonNull(store, &quot;store&quot;);</span>
+<span class="fc" id="L77">        this.clock = Objects.requireNonNull(clock, &quot;clock&quot;);</span>
+<span class="fc" id="L78">        this.second = Objects.requireNonNull(second, &quot;second&quot;);</span>
+<span class="fc" id="L79">    }</span>
+
+    /** @return where the sign-in is kept, in words a person can be shown */
+    public String where() {
+<span class="fc" id="L83">        return store.where();</span>
+    }
+
+    /** @return whether the sign-in outlasts the application */
+    public boolean lasting() {
+<span class="nc" id="L88">        return store.lasting();</span>
+    }
+
+    /**
+     * Calls back whenever someone signs in or out here, or a sign-in is forgotten. The call may come on any
+     * thread.
+     *
+     * @param listener what to call
+     */
+    public void addListener(Runnable listener) {
+<span class="fc" id="L98">        listeners.add(listener);</span>
+<span class="fc" id="L99">    }</span>
+
+    /**
+     * Stops calling back.
+     *
+     * @param listener what was called
+     */
+    public void removeListener(Runnable listener) {
+<span class="fc" id="L107">        listeners.remove(listener);</span>
+<span class="fc" id="L108">    }</span>
+
+    /**
+     * The sign-in kept here, read from the credential store, without asking GitHub.
+     *
+     * @return the sign-in, or empty when nobody is signed in here or the store cannot be read
+     */
+    public Optional&lt;SignIn&gt; current() {
+        try {
+<span class="fc" id="L117">            return store.read().flatMap(GitHubSignIn::signIn);</span>
+<span class="nc" id="L118">        } catch (IOException unreadable) {</span>
+<span class="nc" id="L119">            return Optional.empty();</span>
+        }
+    }
+
+    /** @return the GitHub name of the person signed in here, if anyone is */
+    public Optional&lt;String&gt; login() {
+<span class="fc" id="L125">        return current().map(SignIn::login);</span>
+    }
+
+    /**
+     * Signs in with a device code, on a thread of its own.
+     *
+     * @param listener what to tell as the sign-in goes on; called on that thread
+     * @return the sign-in under way, which can be cancelled
+     */
+    public DeviceFlow signIn(DeviceFlow.Listener listener) {
+<span class="fc" id="L135">        DeviceFlow flow = new DeviceFlow(listener);</span>
+<span class="fc" id="L136">        Thread.ofVirtual().name(&quot;github-sign-in&quot;).start(() -&gt; flow.run(this));</span>
+<span class="fc" id="L137">        return flow;</span>
+    }
+
+    /**
+     * Removes the sign-in from this computer. It does not end the GitHub app's access on GitHub: that needs the
+     * app's client secret, which an installed application must not contain.
+     *
+     * @throws IOException when the credential store cannot be written
+     */
+    public void signOut() throws IOException {
+<span class="fc" id="L147">        store.delete();</span>
+<span class="fc" id="L148">        changed();</span>
+<span class="fc" id="L149">    }</span>
+
+    /** A call to GitHub that needs a sign-in's token. */
+    @FunctionalInterface
+    public interface WithToken&lt;T&gt; {
+
+        /**
+         * Makes the call.
+         *
+         * @param token the token
+         * @return the answer
+         * @throws GitHubException when GitHub refuses
+         */
+        T call(String token) throws GitHubException;
+    }
+
+    /**
+     * Makes a call with the sign-in's token, renewed first when it is about to expire. When GitHub no longer
+     * accepts the sign-in, it is forgotten here, and the call throws.
+     *
+     * @param call the call
+     * @param &lt;T&gt;  what it answers
+     * @return its answer
+     * @throws GitHubException {@link GitHubException.Reason#NOT_SIGNED_IN} when nobody is signed in here,
+     *                         {@link GitHubException.Reason#SIGN_IN_REFUSED} when GitHub no longer accepts the
+     *                         sign-in, or what the call throws
+     */
+    public &lt;T&gt; T withToken(WithToken&lt;T&gt; call) throws GitHubException {
+<span class="fc" id="L177">        SignIn signIn = current().orElseThrow(() -&gt;</span>
+<span class="fc" id="L178">                new GitHubException(GitHubException.Reason.NOT_SIGNED_IN, &quot;You are not signed in to GitHub.&quot;));</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (signIn.needsRenewal(clock.instant())) {</span>
+<span class="fc" id="L180">            signIn = renewed(signIn);</span>
+        }
+        try {
+<span class="fc" id="L183">            return call.call(signIn.token());</span>
+<span class="fc" id="L184">        } catch (GitHubException refused) {</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">            if (refused.reason() == GitHubException.Reason.SIGN_IN_REFUSED) {</span>
+<span class="fc" id="L186">                forget(signIn);</span>
+            }
+<span class="fc" id="L188">            throw refused;</span>
+        }
+    }
+
+    /**
+     * Renews a sign-in. If GitHub refuses the renewal because another application on this computer renewed the
+     * same sign-in a moment before, the sign-in that application stored is used instead.
+     */
+    private SignIn renewed(SignIn signIn) throws GitHubException {
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        if (signIn.refreshToken().isBlank()) {</span>
+<span class="nc" id="L198">            forget(signIn);</span>
+<span class="nc" id="L199">            throw refused();</span>
+        }
+<span class="fc" id="L201">        GitHubClient.TokenAnswer answer = github.renew(clientId, signIn.refreshToken());</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (answer instanceof GitHubClient.Granted granted) {</span>
+<span class="fc" id="L203">            SignIn renewed = SignIn.of(signIn.login(), granted, clock.instant());</span>
+<span class="fc" id="L204">            keep(renewed);</span>
+<span class="fc" id="L205">            return renewed;</span>
+        }
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        Optional&lt;SignIn&gt; storedSince = current().filter(stored -&gt; !stored.equals(signIn)</span>
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">                &amp;&amp; !stored.needsRenewal(clock.instant()));</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        if (storedSince.isPresent()) {</span>
+<span class="fc" id="L210">            return storedSince.get();</span>
+        }
+<span class="fc" id="L212">        forget(signIn);</span>
+<span class="fc" id="L213">        throw refused();</span>
+    }
+
+    private static GitHubException refused() {
+<span class="fc" id="L217">        return new GitHubException(GitHubException.Reason.SIGN_IN_REFUSED, &quot;GitHub no longer accepts your sign-in.&quot;);</span>
+    }
+
+    /** Forgets a sign-in GitHub no longer accepts, unless another has been stored since. */
+    private void forget(SignIn signIn) {
+        try {
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            if (current().filter(signIn::equals).isPresent()) {</span>
+<span class="fc" id="L224">                store.delete();</span>
+            }
+<span class="nc" id="L226">        } catch (IOException unwritable) {</span>
+            // The sign-in stays; GitHub will refuse it again next time.
+<span class="fc" id="L228">        }</span>
+<span class="fc" id="L229">        changed();</span>
+<span class="fc" id="L230">    }</span>
+
+    private void keep(SignIn signIn) throws GitHubException {
+        try {
+<span class="fc" id="L234">            store.write(signIn.toJson());</span>
+<span class="nc" id="L235">        } catch (IOException unwritable) {</span>
+<span class="nc" id="L236">            throw new GitHubException(GitHubException.Reason.REFUSED,</span>
+<span class="nc" id="L237">                    &quot;The sign-in could not be kept in &quot; + store.where() + &quot;: &quot; + unwritable.getMessage());</span>
+<span class="fc" id="L238">        }</span>
+<span class="fc" id="L239">        changed();</span>
+<span class="fc" id="L240">    }</span>
+
+    private void changed() {
+<span class="fc" id="L243">        listeners.forEach(Runnable::run);</span>
+<span class="fc" id="L244">    }</span>
+
+    private static Optional&lt;SignIn&gt; signIn(String json) {
+        try {
+<span class="fc" id="L248">            return Optional.of(SignIn.fromJson(json));</span>
+<span class="nc" id="L249">        } catch (IllegalArgumentException | java.time.format.DateTimeParseException notASignIn) {</span>
+<span class="nc" id="L250">            return Optional.empty();</span>
+        }
+    }
+
+    /**
+     * A device sign-in under way: GitHub gives a code, the person enters it on GitHub's page in any browser,
+     * and this asks GitHub at the pace it sets whether they have, until they approve or decline, the code
+     * expires, or the sign-in is cancelled.
+     */
+    public static final class DeviceFlow {
+
+        /** How a device sign-in ended without a sign-in. */
+<span class="fc" id="L262">        public enum Ending {</span>
+            /** The person declined on GitHub. */
+<span class="fc" id="L264">            DECLINED,</span>
+            /** The code expired before the person entered it. */
+<span class="fc" id="L266">            EXPIRED,</span>
+            /** GitHub could not be reached. */
+<span class="fc" id="L268">            UNREACHABLE,</span>
+            /** GitHub refused, or the sign-in could not be kept. */
+<span class="fc" id="L270">            REFUSED,</span>
+            /** The sign-in was cancelled here. */
+<span class="fc" id="L272">            CANCELLED</span>
+        }
+
+        /** What a device sign-in tells as it goes on. */
+        public interface Listener {
+
+            /**
+             * GitHub gave the code the person is to enter.
+             *
+             * @param code the code and where to enter it
+             */
+            void code(GitHubClient.DeviceCode code);
+
+            /**
+             * The person signed in, and the sign-in is kept.
+             *
+             * @param login their GitHub name
+             */
+            void signedIn(String login);
+
+            /**
+             * The sign-in ended without signing in.
+             *
+             * @param ending  how
+             * @param message what to tell the person
+             */
+            void ended(Ending ending, String message);
+        }
+
+        private final Listener listener;
+<span class="fc" id="L302">        private final AtomicBoolean cancelled = new AtomicBoolean();</span>
+        private volatile Thread thread;
+
+<span class="fc" id="L305">        private DeviceFlow(Listener listener) {</span>
+<span class="fc" id="L306">            this.listener = Objects.requireNonNull(listener, &quot;listener&quot;);</span>
+<span class="fc" id="L307">        }</span>
+
+        /** Cancels the sign-in; the listener hears {@link Ending#CANCELLED}. */
+        public void cancel() {
+<span class="fc" id="L311">            cancelled.set(true);</span>
+<span class="fc" id="L312">            Thread running = thread;</span>
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">            if (running != null) {</span>
+<span class="fc" id="L314">                running.interrupt();</span>
+            }
+<span class="fc" id="L316">        }</span>
+
+        private void run(GitHubSignIn signIn) {
+<span class="fc" id="L319">            thread = Thread.currentThread();</span>
+            GitHubClient.DeviceCode code;
+            try {
+<span class="fc" id="L322">                code = signIn.github.deviceCode(signIn.clientId);</span>
+<span class="fc" id="L323">            } catch (GitHubException refused) {</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">                end(refused.reason() == GitHubException.Reason.UNREACHABLE ? Ending.UNREACHABLE : Ending.REFUSED,</span>
+<span class="fc" id="L325">                        refused.getMessage());</span>
+<span class="fc" id="L326">                return;</span>
+<span class="fc" id="L327">            }</span>
+<span class="pc bpc" id="L328" title="1 of 2 branches missed.">            if (cancelled.get()) {</span>
+<span class="nc" id="L329">                end(Ending.CANCELLED, &quot;The sign-in was cancelled.&quot;);</span>
+<span class="nc" id="L330">                return;</span>
+            }
+<span class="fc" id="L332">            listener.code(code);</span>
+<span class="fc" id="L333">            Instant deadline = signIn.clock.instant().plus(scaled(code.expiresIn(), signIn.second));</span>
+<span class="fc" id="L334">            long interval = Math.max(0, code.interval().toSeconds());</span>
+            while (true) {
+<span class="fc bfc" id="L336" title="All 2 branches covered.">                if (!pause(interval, signIn.second)) {</span>
+<span class="fc" id="L337">                    end(Ending.CANCELLED, &quot;The sign-in was cancelled.&quot;);</span>
+<span class="fc" id="L338">                    return;</span>
+                }
+<span class="pc bpc" id="L340" title="1 of 2 branches missed.">                if (signIn.clock.instant().isAfter(deadline)) {</span>
+<span class="nc" id="L341">                    end(Ending.EXPIRED, &quot;The code has expired.&quot;);</span>
+<span class="nc" id="L342">                    return;</span>
+                }
+                GitHubClient.TokenAnswer answer;
+                try {
+<span class="fc" id="L346">                    answer = signIn.github.token(signIn.clientId, code.deviceCode());</span>
+<span class="fc" id="L347">                } catch (GitHubException unreachable) {</span>
+                    // A moment without the network: keep asking until the code expires.
+<span class="fc" id="L349">                    continue;</span>
+<span class="fc" id="L350">                }</span>
+<span class="fc bfc" id="L351" title="All 6 branches covered.">                switch (answer) {</span>
+<span class="fc" id="L352">                    case GitHubClient.Waiting waiting -&gt; {</span>
+                    }
+<span class="pc bpc" id="L354" title="1 of 2 branches missed.">                    case GitHubClient.SlowDown slowDown -&gt; interval = slowDown.interval().isZero()</span>
+<span class="pc" id="L355">                            ? interval + 5 : slowDown.interval().toSeconds();</span>
+<span class="fc" id="L356">                    case GitHubClient.Expired expired -&gt; {</span>
+<span class="fc" id="L357">                        end(Ending.EXPIRED, &quot;The code has expired.&quot;);</span>
+<span class="fc" id="L358">                        return;</span>
+                    }
+<span class="fc" id="L360">                    case GitHubClient.Declined declined -&gt; {</span>
+<span class="fc" id="L361">                        end(Ending.DECLINED, &quot;You declined on GitHub. Nothing was kept.&quot;);</span>
+<span class="fc" id="L362">                        return;</span>
+                    }
+<span class="fc" id="L364">                    case GitHubClient.Refused refused -&gt; {</span>
+<span class="fc" id="L365">                        end(Ending.REFUSED, GitHubClient.signInRefusal(refused.error(), refused.description()));</span>
+<span class="fc" id="L366">                        return;</span>
+                    }
+<span class="fc" id="L368">                    case GitHubClient.Granted granted -&gt; {</span>
+<span class="fc" id="L369">                        granted(signIn, granted);</span>
+<span class="fc" id="L370">                        return;</span>
+                    }
+                }
+<span class="fc" id="L373">            }</span>
+        }
+
+        private void granted(GitHubSignIn signIn, GitHubClient.Granted granted) {
+            try {
+<span class="fc" id="L378">                String login = signIn.github.login(granted.token());</span>
+<span class="fc" id="L379">                signIn.keep(SignIn.of(login, granted, signIn.clock.instant()));</span>
+<span class="fc" id="L380">                listener.signedIn(login);</span>
+<span class="nc" id="L381">            } catch (GitHubException refused) {</span>
+<span class="nc bnc" id="L382" title="All 2 branches missed.">                end(refused.reason() == GitHubException.Reason.UNREACHABLE ? Ending.UNREACHABLE : Ending.REFUSED,</span>
+<span class="nc" id="L383">                        refused.getMessage());</span>
+<span class="fc" id="L384">            }</span>
+<span class="fc" id="L385">        }</span>
+
+        private void end(Ending ending, String message) {
+<span class="fc bfc" id="L388" title="All 2 branches covered.">            listener.ended(cancelled.get() ? Ending.CANCELLED : ending,</span>
+<span class="fc bfc" id="L389" title="All 2 branches covered.">                    cancelled.get() ? &quot;The sign-in was cancelled.&quot; : message);</span>
+<span class="fc" id="L390">        }</span>
+
+        /** Waits a number of GitHub's seconds; false when cancelled. */
+        private boolean pause(long seconds, Duration second) {
+<span class="fc bfc" id="L394" title="All 2 branches covered.">            if (cancelled.get()) {</span>
+<span class="fc" id="L395">                return false;</span>
+            }
+            try {
+<span class="fc" id="L398">                Thread.sleep(second.multipliedBy(seconds));</span>
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">                return !cancelled.get();</span>
+<span class="nc" id="L400">            } catch (InterruptedException interrupted) {</span>
+<span class="nc" id="L401">                return false;</span>
+            }
+        }
+
+        private static Duration scaled(Duration duration, Duration second) {
+<span class="fc" id="L406">            return second.multipliedBy(duration.toSeconds());</span>
+        }
+    }
+
+    /**
+     * A listener that hands each event to another thread, such as the JavaFX application thread.
+     *
+     * @param listener the listener
+     * @param thread   what runs a task on the other thread, such as {@code Platform::runLater}
+     * @return the listener
+     */
+    public static DeviceFlow.Listener on(DeviceFlow.Listener listener, Consumer&lt;Runnable&gt; thread) {
+<span class="fc" id="L418">        return new DeviceFlow.Listener() {</span>
+            @Override
+            public void code(GitHubClient.DeviceCode code) {
+<span class="fc" id="L421">                thread.accept(() -&gt; listener.code(code));</span>
+<span class="fc" id="L422">            }</span>
+
+            @Override
+            public void signedIn(String login) {
+<span class="nc" id="L426">                thread.accept(() -&gt; listener.signedIn(login));</span>
+<span class="nc" id="L427">            }</span>
+
+            @Override
+            public void ended(DeviceFlow.Ending ending, String message) {
+<span class="fc" id="L431">                thread.accept(() -&gt; listener.ended(ending, message));</span>
+<span class="fc" id="L432">            }</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Issue.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">Issue.java</span></div><h1>Issue.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.net.URI;
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * An issue as a list of reports shows it.
+ *
+ * @param number  its number in the repository
+ * @param title   its title
+ * @param page    its page on GitHub
+ * @param author  the GitHub name of the person who opened it
+ * @param opened  when it was opened
+ * @param changed when it last changed
+ * @param open    whether it is open
+ * @param replies how many replies it has
+ * @param labels  its labels
+ */
+public record Issue(long number, String title, URI page, String author, Instant opened, Instant changed,
+                    boolean open, int replies, List&lt;String&gt; labels) {
+
+    /**
+     * Checks the values.
+     *
+     * @param number  its number
+     * @param title   its title
+     * @param page    its page
+     * @param author  who opened it
+     * @param opened  when it was opened
+     * @param changed when it last changed
+     * @param open    whether it is open
+     * @param replies how many replies
+     * @param labels  its labels
+     */
+<span class="fc" id="L52">    public Issue {</span>
+<span class="fc" id="L53">        Objects.requireNonNull(title, &quot;title&quot;);</span>
+<span class="fc" id="L54">        Objects.requireNonNull(page, &quot;page&quot;);</span>
+<span class="fc" id="L55">        Objects.requireNonNull(author, &quot;author&quot;);</span>
+<span class="fc" id="L56">        Objects.requireNonNull(opened, &quot;opened&quot;);</span>
+<span class="fc" id="L57">        Objects.requireNonNull(changed, &quot;changed&quot;);</span>
+<span class="fc" id="L58">        labels = List.copyOf(labels);</span>
+<span class="fc" id="L59">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

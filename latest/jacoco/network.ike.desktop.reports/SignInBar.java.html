@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SignInBar.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">SignInBar.java</span></div><h1>SignInBar.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.io.IOException;
+import java.net.URI;
+import java.util.Optional;
+
+/**
+ * The sign-in to GitHub, at the top right of the reports' windows: &quot;Signed in to GitHub as @name · Sign Out&quot;, or
+ * &quot;Sign in to GitHub…&quot;. Hidden when the application has no GitHub app to sign in through.
+ */
+final class SignInBar extends HBox {
+
+    /** GitHub's page where a person ends an app's access to their account. */
+    static final String APPLICATIONS_SETTINGS = &quot;settings/apps/authorizations&quot;;
+
+    private final ProblemReports reports;
+    private final Runnable onChange;
+<span class="fc" id="L55">    private final Runnable listener = () -&gt; Platform.runLater(() -&gt; {</span>
+<span class="fc" id="L56">        refresh();</span>
+<span class="fc" id="L57">        changed();</span>
+<span class="fc" id="L58">    });</span>
+
+    /**
+     * The sign-in of an application's reports.
+     *
+     * @param reports  the application's problem reports
+     * @param onChange what else to do when someone signs in or out; called on the JavaFX application thread
+     */
+    SignInBar(ProblemReports reports, Runnable onChange) {
+<span class="fc" id="L67">        super(6);</span>
+<span class="fc" id="L68">        this.reports = reports;</span>
+<span class="fc" id="L69">        this.onChange = onChange;</span>
+<span class="fc" id="L70">        setId(&quot;signInBar&quot;);</span>
+<span class="fc" id="L71">        setAlignment(Pos.CENTER_RIGHT);</span>
+<span class="fc" id="L72">        reports.signIn().ifPresent(signIn -&gt; signIn.addListener(listener));</span>
+<span class="fc" id="L73">        refresh();</span>
+<span class="fc" id="L74">    }</span>
+
+    private void changed() {
+<span class="fc" id="L77">        onChange.run();</span>
+<span class="fc" id="L78">    }</span>
+
+    /** Stops following the sign-in, when the window closes. */
+    void dispose() {
+<span class="fc" id="L82">        reports.signIn().ifPresent(signIn -&gt; signIn.removeListener(listener));</span>
+<span class="fc" id="L83">    }</span>
+
+    /** Shows the sign-in as it is now. */
+    void refresh() {
+<span class="fc" id="L87">        getChildren().clear();</span>
+<span class="fc" id="L88">        Optional&lt;GitHubSignIn&gt; signIn = reports.signIn();</span>
+<span class="fc" id="L89">        setVisible(signIn.isPresent());</span>
+<span class="fc" id="L90">        setManaged(signIn.isPresent());</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (signIn.isEmpty()) {</span>
+<span class="nc" id="L92">            return;</span>
+        }
+<span class="fc" id="L94">        Optional&lt;String&gt; login = signIn.get().login();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (login.isPresent()) {</span>
+<span class="fc" id="L96">            Label as = new Label(&quot;Signed in to GitHub as&quot;);</span>
+<span class="fc" id="L97">            Label name = new Label(&quot;@&quot; + login.get());</span>
+<span class="fc" id="L98">            name.setId(&quot;signInName&quot;);</span>
+<span class="fc" id="L99">            name.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize()));</span>
+<span class="fc" id="L100">            Hyperlink signOut = new Hyperlink(&quot;Sign Out&quot;);</span>
+<span class="fc" id="L101">            signOut.setId(&quot;signOut&quot;);</span>
+<span class="pc bnc" id="L102" title="All 2 branches missed.">            signOut.setOnAction(event -&gt; confirmSignOut(getScene() == null ? null : getScene().getWindow(), login.get()));</span>
+<span class="fc" id="L103">            getChildren().addAll(as, name, new Label(&quot;·&quot;), signOut);</span>
+<span class="fc" id="L104">        } else {</span>
+<span class="fc" id="L105">            Hyperlink signInLink = new Hyperlink(&quot;Sign in to GitHub…&quot;);</span>
+<span class="fc" id="L106">            signInLink.setId(&quot;signIn&quot;);</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            signInLink.setOnAction(event -&gt; showSignIn(getScene() == null ? null : getScene().getWindow()));</span>
+<span class="fc" id="L108">            getChildren().add(signInLink);</span>
+        }
+        // Never cut short, however long the name: what is beside the bar wraps instead.
+<span class="fc" id="L111">        getChildren().forEach(child -&gt; ((Region) child).setMinWidth(Region.USE_PREF_SIZE));</span>
+<span class="fc" id="L112">    }</span>
+
+    /**
+     * Asks before signing out, and says how to end the access on GitHub too.
+     */
+    private void confirmSignOut(Window owner, String login) {
+<span class="nc" id="L118">        Dialog&lt;ButtonType&gt; dialog = new Dialog&lt;&gt;();</span>
+<span class="nc" id="L119">        dialog.setTitle(&quot;Sign Out&quot;);</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">        if (owner != null) {</span>
+<span class="nc" id="L121">            dialog.initOwner(owner);</span>
+        }
+<span class="nc" id="L123">        dialog.setHeaderText(&quot;Sign out of GitHub on this computer?&quot;);</span>
+<span class="nc" id="L124">        ButtonType signOut = new ButtonType(&quot;Sign Out&quot;, ButtonBar.ButtonData.OK_DONE);</span>
+<span class="nc" id="L125">        dialog.getDialogPane().getButtonTypes().addAll(signOut, ButtonType.CANCEL);</span>
+<span class="nc" id="L126">        Label what = new Label(reports.application() + &quot; and the other IKE applications on this computer will no &quot;</span>
+                + &quot;longer send reports as @&quot; + login + &quot;.&quot;);
+<span class="nc" id="L128">        what.setWrapText(true);</span>
+<span class="nc" id="L129">        Label onGitHub = new Label(&quot;Signing out here does not end their access on GitHub. To end it too:&quot;);</span>
+<span class="nc" id="L130">        onGitHub.setWrapText(true);</span>
+<span class="nc" id="L131">        Hyperlink settings = new Hyperlink(&quot;Open your GitHub settings for applications&quot;);</span>
+<span class="nc" id="L132">        settings.setOnAction(event -&gt; reports.open(reports.github().web().resolve(APPLICATIONS_SETTINGS)));</span>
+<span class="nc" id="L133">        VBox content = new VBox(8, what, onGitHub, settings);</span>
+<span class="nc" id="L134">        content.setPrefWidth(420);</span>
+<span class="nc" id="L135">        dialog.getDialogPane().setContent(content);</span>
+<span class="nc" id="L136">        dialog.showAndWait().filter(signOut::equals).ifPresent(chosen -&gt; {</span>
+            try {
+<span class="nc" id="L138">                reports.signIn().orElseThrow().signOut();</span>
+<span class="nc" id="L139">            } catch (IOException unwritable) {</span>
+<span class="nc" id="L140">                Dialog&lt;ButtonType&gt; failed = new Dialog&lt;&gt;();</span>
+<span class="nc" id="L141">                failed.setTitle(&quot;Sign Out&quot;);</span>
+<span class="nc" id="L142">                failed.setHeaderText(&quot;The sign-in could not be removed.&quot;);</span>
+<span class="nc" id="L143">                failed.setContentText(unwritable.getMessage());</span>
+<span class="nc" id="L144">                failed.getDialogPane().getButtonTypes().add(ButtonType.OK);</span>
+<span class="nc" id="L145">                failed.showAndWait();</span>
+<span class="nc" id="L146">            }</span>
+<span class="nc" id="L147">        });</span>
+<span class="nc" id="L148">    }</span>
+
+    /**
+     * Shows the device sign-in: the code, where to enter it, and how it went.
+     *
+     * @param owner the window it belongs to; may be {@code null}
+     * @return the sign-in's window
+     */
+    Stage showSignIn(Window owner) {
+<span class="fc" id="L157">        GitHubSignIn signIn = reports.signIn().orElseThrow();</span>
+<span class="fc" id="L158">        Stage stage = new Stage();</span>
+<span class="fc" id="L159">        stage.setTitle(&quot;Sign in to GitHub&quot;);</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (owner != null) {</span>
+<span class="fc" id="L161">            stage.initOwner(owner);</span>
+<span class="fc" id="L162">            stage.initModality(Modality.WINDOW_MODAL);</span>
+        }
+<span class="fc" id="L164">        Label heading = new Label(&quot;Sign in to GitHub&quot;);</span>
+<span class="fc" id="L165">        heading.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize() * 1.3));</span>
+<span class="fc" id="L166">        Label status = new Label(&quot;Asking GitHub for a code…&quot;);</span>
+<span class="fc" id="L167">        status.setId(&quot;signInStatus&quot;);</span>
+<span class="fc" id="L168">        status.setWrapText(true);</span>
+<span class="fc" id="L169">        TextField code = new TextField();</span>
+<span class="fc" id="L170">        code.setId(&quot;signInCode&quot;);</span>
+<span class="fc" id="L171">        code.setEditable(false);</span>
+<span class="fc" id="L172">        code.setFocusTraversable(false);</span>
+<span class="fc" id="L173">        code.setFont(Font.font(&quot;Monospaced&quot;, FontWeight.BOLD, Font.getDefault().getSize() * 2));</span>
+<span class="fc" id="L174">        code.setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L175">        code.setVisible(false);</span>
+<span class="fc" id="L176">        code.setManaged(false);</span>
+<span class="fc" id="L177">        Button copyAndOpen = new Button(&quot;Copy Code and Open GitHub&quot;);</span>
+<span class="fc" id="L178">        copyAndOpen.setId(&quot;signInCopyAndOpen&quot;);</span>
+<span class="fc" id="L179">        copyAndOpen.setDefaultButton(true);</span>
+<span class="fc" id="L180">        copyAndOpen.setVisible(false);</span>
+<span class="fc" id="L181">        copyAndOpen.setManaged(false);</span>
+<span class="fc" id="L182">        Button again = new Button(&quot;Get a New Code&quot;);</span>
+<span class="fc" id="L183">        again.setId(&quot;signInAgain&quot;);</span>
+<span class="fc" id="L184">        again.setVisible(false);</span>
+<span class="fc" id="L185">        again.setManaged(false);</span>
+<span class="fc" id="L186">        Button cancel = new Button(&quot;Cancel&quot;);</span>
+<span class="fc" id="L187">        cancel.setId(&quot;signInCancel&quot;);</span>
+<span class="fc" id="L188">        cancel.setCancelButton(true);</span>
+<span class="fc" id="L189">        Label never = new Label(reports.application() + &quot; never sees your GitHub password. The sign-in is kept in &quot;</span>
+<span class="fc" id="L190">                + signIn.where() + &quot;.&quot;);</span>
+<span class="fc" id="L191">        never.setWrapText(true);</span>
+<span class="fc" id="L192">        HBox buttons = new HBox(8, again, copyAndOpen, cancel);</span>
+<span class="fc" id="L193">        buttons.setAlignment(Pos.CENTER_RIGHT);</span>
+<span class="fc" id="L194">        VBox content = new VBox(12, heading, status, code, never, buttons);</span>
+<span class="fc" id="L195">        content.setPadding(new Insets(20));</span>
+<span class="fc" id="L196">        content.setPrefWidth(440);</span>
+<span class="fc" id="L197">        stage.setScene(new Scene(content));</span>
+
+<span class="fc" id="L199">        GitHubSignIn.DeviceFlow[] flow = new GitHubSignIn.DeviceFlow[1];</span>
+<span class="fc" id="L200">        GitHubSignIn.DeviceFlow.Listener listener = GitHubSignIn.on(new GitHubSignIn.DeviceFlow.Listener() {</span>
+            @Override
+            public void code(GitHubClient.DeviceCode given) {
+<span class="fc" id="L203">                URI page = given.page();</span>
+<span class="fc" id="L204">                status.setText(&quot;Go to &quot; + page.getHost() + page.getPath() + &quot; and enter this code:&quot;);</span>
+<span class="fc" id="L205">                code.setText(given.userCode());</span>
+<span class="fc" id="L206">                code.setVisible(true);</span>
+<span class="fc" id="L207">                code.setManaged(true);</span>
+<span class="fc" id="L208">                copyAndOpen.setVisible(true);</span>
+<span class="fc" id="L209">                copyAndOpen.setManaged(true);</span>
+<span class="fc" id="L210">                copyAndOpen.setOnAction(event -&gt; {</span>
+<span class="nc" id="L211">                    ClipboardContent clip = new ClipboardContent();</span>
+<span class="nc" id="L212">                    clip.putString(given.userCode());</span>
+<span class="nc" id="L213">                    Clipboard.getSystemClipboard().setContent(clip);</span>
+<span class="nc" id="L214">                    reports.open(page);</span>
+<span class="nc" id="L215">                    status.setText(&quot;Enter the code on GitHub's page, then approve. This window closes when you have.&quot;);</span>
+<span class="nc" id="L216">                });</span>
+<span class="fc" id="L217">                again.setVisible(false);</span>
+<span class="fc" id="L218">                again.setManaged(false);</span>
+<span class="fc" id="L219">                stage.sizeToScene();                // the code and its button were hidden when the window was sized</span>
+<span class="fc" id="L220">            }</span>
+
+            @Override
+            public void signedIn(String login) {
+<span class="nc" id="L224">                stage.close();</span>
+<span class="nc" id="L225">            }</span>
+
+            @Override
+            public void ended(GitHubSignIn.DeviceFlow.Ending ending, String message) {
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">                if (ending == GitHubSignIn.DeviceFlow.Ending.CANCELLED) {</span>
+<span class="fc" id="L230">                    return;</span>
+                }
+<span class="nc" id="L232">                status.setText(message);</span>
+<span class="nc" id="L233">                code.setVisible(false);</span>
+<span class="nc" id="L234">                code.setManaged(false);</span>
+<span class="nc" id="L235">                copyAndOpen.setVisible(false);</span>
+<span class="nc" id="L236">                copyAndOpen.setManaged(false);</span>
+<span class="nc bnc" id="L237" title="All 4 branches missed.">                boolean tryAgain = ending == GitHubSignIn.DeviceFlow.Ending.EXPIRED</span>
+                        || ending == GitHubSignIn.DeviceFlow.Ending.UNREACHABLE;
+<span class="nc" id="L239">                again.setVisible(tryAgain);</span>
+<span class="nc" id="L240">                again.setManaged(tryAgain);</span>
+<span class="nc" id="L241">                cancel.setText(&quot;Close&quot;);</span>
+<span class="nc" id="L242">                stage.sizeToScene();</span>
+<span class="nc" id="L243">            }</span>
+        }, Platform::runLater);
+<span class="fc" id="L245">        Runnable start = () -&gt; {</span>
+<span class="fc" id="L246">            status.setText(&quot;Asking GitHub for a code…&quot;);</span>
+<span class="fc" id="L247">            cancel.setText(&quot;Cancel&quot;);</span>
+<span class="fc" id="L248">            again.setVisible(false);</span>
+<span class="fc" id="L249">            again.setManaged(false);</span>
+<span class="fc" id="L250">            stage.sizeToScene();</span>
+<span class="fc" id="L251">            flow[0] = signIn.signIn(listener);</span>
+<span class="fc" id="L252">        };</span>
+<span class="pc" id="L253">        again.setOnAction(event -&gt; start.run());</span>
+<span class="pc" id="L254">        cancel.setOnAction(event -&gt; stage.close());</span>
+<span class="fc" id="L255">        stage.setOnHidden(event -&gt; {</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">            if (flow[0] != null) {</span>
+<span class="fc" id="L257">                flow[0].cancel();</span>
+            }
+<span class="fc" id="L259">        });</span>
+<span class="fc" id="L260">        start.run();</span>
+<span class="fc" id="L261">        stage.show();</span>
+<span class="fc" id="L262">        return stage;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GitHubClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">GitHubClient.java</span></div><h1>GitHubClient.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * The calls to GitHub that reporting a problem needs, through its REST API and its device sign-in, on
+ * {@code java.net.http}. It never logs a request's headers, so a token never reaches a log.
+ *
+ * &lt;p&gt;Every call either answers or throws {@link GitHubException} with words a person can be shown.
+ */
+public final class GitHubClient {
+
+    /** GitHub's REST API. */
+<span class="fc" id="L48">    public static final URI API = URI.create(&quot;https://api.github.com/&quot;);</span>
+
+    /** GitHub's site, where a person signs in and opens issues. */
+<span class="fc" id="L51">    public static final URI WEB = URI.create(&quot;https://github.com/&quot;);</span>
+
+    /** The pages of one list read at most, 100 issues each. */
+    static final int MAX_PAGES = 3;
+
+<span class="fc" id="L56">    private static final Pattern NEXT_PAGE = Pattern.compile(&quot;&lt;([^&gt;]+)&gt;;\\s*rel=\&quot;next\&quot;&quot;);</span>
+
+    private final URI api;
+    private final URI web;
+    private final HttpClient http;
+<span class="fc" id="L61">    private final Map&lt;URI, Cached&gt; cache = new ConcurrentHashMap&lt;&gt;();</span>
+
+    /** An answer GitHub gave with a tag, kept so the same request can ask whether it changed. */
+<span class="fc" id="L64">    private record Cached(String tag, String body, String next) {</span>
+    }
+
+    /**
+     * A client of GitHub itself.
+     */
+    public GitHubClient() {
+<span class="nc" id="L71">        this(API, WEB);</span>
+<span class="nc" id="L72">    }</span>
+
+    /**
+     * A client of a GitHub at other addresses: a GitHub Enterprise server, or a server that answers as GitHub
+     * does for a test.
+     *
+     * @param api the REST API's address
+     * @param web the site's address
+     */
+<span class="fc" id="L81">    public GitHubClient(URI api, URI web) {</span>
+<span class="fc" id="L82">        this.api = withSlash(api);</span>
+<span class="fc" id="L83">        this.web = withSlash(web);</span>
+<span class="fc" id="L84">        this.http = HttpClient.newBuilder()</span>
+<span class="fc" id="L85">                .connectTimeout(Duration.ofSeconds(10))</span>
+<span class="fc" id="L86">                .followRedirects(HttpClient.Redirect.NORMAL)</span>
+<span class="fc" id="L87">                .build();</span>
+<span class="fc" id="L88">    }</span>
+
+    /** @return the site's address, where a person signs in and opens issues */
+    public URI web() {
+<span class="fc" id="L92">        return web;</span>
+    }
+
+    // ---------------------------------------------------------------- the device sign-in
+
+    /**
+     * What GitHub gives to start a device sign-in.
+     *
+     * @param deviceCode the code this application asks with; never shown
+     * @param userCode   the code the person enters on GitHub
+     * @param page       where the person enters it
+     * @param expiresIn  how long the code lasts
+     * @param interval   how long to wait between asking whether the person has entered it
+     */
+<span class="fc" id="L106">    public record DeviceCode(String deviceCode, String userCode, URI page, Duration expiresIn, Duration interval) {</span>
+
+        @Override
+        public String toString() {
+<span class="fc" id="L110">            return &quot;DeviceCode[userCode=&quot; + userCode + &quot;, page=&quot; + page + &quot;, expiresIn=&quot; + expiresIn</span>
+                    + &quot;, interval=&quot; + interval + &quot;]&quot;;
+        }
+    }
+
+    /** GitHub's answer when asked for a token. */
+    public sealed interface TokenAnswer {
+    }
+
+    /**
+     * The person signed in: the tokens, and how long they last.
+     *
+     * @param token          the token to send with requests
+     * @param expiresIn      how long it lasts, or zero when it does not expire
+     * @param refreshToken   the token that renews it, or blank when it does not expire
+     * @param refreshExpires how long the renewing token lasts, or zero
+     */
+<span class="fc" id="L127">    public record Granted(String token, Duration expiresIn, String refreshToken, Duration refreshExpires)</span>
+            implements TokenAnswer {
+
+        @Override
+        public String toString() {
+<span class="fc" id="L132">            return &quot;Granted[expiresIn=&quot; + expiresIn + &quot;, refreshExpires=&quot; + refreshExpires + &quot;]&quot;;</span>
+        }
+    }
+
+    /** The person has not entered the code yet. */
+<span class="fc" id="L137">    public record Waiting() implements TokenAnswer {</span>
+    }
+
+    /**
+     * Asked too often: wait longer between requests.
+     *
+     * @param interval the wait GitHub now asks for, or zero when it did not say
+     */
+<span class="fc" id="L145">    public record SlowDown(Duration interval) implements TokenAnswer {</span>
+    }
+
+    /** The code expired before the person entered it. */
+<span class="fc" id="L149">    public record Expired() implements TokenAnswer {</span>
+    }
+
+    /** The person declined on GitHub. */
+<span class="fc" id="L153">    public record Declined() implements TokenAnswer {</span>
+    }
+
+    /**
+     * GitHub refused for another reason.
+     *
+     * @param error       GitHub's name for the refusal, such as {@code device_flow_disabled}
+     * @param description GitHub's words for it
+     */
+<span class="fc" id="L162">    public record Refused(String error, String description) implements TokenAnswer {</span>
+    }
+
+    /**
+     * Asks GitHub for a code to start a device sign-in.
+     *
+     * @param clientId the GitHub app's client ID
+     * @return the codes
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public DeviceCode deviceCode(String clientId) throws GitHubException {
+<span class="fc" id="L173">        HttpResponse&lt;String&gt; response = send(form(web.resolve(&quot;login/device/code&quot;), Map.of(&quot;client_id&quot;, clientId)));</span>
+<span class="fc" id="L174">        Map&lt;String, Object&gt; answer = answer(response);</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        if (answer.containsKey(&quot;error&quot;)) {</span>
+<span class="nc" id="L176">            throw new GitHubException(GitHubException.Reason.REFUSED, signInRefusal(Json.text(answer, &quot;error&quot;),</span>
+<span class="nc" id="L177">                    Json.text(answer, &quot;error_description&quot;)));</span>
+        }
+<span class="fc" id="L179">        String deviceCode = Json.text(answer, &quot;device_code&quot;);</span>
+<span class="fc" id="L180">        String userCode = Json.text(answer, &quot;user_code&quot;);</span>
+<span class="pc bpc" id="L181" title="2 of 4 branches missed.">        if (deviceCode.isBlank() || userCode.isBlank()) {</span>
+<span class="nc" id="L182">            throw new GitHubException(GitHubException.Reason.REFUSED, &quot;GitHub did not give a sign-in code.&quot;);</span>
+        }
+<span class="fc" id="L184">        String page = Json.text(answer, &quot;verification_uri&quot;);</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        return new DeviceCode(deviceCode, userCode, page.isBlank() ? web.resolve(&quot;login/device&quot;) : URI.create(page),</span>
+<span class="fc" id="L186">                Duration.ofSeconds(Json.number(answer, &quot;expires_in&quot;, 900)),</span>
+<span class="fc" id="L187">                Duration.ofSeconds(Json.number(answer, &quot;interval&quot;, 5)));</span>
+    }
+
+    /**
+     * Asks GitHub once whether the person has entered the code.
+     *
+     * @param clientId   the GitHub app's client ID
+     * @param deviceCode the device code {@link #deviceCode} gave
+     * @return GitHub's answer
+     * @throws GitHubException when GitHub cannot be reached or answers with something other than its sign-in answers
+     */
+    public TokenAnswer token(String clientId, String deviceCode) throws GitHubException {
+<span class="fc" id="L199">        return tokenAnswer(form(web.resolve(&quot;login/oauth/access_token&quot;), Map.of(</span>
+                &quot;client_id&quot;, clientId,
+                &quot;device_code&quot;, deviceCode,
+                &quot;grant_type&quot;, &quot;urn:ietf:params:oauth:grant-type:device_code&quot;)));
+    }
+
+    /**
+     * Renews an expiring sign-in. A token from a device sign-in renews without the app's client secret.
+     *
+     * @param clientId     the GitHub app's client ID
+     * @param refreshToken the renewing token
+     * @return GitHub's answer: {@link Granted} with new tokens, or {@link Refused}
+     * @throws GitHubException when GitHub cannot be reached
+     */
+    public TokenAnswer renew(String clientId, String refreshToken) throws GitHubException {
+<span class="fc" id="L214">        return tokenAnswer(form(web.resolve(&quot;login/oauth/access_token&quot;), Map.of(</span>
+                &quot;client_id&quot;, clientId,
+                &quot;refresh_token&quot;, refreshToken,
+                &quot;grant_type&quot;, &quot;refresh_token&quot;)));
+    }
+
+    private TokenAnswer tokenAnswer(HttpRequest request) throws GitHubException {
+<span class="fc" id="L221">        Map&lt;String, Object&gt; answer = answer(send(request));</span>
+<span class="fc" id="L222">        String error = Json.text(answer, &quot;error&quot;);</span>
+<span class="fc bfc" id="L223" title="All 6 branches covered.">        return switch (error) {</span>
+            case &quot;&quot; -&gt; {
+<span class="fc" id="L225">                String token = Json.text(answer, &quot;access_token&quot;);</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">                if (token.isBlank()) {</span>
+<span class="nc" id="L227">                    yield new Refused(&quot;no_token&quot;, &quot;GitHub did not give a token.&quot;);</span>
+                }
+<span class="fc" id="L229">                yield new Granted(token, Duration.ofSeconds(Json.number(answer, &quot;expires_in&quot;, 0)),</span>
+<span class="fc" id="L230">                        Json.text(answer, &quot;refresh_token&quot;),</span>
+<span class="fc" id="L231">                        Duration.ofSeconds(Json.number(answer, &quot;refresh_token_expires_in&quot;, 0)));</span>
+            }
+<span class="fc" id="L233">            case &quot;authorization_pending&quot; -&gt; new Waiting();</span>
+<span class="fc" id="L234">            case &quot;slow_down&quot; -&gt; new SlowDown(Duration.ofSeconds(Json.number(answer, &quot;interval&quot;, 0)));</span>
+<span class="fc" id="L235">            case &quot;expired_token&quot; -&gt; new Expired();</span>
+<span class="fc" id="L236">            case &quot;access_denied&quot; -&gt; new Declined();</span>
+<span class="fc" id="L237">            default -&gt; new Refused(error, Json.text(answer, &quot;error_description&quot;));</span>
+        };
+    }
+
+    /**
+     * The words for a refusal of the device sign-in.
+     *
+     * @param error       GitHub's name for it
+     * @param description GitHub's words
+     * @return what to tell the person
+     */
+    static String signInRefusal(String error, String description) {
+<span class="pc bpc" id="L249" title="2 of 3 branches missed.">        return switch (error) {</span>
+<span class="fc" id="L250">            case &quot;device_flow_disabled&quot; -&gt; &quot;Signing in with a code is not turned on for this application's GitHub app.&quot;;</span>
+<span class="nc" id="L251">            case &quot;incorrect_client_credentials&quot; -&gt; &quot;GitHub does not know this application's GitHub app.&quot;;</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">            default -&gt; &quot;GitHub refused the sign-in&quot; + (description.isBlank() ? &quot;.&quot; : &quot;: &quot; + description);</span>
+        };
+    }
+
+    // ---------------------------------------------------------------- the REST API
+
+    /**
+     * The GitHub name of the person a token signs in.
+     *
+     * @param token the token
+     * @return their GitHub name
+     * @throws GitHubException when GitHub refuses the token or cannot be reached
+     */
+    public String login(String token) throws GitHubException {
+<span class="fc" id="L266">        HttpResponse&lt;String&gt; response = send(get(api.resolve(&quot;user&quot;), token, null));</span>
+<span class="fc" id="L267">        checked(response, &quot;read who is signed in&quot;);</span>
+<span class="fc" id="L268">        return Json.text(Json.object(response.body()), &quot;login&quot;);</span>
+    }
+
+    /**
+     * Which issues to list.
+     *
+     * @param labels  only issues with every one of these labels; none for every issue
+     * @param state   {@code open}, {@code closed} or {@code all}
+     * @param creator only the issues this GitHub name opened; blank for everyone's
+     */
+    public record IssueQuery(List&lt;String&gt; labels, String state, String creator) {
+
+        /**
+         * Checks the values.
+         *
+         * @param labels  the labels
+         * @param state   the state
+         * @param creator the creator, or blank
+         */
+<span class="fc" id="L287">        public IssueQuery {</span>
+<span class="fc" id="L288">            labels = List.copyOf(labels);</span>
+<span class="fc" id="L289">            Objects.requireNonNull(state, &quot;state&quot;);</span>
+<span class="fc" id="L290">            Objects.requireNonNull(creator, &quot;creator&quot;);</span>
+<span class="fc" id="L291">        }</span>
+
+        /**
+         * The open issues with a label.
+         *
+         * @param label the label
+         * @return the query
+         */
+        public static IssueQuery open(String label) {
+<span class="fc" id="L300">            return new IssueQuery(List.of(label), &quot;open&quot;, &quot;&quot;);</span>
+        }
+
+        /**
+         * Every issue one person opened, open or closed.
+         *
+         * @param creator their GitHub name
+         * @return the query
+         */
+        public static IssueQuery openedBy(String creator) {
+<span class="fc" id="L310">            return new IssueQuery(List.of(), &quot;all&quot;, creator);</span>
+        }
+    }
+
+    /**
+     * Lists a repository's issues, newest first, up to {@value #MAX_PAGES} pages of 100. Pull requests are left
+     * out. An answer GitHub says has not changed since the last time is not sent again.
+     *
+     * @param repository the repository, as {@code owner/name}
+     * @param query      which issues
+     * @param token      the sign-in's token, or empty to read without signing in
+     * @return the issues
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public List&lt;Issue&gt; issues(String repository, IssueQuery query, Optional&lt;String&gt; token) throws GitHubException {
+<span class="fc" id="L325">        Map&lt;String, String&gt; parameters = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">        if (!query.labels().isEmpty()) {</span>
+<span class="fc" id="L327">            parameters.put(&quot;labels&quot;, String.join(&quot;,&quot;, query.labels()));</span>
+        }
+<span class="fc" id="L329">        parameters.put(&quot;state&quot;, query.state());</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">        if (!query.creator().isBlank()) {</span>
+<span class="fc" id="L331">            parameters.put(&quot;creator&quot;, query.creator());</span>
+        }
+<span class="fc" id="L333">        parameters.put(&quot;sort&quot;, &quot;created&quot;);</span>
+<span class="fc" id="L334">        parameters.put(&quot;direction&quot;, &quot;desc&quot;);</span>
+<span class="fc" id="L335">        parameters.put(&quot;per_page&quot;, &quot;100&quot;);</span>
+<span class="fc" id="L336">        URI page = api.resolve(&quot;repos/&quot; + repository + &quot;/issues?&quot; + encode(parameters));</span>
+<span class="fc" id="L337">        List&lt;Issue&gt; issues = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L338" title="All 4 branches covered.">        for (int read = 0; page != null &amp;&amp; read &lt; MAX_PAGES; read++) {</span>
+<span class="fc" id="L339">            Cached answer = cachedGet(page, token, &quot;read the reports in &quot; + repository);</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            for (Map&lt;String, Object&gt; issue : Json.objects(answer.body())) {</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">                if (!issue.containsKey(&quot;pull_request&quot;)) {</span>
+<span class="fc" id="L342">                    issues.add(issue(issue));</span>
+                }
+<span class="fc" id="L344">            }</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">            page = answer.next().isBlank() ? null : URI.create(answer.next());</span>
+        }
+<span class="fc" id="L347">        return issues;</span>
+    }
+
+    /**
+     * Reads one issue.
+     *
+     * @param repository the repository, as {@code owner/name}
+     * @param number     the issue's number
+     * @param token      the sign-in's token, or empty to read without signing in
+     * @return the issue
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public Issue issue(String repository, long number, Optional&lt;String&gt; token) throws GitHubException {
+<span class="fc" id="L360">        Cached answer = cachedGet(api.resolve(&quot;repos/&quot; + repository + &quot;/issues/&quot; + number), token,</span>
+                &quot;read report #&quot; + number);
+<span class="fc" id="L362">        return issue(Json.object(answer.body()));</span>
+    }
+
+    /**
+     * Reads the replies to an issue, oldest first: the first 100.
+     *
+     * @param repository the repository, as {@code owner/name}
+     * @param number     the issue's number
+     * @param token      the sign-in's token, or empty to read without signing in
+     * @return the replies
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public List&lt;Reply&gt; replies(String repository, long number, Optional&lt;String&gt; token) throws GitHubException {
+<span class="fc" id="L375">        Cached answer = cachedGet(api.resolve(&quot;repos/&quot; + repository + &quot;/issues/&quot; + number + &quot;/comments?per_page=100&quot;),</span>
+                token, &quot;read the replies to #&quot; + number);
+<span class="fc" id="L377">        List&lt;Reply&gt; replies = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L378" title="All 2 branches covered.">        for (Map&lt;String, Object&gt; comment : Json.objects(answer.body())) {</span>
+<span class="fc" id="L379">            replies.add(new Reply(Json.text(Json.member(comment, &quot;user&quot;), &quot;login&quot;),</span>
+<span class="fc" id="L380">                    instant(Json.text(comment, &quot;created_at&quot;)), Json.text(comment, &quot;body&quot;)));</span>
+<span class="fc" id="L381">        }</span>
+<span class="fc" id="L382">        return replies;</span>
+    }
+
+    /**
+     * Opens an issue under the name of the person the token signs in. GitHub drops the labels of an issue
+     * opened by someone who cannot push to the repository, so none are sent.
+     *
+     * @param repository the repository, as {@code owner/name}
+     * @param title      its title
+     * @param body       its text, in Markdown
+     * @param token      the sign-in's token
+     * @return the issue
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public Issue open(String repository, String title, String body, String token) throws GitHubException {
+<span class="fc" id="L397">        Map&lt;String, Object&gt; issue = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L398">        issue.put(&quot;title&quot;, title);</span>
+<span class="fc" id="L399">        issue.put(&quot;body&quot;, body);</span>
+<span class="fc" id="L400">        HttpRequest request = request(api.resolve(&quot;repos/&quot; + repository + &quot;/issues&quot;), token)</span>
+<span class="fc" id="L401">                .header(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="fc" id="L402">                .POST(HttpRequest.BodyPublishers.ofString(Json.write(issue)))</span>
+<span class="fc" id="L403">                .build();</span>
+<span class="fc" id="L404">        HttpResponse&lt;String&gt; response = send(request);</span>
+<span class="fc" id="L405">        checked(response, &quot;open the report in &quot; + repository);</span>
+<span class="fc" id="L406">        return issue(Json.object(response.body()));</span>
+    }
+
+    private Cached cachedGet(URI page, Optional&lt;String&gt; token, String doing) throws GitHubException {
+<span class="fc bfc" id="L410" title="All 2 branches covered.">        URI key = token.isPresent() ? URI.create(page + &quot;#signed-in&quot;) : page;</span>
+<span class="fc" id="L411">        Cached before = cache.get(key);</span>
+<span class="fc bfc" id="L412" title="All 2 branches covered.">        HttpResponse&lt;String&gt; response = send(get(page, token.orElse(null), before == null ? null : before.tag()));</span>
+<span class="pc bpc" id="L413" title="1 of 4 branches missed.">        if (response.statusCode() == 304 &amp;&amp; before != null) {</span>
+<span class="fc" id="L414">            return before;</span>
+        }
+<span class="fc" id="L416">        checked(response, doing);</span>
+<span class="fc" id="L417">        Cached answer = new Cached(response.headers().firstValue(&quot;etag&quot;).orElse(&quot;&quot;), response.body(),</span>
+<span class="fc" id="L418">                next(response.headers().firstValue(&quot;link&quot;).orElse(&quot;&quot;)));</span>
+<span class="fc bfc" id="L419" title="All 2 branches covered.">        if (!answer.tag().isBlank()) {</span>
+<span class="fc" id="L420">            cache.put(key, answer);</span>
+        }
+<span class="fc" id="L422">        return answer;</span>
+    }
+
+    private static String next(String link) {
+<span class="fc" id="L426">        Matcher next = NEXT_PAGE.matcher(link);</span>
+<span class="fc bfc" id="L427" title="All 2 branches covered.">        return next.find() ? next.group(1) : &quot;&quot;;</span>
+    }
+
+    private static Issue issue(Map&lt;String, Object&gt; issue) {
+<span class="fc" id="L431">        List&lt;String&gt; labels = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L432" title="1 of 2 branches missed.">        if (issue.get(&quot;labels&quot;) instanceof List&lt;?&gt; list) {</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">            for (Object label : list) {</span>
+<span class="pc bpc" id="L434" title="2 of 4 branches missed.">                if (label instanceof Map&lt;?, ?&gt; named &amp;&amp; named.get(&quot;name&quot;) instanceof String name) {</span>
+<span class="fc" id="L435">                    labels.add(name);</span>
+                }
+<span class="fc" id="L437">            }</span>
+        }
+<span class="fc" id="L439">        return new Issue(Json.number(issue, &quot;number&quot;, 0), Json.text(issue, &quot;title&quot;),</span>
+<span class="fc" id="L440">                URI.create(Json.text(issue, &quot;html_url&quot;)), Json.text(Json.member(issue, &quot;user&quot;), &quot;login&quot;),</span>
+<span class="fc" id="L441">                instant(Json.text(issue, &quot;created_at&quot;)), instant(Json.text(issue, &quot;updated_at&quot;)),</span>
+<span class="fc" id="L442">                &quot;open&quot;.equals(Json.text(issue, &quot;state&quot;)), (int) Json.number(issue, &quot;comments&quot;, 0), labels);</span>
+    }
+
+    private static Instant instant(String text) {
+        try {
+<span class="pc bpc" id="L447" title="1 of 2 branches missed.">            return text.isBlank() ? Instant.EPOCH : Instant.parse(text);</span>
+<span class="nc" id="L448">        } catch (DateTimeParseException notATime) {</span>
+<span class="nc" id="L449">            return Instant.EPOCH;</span>
+        }
+    }
+
+    // ---------------------------------------------------------------- requests and answers
+
+    private HttpRequest get(URI page, String token, String tag) {
+<span class="fc" id="L456">        HttpRequest.Builder request = request(page, token).GET();</span>
+<span class="pc bpc" id="L457" title="1 of 4 branches missed.">        if (tag != null &amp;&amp; !tag.isBlank()) {</span>
+<span class="fc" id="L458">            request.header(&quot;If-None-Match&quot;, tag);</span>
+        }
+<span class="fc" id="L460">        return request.build();</span>
+    }
+
+    private static HttpRequest.Builder request(URI page, String token) {
+<span class="fc" id="L464">        HttpRequest.Builder request = HttpRequest.newBuilder(page)</span>
+<span class="fc" id="L465">                .timeout(Duration.ofSeconds(20))</span>
+<span class="fc" id="L466">                .header(&quot;Accept&quot;, &quot;application/vnd.github+json&quot;)</span>
+<span class="fc" id="L467">                .header(&quot;X-GitHub-Api-Version&quot;, &quot;2022-11-28&quot;)</span>
+<span class="fc" id="L468">                .header(&quot;User-Agent&quot;, &quot;IKE-Network-desktop&quot;);</span>
+<span class="fc bfc" id="L469" title="All 2 branches covered.">        if (token != null) {</span>
+<span class="fc" id="L470">            request.header(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+        }
+<span class="fc" id="L472">        return request;</span>
+    }
+
+    private static HttpRequest form(URI page, Map&lt;String, String&gt; fields) {
+<span class="fc" id="L476">        return HttpRequest.newBuilder(page)</span>
+<span class="fc" id="L477">                .timeout(Duration.ofSeconds(20))</span>
+<span class="fc" id="L478">                .header(&quot;Accept&quot;, &quot;application/json&quot;)</span>
+<span class="fc" id="L479">                .header(&quot;Content-Type&quot;, &quot;application/x-www-form-urlencoded&quot;)</span>
+<span class="fc" id="L480">                .header(&quot;User-Agent&quot;, &quot;IKE-Network-desktop&quot;)</span>
+<span class="fc" id="L481">                .POST(HttpRequest.BodyPublishers.ofString(encode(fields)))</span>
+<span class="fc" id="L482">                .build();</span>
+    }
+
+    private HttpResponse&lt;String&gt; send(HttpRequest request) throws GitHubException {
+        try {
+<span class="fc" id="L487">            return http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L488">        } catch (IOException unreachable) {</span>
+<span class="fc" id="L489">            throw new GitHubException(GitHubException.Reason.UNREACHABLE, &quot;GitHub cannot be reached.&quot;);</span>
+<span class="fc" id="L490">        } catch (InterruptedException interrupted) {</span>
+<span class="fc" id="L491">            Thread.currentThread().interrupt();</span>
+<span class="fc" id="L492">            throw new GitHubException(GitHubException.Reason.UNREACHABLE, &quot;Stopped before GitHub answered.&quot;);</span>
+        }
+    }
+
+    /** The JSON object of a sign-in answer, which GitHub gives with status 200 even when it refuses. */
+    private static Map&lt;String, Object&gt; answer(HttpResponse&lt;String&gt; response) throws GitHubException {
+        try {
+<span class="fc" id="L499">            return Json.object(response.body());</span>
+<span class="nc" id="L500">        } catch (IllegalArgumentException notJson) {</span>
+<span class="nc" id="L501">            throw new GitHubException(GitHubException.Reason.REFUSED,</span>
+<span class="nc" id="L502">                    &quot;GitHub gave an answer that is not a sign-in answer (status &quot; + response.statusCode() + &quot;).&quot;);</span>
+        }
+    }
+
+    /**
+     * Checks a REST answer: a success passes, anything else throws in words a person can be shown.
+     *
+     * @param response the answer
+     * @param doing    what was asked, as &quot;read the reports in …&quot;, for the words
+     * @throws GitHubException unless the answer is a success
+     */
+    static void checked(HttpResponse&lt;String&gt; response, String doing) throws GitHubException {
+<span class="fc" id="L514">        int status = response.statusCode();</span>
+<span class="pc bpc" id="L515" title="1 of 4 branches missed.">        if (status &gt;= 200 &amp;&amp; status &lt; 300) {</span>
+<span class="fc" id="L516">            return;</span>
+        }
+<span class="fc" id="L518">        var headers = response.headers();</span>
+<span class="fc bfc" id="L519" title="All 2 branches covered.">        if (status == 401) {</span>
+<span class="fc" id="L520">            throw new GitHubException(GitHubException.Reason.SIGN_IN_REFUSED, &quot;GitHub no longer accepts your sign-in.&quot;);</span>
+        }
+<span class="pc bpc" id="L522" title="1 of 4 branches missed.">        if (status == 403 || status == 429) {</span>
+<span class="fc" id="L523">            Optional&lt;String&gt; remaining = headers.firstValue(&quot;x-ratelimit-remaining&quot;);</span>
+<span class="fc" id="L524">            Optional&lt;String&gt; retryAfter = headers.firstValue(&quot;retry-after&quot;);</span>
+<span class="pc bpc" id="L525" title="1 of 2 branches missed.">            if (remaining.filter(&quot;0&quot;::equals).isPresent()) {</span>
+<span class="fc" id="L526">                Instant until = headers.firstValue(&quot;x-ratelimit-reset&quot;).map(GitHubClient::epochSeconds).orElse(null);</span>
+<span class="fc" id="L527">                throw new GitHubException(GitHubException.Reason.RATE_LIMITED,</span>
+                        &quot;GitHub's limit on requests from here is used up.&quot;, until);
+            }
+<span class="nc bnc" id="L530" title="All 2 branches missed.">            if (retryAfter.isPresent()) {</span>
+<span class="nc" id="L531">                Instant until = Instant.now().plusSeconds(Math.max(1, longOf(retryAfter.get(), 60)));</span>
+<span class="nc" id="L532">                throw new GitHubException(GitHubException.Reason.RATE_LIMITED,</span>
+                        &quot;GitHub asks to wait before the next request.&quot;, until);
+            }
+        }
+<span class="fc" id="L536">        String message = message(response.body());</span>
+<span class="pc bpc" id="L537" title="2 of 3 branches missed.">        throw new GitHubException(GitHubException.Reason.REFUSED, switch (status) {</span>
+<span class="fc" id="L538">            case 404 -&gt; &quot;GitHub could not &quot; + doing + &quot;: it found no such repository or issue.&quot;;</span>
+<span class="nc" id="L539">            case 410 -&gt; &quot;GitHub could not &quot; + doing + &quot;: issues are turned off there.&quot;;</span>
+<span class="nc bnc" id="L540" title="All 2 branches missed.">            default -&gt; &quot;GitHub could not &quot; + doing + (message.isBlank() ? &quot; (status &quot; + status + &quot;).&quot; : &quot;: &quot; + message);</span>
+<span class="fc" id="L541">        });</span>
+    }
+
+    private static Instant epochSeconds(String text) {
+<span class="fc" id="L545">        long seconds = longOf(text, -1);</span>
+<span class="pc bpc" id="L546" title="1 of 2 branches missed.">        return seconds &lt; 0 ? null : Instant.ofEpochSecond(seconds);</span>
+    }
+
+    private static long longOf(String text, long fallback) {
+        try {
+<span class="fc" id="L551">            return Long.parseLong(text.strip());</span>
+<span class="nc" id="L552">        } catch (NumberFormatException notANumber) {</span>
+<span class="nc" id="L553">            return fallback;</span>
+        }
+    }
+
+    private static String message(String body) {
+        try {
+<span class="fc" id="L559">            String message = Json.text(Json.object(body), &quot;message&quot;);</span>
+<span class="pc bpc" id="L560" title="2 of 4 branches missed.">            return message.endsWith(&quot;.&quot;) || message.isBlank() ? message : message + &quot;.&quot;;</span>
+<span class="nc" id="L561">        } catch (IllegalArgumentException notJson) {</span>
+<span class="nc" id="L562">            return &quot;&quot;;</span>
+        }
+    }
+
+    private static String encode(Map&lt;String, String&gt; fields) {
+<span class="fc" id="L567">        return fields.entrySet().stream()</span>
+<span class="fc" id="L568">                .map(field -&gt; URLEncoder.encode(field.getKey(), StandardCharsets.UTF_8) + &quot;=&quot;</span>
+<span class="fc" id="L569">                        + URLEncoder.encode(field.getValue(), StandardCharsets.UTF_8))</span>
+<span class="fc" id="L570">                .collect(Collectors.joining(&quot;&amp;&quot;));</span>
+    }
+
+    private static URI withSlash(URI address) {
+<span class="fc" id="L574">        String text = address.toString();</span>
+<span class="pc bpc" id="L575" title="1 of 2 branches missed.">        return text.endsWith(&quot;/&quot;) ? address : URI.create(text + &quot;/&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

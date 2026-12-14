@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportSettings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">ReportSettings.java</span></div><h1>ReportSettings.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+/**
+ * Where an application's problem reports go, and what they say about it: the GitHub repository, the GitHub
+ * app a person signs in through, and the applications a report can be about.
+ *
+ * &lt;p&gt;For a trial, the system properties {@value #REPOSITORY_PROPERTY} and {@value #CLIENT_ID_PROPERTY} send
+ * an application's reports to another repository, through another GitHub app, without a new build.
+ *
+ * @param repository the repository, as {@code owner/name}
+ * @param clientId   the GitHub app's client ID; without one nobody can sign in, and a report opens on
+ *                   GitHub's new-issue page
+ * @param subjects   what a report can be about, the application itself first
+ * @param recentLog  the warnings and errors the application logged in this run, newest last, which a person
+ *                   may add to a report
+ * @param api        GitHub's REST API
+ * @param web        GitHub's site
+ */
+public record ReportSettings(String repository, Optional&lt;String&gt; clientId, List&lt;Subject&gt; subjects,
+                             Supplier&lt;List&lt;String&gt;&gt; recentLog, URI api, URI web) {
+
+    /** The system property that names another repository for the reports, for a trial. */
+    public static final String REPOSITORY_PROPERTY = &quot;network.ike.reports.repository&quot;;
+
+    /** The system property that names another GitHub app's client ID, for a trial. */
+    public static final String CLIENT_ID_PROPERTY = &quot;network.ike.reports.clientId&quot;;
+
+    /** The repository IKE's applications report problems in. */
+    public static final String IKE_ISSUES = &quot;IKE-Network/ike-issues&quot;;
+
+    /**
+     * The Client ID of the IKE Network Reports GitHub App, which every IKE application signs in through, so that
+     * one sign-in serves them all. A Client ID is public: it names the app, and signs in nobody. The app belongs to
+     * IKE-Network (app ID 6200397), may read and write issues and nothing else, and allows the device flow.
+     */
+    public static final String IKE_REPORTS_APP = &quot;Iv23liF6GpAwPJMQOF18&quot;;
+
+    /**
+     * What a report can be about: an application.
+     *
+     * @param name     its name, as the report and the form say it
+     * @param label    the label its reports carry in the repository, such as {@code from:komet}
+     * @param template the issue template its reports open with on GitHub's page, such as {@code komet-report.yml}
+     * @param facts    what a report says about it: its version, the system, Java, and the like; never anything
+     *                 about the person
+     */
+    public record Subject(String name, String label, String template, Supplier&lt;String&gt; facts) {
+
+        /**
+         * Checks the values.
+         *
+         * @param name     the name
+         * @param label    the label
+         * @param template the template
+         * @param facts    the facts
+         */
+<span class="fc" id="L79">        public Subject {</span>
+<span class="fc" id="L80">            Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L81">            Objects.requireNonNull(label, &quot;label&quot;);</span>
+<span class="fc" id="L82">            Objects.requireNonNull(template, &quot;template&quot;);</span>
+<span class="fc" id="L83">            Objects.requireNonNull(facts, &quot;facts&quot;);</span>
+<span class="fc" id="L84">        }</span>
+    }
+
+    /**
+     * Checks the values.
+     *
+     * @param repository the repository
+     * @param clientId   the client ID, if any
+     * @param subjects   the subjects, at least one
+     * @param recentLog  the recent warnings and errors
+     * @param api        the REST API
+     * @param web        the site
+     */
+<span class="fc" id="L97">    public ReportSettings {</span>
+<span class="fc" id="L98">        Objects.requireNonNull(repository, &quot;repository&quot;);</span>
+<span class="fc" id="L99">        Objects.requireNonNull(clientId, &quot;clientId&quot;);</span>
+<span class="fc" id="L100">        subjects = List.copyOf(subjects);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (subjects.isEmpty()) {</span>
+<span class="nc" id="L102">            throw new IllegalArgumentException(&quot;A report must be about something&quot;);</span>
+        }
+<span class="fc" id="L104">        Objects.requireNonNull(recentLog, &quot;recentLog&quot;);</span>
+<span class="fc" id="L105">        Objects.requireNonNull(api, &quot;api&quot;);</span>
+<span class="fc" id="L106">        Objects.requireNonNull(web, &quot;web&quot;);</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * Reports about one application, in a repository on GitHub, through a GitHub app.
+     *
+     * @param repository the repository, as {@code owner/name}
+     * @param clientId   the GitHub app's client ID, or blank when there is none yet
+     * @param subject    the application
+     * @return the settings
+     */
+    public static ReportSettings of(String repository, String clientId, Subject subject) {
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        return new ReportSettings(repository, clientId == null || clientId.isBlank() ? Optional.empty()</span>
+<span class="fc" id="L119">                : Optional.of(clientId.strip()), List.of(subject), List::of, GitHubClient.API, GitHubClient.WEB);</span>
+    }
+
+    /**
+     * The same settings, with another application a report can be about.
+     *
+     * @param subject the application
+     * @return the settings
+     */
+    public ReportSettings withSubject(Subject subject) {
+<span class="fc" id="L129">        List&lt;Subject&gt; more = new ArrayList&lt;&gt;(subjects);</span>
+<span class="fc" id="L130">        more.add(subject);</span>
+<span class="fc" id="L131">        return new ReportSettings(repository, clientId, more, recentLog, api, web);</span>
+    }
+
+    /**
+     * The same settings, with the warnings and errors the application logged in this run.
+     *
+     * @param lines what reads them, newest last
+     * @return the settings
+     */
+    public ReportSettings withRecentLog(Supplier&lt;List&lt;String&gt;&gt; lines) {
+<span class="fc" id="L141">        return new ReportSettings(repository, clientId, subjects, lines, api, web);</span>
+    }
+
+    /**
+     * The same settings, at another GitHub: a GitHub Enterprise server, or a server that answers as GitHub does
+     * for a test.
+     *
+     * @param restApi the REST API's address
+     * @param site    the site's address
+     * @return the settings
+     */
+    public ReportSettings atGitHub(URI restApi, URI site) {
+<span class="fc" id="L153">        return new ReportSettings(repository, clientId, subjects, recentLog, restApi, site);</span>
+    }
+
+    /**
+     * The settings as this run uses them: with the repository and the client ID the system properties name for
+     * a trial, when they name one.
+     *
+     * @return the settings
+     */
+    public ReportSettings inThisRun() {
+<span class="fc" id="L163">        String trialRepository = System.getProperty(REPOSITORY_PROPERTY, &quot;&quot;).strip();</span>
+<span class="fc" id="L164">        String trialClient = System.getProperty(CLIENT_ID_PROPERTY, &quot;&quot;).strip();</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        return new ReportSettings(trialRepository.isEmpty() ? repository : trialRepository,</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                trialClient.isEmpty() ? clientId : Optional.of(trialClient), subjects, recentLog, api, web);</span>
+    }
+
+    /**
+     * The subject of a given name.
+     *
+     * @param name its name; blank for the application itself
+     * @return the subject, or the application itself when none has that name
+     */
+    public Subject subject(String name) {
+<span class="fc" id="L176">        return subjects.stream().filter(subject -&gt; subject.name().equals(name)).findFirst().orElse(subjects.getFirst());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportedProblemsWindow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">ReportedProblemsWindow.java</span></div><h1>ReportedProblemsWindow.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * The Reported Problems window: the open reports from the application, the person's own marked &quot;Yours&quot; and
+ * first, each opening on GitHub. Reading needs no sign-in.
+ */
+final class ReportedProblemsWindow {
+
+    /** The window's title. */
+    static final String TITLE = &quot;Reported Problems&quot;;
+
+<span class="fc" id="L59">    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern(&quot;d MMMM yyyy&quot;, Locale.ENGLISH);</span>
+<span class="fc" id="L60">    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern(&quot;HH:mm&quot;);</span>
+
+    private final ProblemReports reports;
+<span class="fc" id="L63">    private final Stage stage = new Stage();</span>
+    private final SignInBar signInBar;
+<span class="fc" id="L65">    private final ObservableList&lt;Issue&gt; issues = FXCollections.observableArrayList();</span>
+<span class="fc" id="L66">    private final FilteredList&lt;Issue&gt; shown = new FilteredList&lt;&gt;(issues);</span>
+<span class="fc" id="L67">    private final ListView&lt;Issue&gt; list = new ListView&lt;&gt;(shown);</span>
+<span class="fc" id="L68">    private final TextField search = new TextField();</span>
+<span class="fc" id="L69">    private final Label placeholder = new Label();</span>
+<span class="fc" id="L70">    private final Label status = new Label();</span>
+<span class="fc" id="L71">    private final Label signInNote = new Label(&quot;Sign in to GitHub to see which reports are yours.&quot;);</span>
+<span class="fc" id="L72">    private final Button refresh = new Button(&quot;Refresh&quot;);</span>
+    private ProblemReports.ReportList current;
+
+<span class="fc" id="L75">    private ReportedProblemsWindow(ProblemReports reports) {</span>
+<span class="fc" id="L76">        this.reports = reports;</span>
+<span class="pc" id="L77">        this.signInBar = new SignInBar(reports, () -&gt; read(true));</span>
+<span class="fc" id="L78">    }</span>
+
+    /**
+     * Opens the window, or brings the one already open to the front.
+     *
+     * @param reports the application's problem reports
+     * @param owner   the window it is opened from; may be {@code null}
+     * @return the window
+     */
+    static Stage show(ProblemReports reports, Window owner) {
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (Window window : Window.getWindows()) {</span>
+<span class="pc bpc" id="L89" title="2 of 4 branches missed.">            if (window instanceof Stage open &amp;&amp; open.getProperties().get(ReportedProblemsWindow.class) == reports) {</span>
+<span class="fc" id="L90">                open.toFront();</span>
+<span class="fc" id="L91">                open.requestFocus();</span>
+<span class="fc" id="L92">                return open;</span>
+            }
+<span class="nc" id="L94">        }</span>
+<span class="fc" id="L95">        ReportedProblemsWindow window = new ReportedProblemsWindow(reports);</span>
+<span class="fc" id="L96">        window.build();</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (owner != null) {</span>
+<span class="nc" id="L98">            window.stage.setX(owner.getX() + 60);</span>
+<span class="nc" id="L99">            window.stage.setY(owner.getY() + 60);</span>
+        }
+<span class="fc" id="L101">        window.stage.show();</span>
+<span class="fc" id="L102">        window.read(false);</span>
+<span class="fc" id="L103">        return window.stage;</span>
+    }
+
+    private void build() {
+<span class="fc" id="L107">        stage.setTitle(TITLE);</span>
+<span class="fc" id="L108">        stage.getProperties().put(ReportedProblemsWindow.class, reports);</span>
+<span class="fc" id="L109">        stage.getProperties().put(ReportedProblemsWindow.class.getName(), this);</span>
+
+<span class="fc" id="L111">        String from = reports.settings().subjects().stream().map(ReportSettings.Subject::name)</span>
+<span class="fc" id="L112">                .collect(Collectors.joining(&quot; and &quot;));</span>
+<span class="fc" id="L113">        Label heading = new Label(&quot;Open reports from &quot; + from);</span>
+<span class="fc" id="L114">        heading.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize() * 1.15));</span>
+<span class="fc" id="L115">        HBox top = new HBox(12, heading, grow(), signInBar);</span>
+<span class="fc" id="L116">        top.setAlignment(Pos.CENTER_LEFT);</span>
+
+<span class="fc" id="L118">        search.setId(&quot;reportsSearch&quot;);</span>
+<span class="fc" id="L119">        search.setPromptText(&quot;Search&quot;);</span>
+<span class="fc" id="L120">        search.textProperty().addListener((observed, before, now) -&gt; filter());</span>
+<span class="fc" id="L121">        signInNote.setId(&quot;reportsSignInNote&quot;);</span>
+
+<span class="fc" id="L123">        list.setId(&quot;reportsList&quot;);</span>
+<span class="fc" id="L124">        placeholder.setText(&quot;Reading the reports from GitHub…&quot;);</span>
+<span class="fc" id="L125">        placeholder.setWrapText(true);</span>
+<span class="fc" id="L126">        list.setPlaceholder(placeholder);</span>
+<span class="fc" id="L127">        list.setCellFactory(view -&gt; new ReportCell());</span>
+<span class="fc" id="L128">        list.setOnMouseClicked(event -&gt; {</span>
+<span class="nc bnc" id="L129" title="All 4 branches missed.">            if (event.getButton() == MouseButton.PRIMARY &amp;&amp; event.getClickCount() == 2) {</span>
+<span class="nc" id="L130">                openSelected();</span>
+            }
+<span class="nc" id="L132">        });</span>
+<span class="fc" id="L133">        list.setOnKeyPressed(event -&gt; {</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (event.getCode() == KeyCode.ENTER) {</span>
+<span class="fc" id="L135">                openSelected();</span>
+            }
+<span class="fc" id="L137">        });</span>
+<span class="fc" id="L138">        VBox.setVgrow(list, Priority.ALWAYS);</span>
+
+<span class="fc" id="L140">        status.setId(&quot;reportsStatus&quot;);</span>
+<span class="fc" id="L141">        status.setWrapText(true);</span>
+<span class="fc" id="L142">        refresh.setId(&quot;reportsRefresh&quot;);</span>
+<span class="pc" id="L143">        refresh.setOnAction(event -&gt; read(true));</span>
+<span class="fc" id="L144">        Button report = new Button(&quot;Report a Problem…&quot;);</span>
+<span class="fc" id="L145">        report.setId(&quot;reportsNew&quot;);</span>
+<span class="fc" id="L146">        report.setOnAction(event -&gt; reports.showForm(stage, ReportDraft.empty()));</span>
+<span class="fc" id="L147">        HBox bottom = new HBox(8, status, grow(), refresh, report);</span>
+<span class="fc" id="L148">        bottom.setAlignment(Pos.CENTER_LEFT);</span>
+
+<span class="fc" id="L150">        VBox content = new VBox(8, top, search, signInNote, list, bottom);</span>
+<span class="fc" id="L151">        content.setPadding(new Insets(16));</span>
+<span class="fc" id="L152">        BorderPane root = new BorderPane(content);</span>
+<span class="fc" id="L153">        root.setTop(reports.menuBar(stage));</span>
+<span class="fc" id="L154">        stage.setScene(new Scene(root, 640, Math.min(560, Screen.getPrimary().getVisualBounds().getHeight() - 60)));</span>
+<span class="fc" id="L155">        stage.setOnHidden(event -&gt; signInBar.dispose());</span>
+<span class="fc" id="L156">        showSignInNote();</span>
+<span class="fc" id="L157">    }</span>
+
+    private void showSignInNote() {
+<span class="pc bpc" id="L160" title="1 of 4 branches missed.">        boolean note = reports.signIn().isPresent() &amp;&amp; reports.login().isEmpty();</span>
+<span class="fc" id="L161">        signInNote.setVisible(note);</span>
+<span class="fc" id="L162">        signInNote.setManaged(note);</span>
+<span class="fc" id="L163">    }</span>
+
+    /**
+     * Reads the list, on a thread of its own, and shows it.
+     *
+     * @param fresh whether to ask GitHub even if the list was read a moment ago
+     */
+    void read(boolean fresh) {
+<span class="fc" id="L171">        showSignInNote();</span>
+<span class="fc" id="L172">        refresh.setDisable(true);</span>
+<span class="fc" id="L173">        status.setText(&quot;Reading…&quot;);</span>
+<span class="fc" id="L174">        Thread.ofVirtual().name(&quot;read-reports&quot;).start(() -&gt; {</span>
+            try {
+<span class="fc" id="L176">                ProblemReports.ReportList read = reports.openReports(fresh);</span>
+<span class="fc" id="L177">                Platform.runLater(() -&gt; shown(read));</span>
+<span class="fc" id="L178">            } catch (GitHubException refused) {</span>
+<span class="fc" id="L179">                Platform.runLater(() -&gt; notRead(refused));</span>
+<span class="fc" id="L180">            }</span>
+<span class="fc" id="L181">        });</span>
+<span class="fc" id="L182">    }</span>
+
+    private void shown(ProblemReports.ReportList read) {
+<span class="fc" id="L185">        current = read;</span>
+<span class="fc" id="L186">        issues.setAll(read.issues());</span>
+<span class="fc" id="L187">        filter();</span>
+<span class="fc" id="L188">        refresh.setDisable(false);</span>
+<span class="fc" id="L189">        status.setText(&quot;Read at &quot; + TIME.format(read.readAt().atZone(ZoneId.systemDefault())) + &quot;.&quot;);</span>
+<span class="fc" id="L190">        String from = reports.settings().subjects().stream().map(ReportSettings.Subject::name)</span>
+<span class="fc" id="L191">                .collect(Collectors.joining(&quot; or &quot;));</span>
+<span class="fc" id="L192">        placeholder.setText(&quot;There are no open reports from &quot; + from + &quot;.&quot;);</span>
+<span class="fc" id="L193">        showSignInNote();</span>
+<span class="fc" id="L194">    }</span>
+
+    private void notRead(GitHubException refused) {
+<span class="fc" id="L197">        refresh.setDisable(false);</span>
+<span class="fc" id="L198">        Optional&lt;ProblemReports.ReportList&gt; last = reports.lastList();</span>
+<span class="fc" id="L199">        last.ifPresent(list -&gt; {</span>
+<span class="nc" id="L200">            current = list;</span>
+<span class="nc" id="L201">            issues.setAll(list.issues());</span>
+<span class="nc" id="L202">            filter();</span>
+<span class="nc" id="L203">        });</span>
+<span class="pc" id="L204">        String shownSince = last.map(list -&gt; &quot; The list shown was read at &quot;</span>
+<span class="pc" id="L205">                + TIME.format(list.readAt().atZone(ZoneId.systemDefault())) + &quot;.&quot;).orElse(&quot;&quot;);</span>
+<span class="pc bpc" id="L206" title="2 of 3 branches missed.">        status.setText(switch (refused.reason()) {</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">            case RATE_LIMITED -&gt; (reports.login().isPresent()</span>
+<span class="nc" id="L208">                    ? &quot;GitHub's limit on requests is used up.&quot;</span>
+<span class="fc" id="L209">                    : &quot;GitHub allows 60 requests an hour without sign-in.&quot;)</span>
+<span class="fc" id="L210">                    + refused.until().map(until -&gt; &quot; The list can be read again at &quot;</span>
+<span class="fc" id="L211">                    + TIME.format(until.atZone(ZoneId.systemDefault())) + &quot;.&quot;).orElse(&quot;&quot;)</span>
+<span class="pc bpc" id="L212" title="2 of 4 branches missed.">                    + (reports.login().isPresent() || reports.signIn().isEmpty() ? &quot;&quot; : &quot; Signing in raises the limit.&quot;)</span>
+                    + shownSince;
+<span class="nc" id="L214">            case UNREACHABLE -&gt; &quot;GitHub cannot be reached.&quot; + shownSince;</span>
+<span class="nc" id="L215">            default -&gt; refused.getMessage() + shownSince;</span>
+        });
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        if (last.isEmpty()) {</span>
+<span class="fc" id="L218">            placeholder.setText(&quot;The reports could not be read.&quot;);</span>
+        }
+<span class="fc" id="L220">    }</span>
+
+    private void filter() {
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">        String words = search.getText() == null ? &quot;&quot; : search.getText().strip().toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        shown.setPredicate(issue -&gt; words.isEmpty()</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                || issue.title().toLowerCase(Locale.ROOT).contains(words)</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">                || (&quot;#&quot; + issue.number()).contains(words)</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">                || issue.author().toLowerCase(Locale.ROOT).contains(words));</span>
+<span class="fc" id="L228">    }</span>
+
+    private void openSelected() {
+<span class="fc" id="L231">        Issue selected = list.getSelectionModel().getSelectedItem();</span>
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">        if (selected != null) {</span>
+<span class="fc" id="L233">            reports.open(selected.page());</span>
+        }
+<span class="fc" id="L235">    }</span>
+
+    /** One report: its number and title, then who opened it and when, and how many replies it has. */
+<span class="fc" id="L238">    private final class ReportCell extends ListCell&lt;Issue&gt; {</span>
+
+        @Override
+        protected void updateItem(Issue issue, boolean empty) {
+<span class="fc" id="L242">            super.updateItem(issue, empty);</span>
+<span class="pc bpc" id="L243" title="1 of 4 branches missed.">            if (empty || issue == null) {</span>
+<span class="fc" id="L244">                setGraphic(null);</span>
+<span class="fc" id="L245">                setText(null);</span>
+<span class="fc" id="L246">                return;</span>
+            }
+<span class="fc" id="L248">            Label number = new Label(&quot;#&quot; + issue.number());</span>
+<span class="fc" id="L249">            number.setStyle(&quot;-fx-text-fill: #6e7781;&quot;);</span>
+<span class="fc" id="L250">            Label title = new Label(issue.title());</span>
+<span class="fc" id="L251">            title.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize()));</span>
+<span class="fc" id="L252">            title.setWrapText(true);</span>
+<span class="fc" id="L253">            HBox first = new HBox(8, number, title);</span>
+<span class="pc bpc" id="L254" title="1 of 4 branches missed.">            if (current != null &amp;&amp; current.yours(issue)) {</span>
+<span class="fc" id="L255">                Label yours = new Label(&quot;Yours&quot;);</span>
+<span class="fc" id="L256">                yours.getStyleClass().add(&quot;reports-yours&quot;);</span>
+<span class="fc" id="L257">                yours.setStyle(&quot;-fx-background-color: #ddf4ff; -fx-text-fill: #0969da; -fx-padding: 0 6 0 6;&quot;</span>
+                        + &quot; -fx-background-radius: 8;&quot;);
+<span class="fc" id="L259">                first.getChildren().add(yours);</span>
+            }
+<span class="fc" id="L261">            StringBuilder about = new StringBuilder();</span>
+<span class="fc" id="L262">            List&lt;String&gt; subjectNames = reports.settings().subjects().stream()</span>
+<span class="fc" id="L263">                    .filter(subject -&gt; issue.labels().contains(subject.label()))</span>
+<span class="fc" id="L264">                    .map(ReportSettings.Subject::name).toList();</span>
+<span class="pc bpc" id="L265" title="3 of 4 branches missed.">            if (reports.settings().subjects().size() &gt; 1 &amp;&amp; !subjectNames.isEmpty()) {</span>
+<span class="nc" id="L266">                about.append(String.join(&quot;, &quot;, subjectNames)).append(&quot; · &quot;);</span>
+            }
+<span class="fc" id="L268">            about.append(&quot;opened &quot;).append(DAY.format(issue.opened().atZone(ZoneId.systemDefault())))</span>
+<span class="fc" id="L269">                    .append(&quot; by @&quot;).append(issue.author())</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                    .append(&quot; · &quot;).append(issue.replies() == 1 ? &quot;1 reply&quot; : issue.replies() + &quot; replies&quot;);</span>
+<span class="fc" id="L271">            Label second = new Label(about.toString());</span>
+<span class="fc" id="L272">            second.setStyle(&quot;-fx-text-fill: #6e7781;&quot;);</span>
+<span class="fc" id="L273">            VBox both = new VBox(2, first, second);</span>
+<span class="fc" id="L274">            both.setPrefWidth(0);</span>
+<span class="fc" id="L275">            setGraphic(both);</span>
+<span class="fc" id="L276">            setText(null);</span>
+<span class="fc" id="L277">        }</span>
+    }
+
+    private static Region grow() {
+<span class="fc" id="L281">        Region space = new Region();</span>
+<span class="fc" id="L282">        HBox.setHgrow(space, Priority.ALWAYS);</span>
+<span class="fc" id="L283">        return space;</span>
+    }
+
+    /**
+     * The window a stage shows, for a test.
+     *
+     * @param stage the stage
+     * @return its window
+     */
+    static ReportedProblemsWindow of(Stage stage) {
+<span class="fc" id="L293">        return (ReportedProblemsWindow) stage.getProperties().get(ReportedProblemsWindow.class.getName());</span>
+    }
+
+    /** @return the reports shown, for a test */
+    List&lt;Issue&gt; shownIssues() {
+<span class="fc" id="L298">        return List.copyOf(shown);</span>
+    }
+
+    /** @return the list as read, for a test */
+    ProblemReports.ReportList currentList() {
+<span class="fc" id="L303">        return current;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProblemReports.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">ProblemReports.java</span></div><h1>ProblemReports.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import javafx.scene.control.MenuBar;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.net.URI;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * An application's problem reports: the Report a Problem window, the Reported Problems window, the sign-in to
+ * GitHub they share, and the reading and sending behind them. One for each application, made when its menus
+ * are first built; {@link #running()} gives it to code of the application's own, such as an assistant that
+ * drafts a report.
+ *
+ * &lt;p&gt;Reading needs no sign-in, since the repository is public. Signed in, reads use the person's token, for
+ * GitHub's higher limit, and the person's own reports can be marked.
+ */
+public final class ProblemReports {
+
+    /** How long a list read from GitHub is shown before it is read again. */
+<span class="fc" id="L49">    static final Duration KEEP_LIST = Duration.ofMinutes(5);</span>
+
+<span class="fc" id="L51">    private static final Map&lt;String, ProblemReports&gt; BY_APPLICATION = new ConcurrentHashMap&lt;&gt;();</span>
+    private static volatile ProblemReports first;
+    private static volatile Supplier&lt;ProblemReports&gt; toMake;
+
+    private final String application;
+    private final String version;
+    private final ReportSettings settings;
+    private final Consumer&lt;URI&gt; open;
+    private final Function&lt;Stage, MenuBar&gt; menuBar;
+    private final GitHubClient github;
+    private final Optional&lt;GitHubSignIn&gt; signIn;
+    private volatile PrivacyCheck privacy;
+    private volatile ReportList lastList;
+
+    /**
+     * The open reports of the application, as last read.
+     *
+     * @param issues the reports, the person's own first, then newest first
+     * @param readAt when they were read
+     * @param login  the GitHub name of the person signed in when they were read, if anyone was
+     */
+    public record ReportList(List&lt;Issue&gt; issues, Instant readAt, Optional&lt;String&gt; login) {
+
+        /**
+         * Checks the values.
+         *
+         * @param issues the reports
+         * @param readAt when
+         * @param login  who was signed in
+         */
+<span class="fc" id="L81">        public ReportList {</span>
+<span class="fc" id="L82">            issues = List.copyOf(issues);</span>
+<span class="fc" id="L83">            Objects.requireNonNull(readAt, &quot;readAt&quot;);</span>
+<span class="fc" id="L84">            Objects.requireNonNull(login, &quot;login&quot;);</span>
+<span class="fc" id="L85">        }</span>
+
+        /**
+         * Whether a report is the person's own.
+         *
+         * @param issue the report
+         * @return whether the person signed in opened it
+         */
+        public boolean yours(Issue issue) {
+<span class="fc" id="L94">            return login.filter(name -&gt; name.equalsIgnoreCase(issue.author())).isPresent();</span>
+        }
+    }
+
+    /**
+     * A report of the person's, with the replies to it.
+     *
+     * @param issue   the report
+     * @param replies the newest replies, oldest of them first
+     * @param more    how many older replies are left out
+     */
+    public record WithReplies(Issue issue, List&lt;Reply&gt; replies, int more) {
+
+        /**
+         * Checks the values.
+         *
+         * @param issue   the report
+         * @param replies the replies
+         * @param more    how many are left out
+         */
+<span class="fc" id="L114">        public WithReplies {</span>
+<span class="fc" id="L115">            Objects.requireNonNull(issue, &quot;issue&quot;);</span>
+<span class="fc" id="L116">            replies = List.copyOf(replies);</span>
+<span class="fc" id="L117">        }</span>
+    }
+
+    /**
+     * The problem reports of an application: made once, the first time it is asked for.
+     *
+     * @param application the application's name
+     * @param version     its version, or blank for a development version
+     * @param settings    where its reports go
+     * @param open        how it opens a page in a browser
+     * @param menuBar     the menu bar of a window of the application's, for the reports' windows
+     * @return its problem reports
+     */
+    public static ProblemReports of(String application, String version, ReportSettings settings, Consumer&lt;URI&gt; open,
+                                    Function&lt;Stage, MenuBar&gt; menuBar) {
+<span class="fc" id="L132">        ProblemReports reports = BY_APPLICATION.computeIfAbsent(application, name -&gt; {</span>
+<span class="fc" id="L133">            ReportSettings inThisRun = settings.inThisRun();</span>
+<span class="fc" id="L134">            GitHubClient github = new GitHubClient(inThisRun.api(), inThisRun.web());</span>
+<span class="fc" id="L135">            return new ProblemReports(name, version, inThisRun, open, menuBar, github,</span>
+<span class="fc" id="L136">                    inThisRun.clientId().map(clientId -&gt; GitHubSignIn.forThisComputer(github, clientId)));</span>
+        });
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (first == null) {</span>
+<span class="fc" id="L139">            first = reports;</span>
+        }
+<span class="fc" id="L141">        return reports;</span>
+    }
+
+    /**
+     * Says how the running application's problem reports are made, without making them yet, so that a part of the
+     * application that asks for them before the person has chosen Report a Problem… or Reported Problems, an
+     * assistant's tool for one, still finds them. The first application to say so is the running one.
+     *
+     * @param make makes the application's problem reports, through {@link #of}
+     */
+    public static synchronized void offer(Supplier&lt;ProblemReports&gt; make) {
+<span class="fc" id="L152">        Objects.requireNonNull(make, &quot;make&quot;);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (toMake == null) {</span>
+<span class="fc" id="L154">            toMake = make;</span>
+        }
+<span class="fc" id="L156">    }</span>
+
+    /**
+     * The problem reports of the application that is running: the first that were made, or else made now, as the
+     * application {@linkplain #offer said}.
+     *
+     * @return them, or empty when the application has none
+     */
+    public static Optional&lt;ProblemReports&gt; running() {
+<span class="fc" id="L165">        Supplier&lt;ProblemReports&gt; make = toMake;</span>
+<span class="fc bfc" id="L166" title="All 4 branches covered.">        if (first == null &amp;&amp; make != null) {</span>
+<span class="fc" id="L167">            make.get();</span>
+        }
+<span class="fc" id="L169">        return Optional.ofNullable(first);</span>
+    }
+
+    /**
+     * Problem reports made directly, for a test.
+     *
+     * @param application the application's name
+     * @param version     its version
+     * @param settings    where reports go
+     * @param open        how it opens a page
+     * @param menuBar     a window's menu bar
+     * @param github      the client of GitHub
+     * @param signIn      the sign-in, if there is a GitHub app to sign in through
+     */
+    ProblemReports(String application, String version, ReportSettings settings, Consumer&lt;URI&gt; open,
+<span class="fc" id="L184">                   Function&lt;Stage, MenuBar&gt; menuBar, GitHubClient github, Optional&lt;GitHubSignIn&gt; signIn) {</span>
+<span class="fc" id="L185">        this.application = Objects.requireNonNull(application, &quot;application&quot;);</span>
+<span class="fc" id="L186">        this.version = Objects.requireNonNull(version, &quot;version&quot;);</span>
+<span class="fc" id="L187">        this.settings = Objects.requireNonNull(settings, &quot;settings&quot;);</span>
+<span class="fc" id="L188">        this.open = Objects.requireNonNull(open, &quot;open&quot;);</span>
+<span class="fc" id="L189">        this.menuBar = Objects.requireNonNull(menuBar, &quot;menuBar&quot;);</span>
+<span class="fc" id="L190">        this.github = Objects.requireNonNull(github, &quot;github&quot;);</span>
+<span class="fc" id="L191">        this.signIn = Objects.requireNonNull(signIn, &quot;signIn&quot;);</span>
+<span class="fc" id="L192">    }</span>
+
+    /** @return the application's name */
+    public String application() {
+<span class="fc" id="L196">        return application;</span>
+    }
+
+    /** @return the application's version, or blank for a development version */
+    public String version() {
+<span class="nc" id="L201">        return version;</span>
+    }
+
+    /** @return where its reports go, as this run uses them */
+    public ReportSettings settings() {
+<span class="fc" id="L206">        return settings;</span>
+    }
+
+    /** @return the sign-in to GitHub, when the application has a GitHub app to sign in through */
+    public Optional&lt;GitHubSignIn&gt; signIn() {
+<span class="fc" id="L211">        return signIn;</span>
+    }
+
+    /** @return the GitHub name of the person signed in here, if anyone is */
+    public Optional&lt;String&gt; login() {
+<span class="fc" id="L216">        return signIn.flatMap(GitHubSignIn::login);</span>
+    }
+
+    /** @return the client of GitHub */
+    GitHubClient github() {
+<span class="fc" id="L221">        return github;</span>
+    }
+
+    /**
+     * Opens a page in the browser.
+     *
+     * @param page the page
+     */
+    void open(URI page) {
+<span class="fc" id="L230">        open.accept(page);</span>
+<span class="fc" id="L231">    }</span>
+
+    /**
+     * The menu bar for a window of the reports.
+     *
+     * @param stage the window
+     * @return its menu bar
+     */
+    MenuBar menuBar(Stage stage) {
+<span class="fc" id="L240">        return menuBar.apply(stage);</span>
+    }
+
+    /** @return the check of what a report must not make public, for the person on this computer */
+    PrivacyCheck privacy() {
+<span class="fc" id="L245">        PrivacyCheck check = privacy;</span>
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">        if (check == null) {</span>
+<span class="nc" id="L247">            check = PrivacyCheck.forThisComputer();</span>
+<span class="nc" id="L248">            privacy = check;</span>
+        }
+<span class="fc" id="L250">        return check;</span>
+    }
+
+    /**
+     * Uses a given privacy check, for a test.
+     *
+     * @param check the check
+     */
+    void usePrivacy(PrivacyCheck check) {
+<span class="fc" id="L259">        privacy = check;</span>
+<span class="fc" id="L260">    }</span>
+
+    // ---------------------------------------------------------------- the windows
+
+    /**
+     * Opens the Report a Problem window, filled in with a draft. Nothing is sent until the person sends it. Call on
+     * the JavaFX application thread.
+     *
+     * @param owner the window it is opened from; may be {@code null}
+     * @param draft what is written so far
+     * @return the window
+     */
+    public Stage showForm(Window owner, ReportDraft draft) {
+<span class="fc" id="L273">        return ReportWindow.show(this, owner, draft);</span>
+    }
+
+    /**
+     * Opens the Reported Problems window, or brings it to the front. Call on the JavaFX application thread.
+     *
+     * @param owner the window it is opened from; may be {@code null}
+     * @return the window
+     */
+    public Stage showList(Window owner) {
+<span class="fc" id="L283">        return ReportedProblemsWindow.show(this, owner);</span>
+    }
+
+    // ---------------------------------------------------------------- what a report says
+
+    /**
+     * What a report about a subject says about it, with the line that says where it was sent from, checked for
+     * what must not be public.
+     *
+     * @param subject the application the report is about
+     * @return the About section's text
+     */
+    public String about(ReportSettings.Subject subject) {
+        String facts;
+        try {
+<span class="fc" id="L298">            facts = subject.facts().get();</span>
+<span class="nc" id="L299">        } catch (RuntimeException unreadable) {</span>
+<span class="nc" id="L300">            facts = &quot;&quot;;</span>
+<span class="fc" id="L301">        }</span>
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">        return privacy().scrubbed(ReportText.about(facts == null ? &quot;&quot; : facts,</span>
+<span class="fc" id="L303">                ReportText.sentFrom(application, version, subject.name())));</span>
+    }
+
+    /** @return the warnings and errors the application logged in this run, checked for what must not be public */
+    public String recentLog() {
+        List&lt;String&gt; lines;
+        try {
+<span class="fc" id="L310">            lines = settings.recentLog().get();</span>
+<span class="nc" id="L311">        } catch (RuntimeException unreadable) {</span>
+<span class="nc" id="L312">            lines = List.of();</span>
+<span class="fc" id="L313">        }</span>
+<span class="pc bpc" id="L314" title="1 of 2 branches missed.">        return lines == null ? &quot;&quot; : privacy().scrubbed(String.join(&quot;\n&quot;, lines));</span>
+    }
+
+    // ---------------------------------------------------------------- reading and sending
+
+    /**
+     * Sends a report under the name of the person signed in.
+     *
+     * @param title the title
+     * @param body  the text
+     * @return the issue GitHub opened
+     * @throws GitHubException when nobody is signed in, GitHub refuses, or it cannot be reached
+     */
+    public Issue send(String title, String body) throws GitHubException {
+<span class="pc" id="L328">        GitHubSignIn signedIn = signIn.orElseThrow(() -&gt; new GitHubException(GitHubException.Reason.NOT_SIGNED_IN,</span>
+                &quot;This application has no GitHub app to sign in through.&quot;));
+<span class="fc" id="L330">        Issue issue = signedIn.withToken(token -&gt; github.open(settings.repository(), title, body, token));</span>
+<span class="fc" id="L331">        lastList = null;</span>
+<span class="fc" id="L332">        return issue;</span>
+    }
+
+    /**
+     * The open reports from every application a report can be about, the person's own first, then newest
+     * first. A list read in the last five minutes is given again without asking GitHub, unless asked for fresh.
+     *
+     * @param fresh whether to read it again even if it was read a moment ago
+     * @return the list
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public ReportList openReports(boolean fresh) throws GitHubException {
+<span class="fc" id="L344">        ReportList last = lastList;</span>
+<span class="fc" id="L345">        Optional&lt;String&gt; login = login();</span>
+<span class="pc bpc" id="L346" title="1 of 6 branches missed.">        if (!fresh &amp;&amp; last != null &amp;&amp; last.login().equals(login)</span>
+<span class="pc bpc" id="L347" title="1 of 2 branches missed.">                &amp;&amp; last.readAt().plus(KEEP_LIST).isAfter(Instant.now())) {</span>
+<span class="fc" id="L348">            return last;</span>
+        }
+<span class="fc" id="L350">        Map&lt;Long, Issue&gt; issues = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        for (ReportSettings.Subject subject : settings.subjects()) {</span>
+<span class="fc bfc" id="L352" title="All 2 branches covered.">            for (Issue issue : read(token -&gt; github.issues(settings.repository(),</span>
+<span class="fc" id="L353">                    GitHubClient.IssueQuery.open(subject.label()), token))) {</span>
+<span class="fc" id="L354">                issues.putIfAbsent(issue.number(), issue);</span>
+<span class="fc" id="L355">            }</span>
+<span class="fc" id="L356">        }</span>
+<span class="fc" id="L357">        List&lt;Issue&gt; sorted = new ArrayList&lt;&gt;(issues.values());</span>
+<span class="fc" id="L358">        ReportList unsorted = new ReportList(List.of(), Instant.now(), login);</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">        sorted.sort(Comparator.comparing((Issue issue) -&gt; !unsorted.yours(issue))</span>
+<span class="fc" id="L360">                .thenComparing(Issue::opened, Comparator.reverseOrder()));</span>
+<span class="fc" id="L361">        ReportList list = new ReportList(sorted, Instant.now(), login);</span>
+<span class="fc" id="L362">        lastList = list;</span>
+<span class="fc" id="L363">        return list;</span>
+    }
+
+    /** @return the list as last read, if it has been read */
+    public Optional&lt;ReportList&gt; lastList() {
+<span class="fc" id="L368">        return Optional.ofNullable(lastList);</span>
+    }
+
+    /**
+     * A person's reports, open or closed, newest first, with the newest replies to each: what an assistant reads
+     * to answer &quot;what happened to my report?&quot;. Only reports carrying the label of an application a report can be
+     * about are given.
+     *
+     * @param login      the person's GitHub name
+     * @param maxReports the most reports to give
+     * @param maxReplies the most replies of each to give, the newest
+     * @return the reports
+     * @throws GitHubException when GitHub refuses or cannot be reached
+     */
+    public List&lt;WithReplies&gt; reportsBy(String login, int maxReports, int maxReplies) throws GitHubException {
+<span class="fc" id="L383">        List&lt;String&gt; labels = settings.subjects().stream().map(ReportSettings.Subject::label).toList();</span>
+<span class="fc" id="L384">        List&lt;Issue&gt; theirs = read(token -&gt; github.issues(settings.repository(),</span>
+<span class="fc" id="L385">                GitHubClient.IssueQuery.openedBy(login), token)).stream()</span>
+<span class="fc" id="L386">                .filter(issue -&gt; issue.labels().stream().anyMatch(labels::contains))</span>
+<span class="fc" id="L387">                .limit(maxReports)</span>
+<span class="fc" id="L388">                .toList();</span>
+<span class="fc" id="L389">        List&lt;WithReplies&gt; reports = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L390" title="All 2 branches covered.">        for (Issue issue : theirs) {</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">            List&lt;Reply&gt; replies = issue.replies() == 0 ? List.of()</span>
+<span class="fc" id="L392">                    : read(token -&gt; github.replies(settings.repository(), issue.number(), token));</span>
+<span class="fc" id="L393">            int more = Math.max(0, replies.size() - maxReplies);</span>
+<span class="fc" id="L394">            reports.add(new WithReplies(issue, replies.subList(more, replies.size()), more));</span>
+<span class="fc" id="L395">        }</span>
+<span class="fc" id="L396">        return reports;</span>
+    }
+
+    /** A read from GitHub, with a token or without. */
+    @FunctionalInterface
+    private interface Read&lt;T&gt; {
+        T call(Optional&lt;String&gt; token) throws GitHubException;
+    }
+
+    /**
+     * Reads with the person's token when someone is signed in, for GitHub's higher limit, and without one when
+     * nobody is or GitHub no longer accepts the sign-in.
+     */
+    private &lt;T&gt; T read(Read&lt;T&gt; call) throws GitHubException {
+<span class="pc bpc" id="L410" title="1 of 4 branches missed.">        if (signIn.isPresent() &amp;&amp; signIn.get().current().isPresent()) {</span>
+            try {
+<span class="fc" id="L412">                return signIn.get().withToken(token -&gt; call.call(Optional.of(token)));</span>
+<span class="fc" id="L413">            } catch (GitHubException refused) {</span>
+<span class="pc bpc" id="L414" title="1 of 2 branches missed.">                if (refused.reason() != GitHubException.Reason.SIGN_IN_REFUSED</span>
+<span class="nc bnc" id="L415" title="All 2 branches missed.">                        &amp;&amp; refused.reason() != GitHubException.Reason.NOT_SIGNED_IN) {</span>
+<span class="nc" id="L416">                    throw refused;</span>
+                }
+            }
+        }
+<span class="fc" id="L420">        return call.call(Optional.empty());</span>
+    }
+
+    /**
+     * Forgets the problem reports made so far, for a test.
+     */
+    static void forgetAll() {
+<span class="fc" id="L427">        BY_APPLICATION.clear();</span>
+<span class="fc" id="L428">        first = null;</span>
+<span class="fc" id="L429">        toMake = null;</span>
+<span class="fc" id="L430">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

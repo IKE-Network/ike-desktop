@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SignIn.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">SignIn.java</span></div><h1>SignIn.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * A person's sign-in to GitHub, as the credential store keeps it. Its text form never shows a token.
+ *
+ * @param login          the person's GitHub name
+ * @param token          the token sent with requests
+ * @param tokenExpires   when the token expires, or {@code null} when it does not
+ * @param refreshToken   the token that renews it, or blank when it does not expire
+ * @param refreshExpires when the renewing token expires, or {@code null}
+ */
+public record SignIn(String login, String token, Instant tokenExpires, String refreshToken, Instant refreshExpires) {
+
+    /** How long before a token expires it is renewed, so it does not expire on the way to GitHub. */
+<span class="fc" id="L36">    static final Duration MARGIN = Duration.ofMinutes(5);</span>
+
+    /**
+     * Checks the values.
+     *
+     * @param login          the GitHub name
+     * @param token          the token
+     * @param tokenExpires   when it expires, or {@code null}
+     * @param refreshToken   the renewing token, or blank
+     * @param refreshExpires when that expires, or {@code null}
+     */
+<span class="fc" id="L47">    public SignIn {</span>
+<span class="fc" id="L48">        Objects.requireNonNull(login, &quot;login&quot;);</span>
+<span class="fc" id="L49">        Objects.requireNonNull(token, &quot;token&quot;);</span>
+<span class="fc" id="L50">        Objects.requireNonNull(refreshToken, &quot;refreshToken&quot;);</span>
+<span class="fc" id="L51">    }</span>
+
+    /**
+     * The sign-in GitHub granted, as of a moment.
+     *
+     * @param login   the person's GitHub name
+     * @param granted what GitHub granted
+     * @param now     the moment it was granted
+     * @return the sign-in
+     */
+    static SignIn of(String login, GitHubClient.Granted granted, Instant now) {
+<span class="fc" id="L62">        return new SignIn(login, granted.token(),</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                granted.expiresIn().isZero() ? null : now.plus(granted.expiresIn()),</span>
+<span class="fc" id="L64">                granted.refreshToken(),</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                granted.refreshExpires().isZero() ? null : now.plus(granted.refreshExpires()));</span>
+    }
+
+    /**
+     * Whether the token should be renewed before it is used.
+     *
+     * @param now the time now
+     * @return whether it expires within {@link #MARGIN}
+     */
+    boolean needsRenewal(Instant now) {
+<span class="fc bfc" id="L75" title="All 4 branches covered.">        return tokenExpires != null &amp;&amp; !now.plus(MARGIN).isBefore(tokenExpires);</span>
+    }
+
+    /** @return the sign-in as the credential store keeps it */
+    String toJson() {
+<span class="fc" id="L80">        Map&lt;String, Object&gt; members = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L81">        members.put(&quot;login&quot;, login);</span>
+<span class="fc" id="L82">        members.put(&quot;token&quot;, token);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        members.put(&quot;tokenExpires&quot;, tokenExpires == null ? null : tokenExpires.toString());</span>
+<span class="fc" id="L84">        members.put(&quot;refreshToken&quot;, refreshToken);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        members.put(&quot;refreshExpires&quot;, refreshExpires == null ? null : refreshExpires.toString());</span>
+<span class="fc" id="L86">        return Json.write(members);</span>
+    }
+
+    /**
+     * A sign-in as the credential store keeps it.
+     *
+     * @param json its text
+     * @return the sign-in
+     * @throws IllegalArgumentException when the text is not a sign-in
+     */
+    static SignIn fromJson(String json) {
+<span class="fc" id="L97">        Map&lt;String, Object&gt; members = Json.object(json);</span>
+<span class="fc" id="L98">        String login = Json.text(members, &quot;login&quot;);</span>
+<span class="fc" id="L99">        String token = Json.text(members, &quot;token&quot;);</span>
+<span class="pc bpc" id="L100" title="1 of 4 branches missed.">        if (login.isBlank() || token.isBlank()) {</span>
+<span class="fc" id="L101">            throw new IllegalArgumentException(&quot;Not a sign-in&quot;);</span>
+        }
+<span class="fc" id="L103">        return new SignIn(login, token, instant(Json.text(members, &quot;tokenExpires&quot;)),</span>
+<span class="fc" id="L104">                Json.text(members, &quot;refreshToken&quot;), instant(Json.text(members, &quot;refreshExpires&quot;)));</span>
+    }
+
+    private static Instant instant(String text) {
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        return text.isBlank() ? null : Instant.parse(text);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L113">        return &quot;SignIn[login=&quot; + login + &quot;, tokenExpires=&quot; + tokenExpires + &quot;, refreshExpires=&quot; + refreshExpires + &quot;]&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

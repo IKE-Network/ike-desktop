@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrivacyCheck.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">PrivacyCheck.java</span></div><h1>PrivacyCheck.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.net.InetAddress;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What a report must not make public, as far as it can be found mechanically: every report on GitHub is public.
+ * &lt;ul&gt;
+ *   &lt;li&gt;A path in a person's home folder becomes {@code ~}, and the computer's name becomes &quot;this computer&quot;,
+ *       without asking.&lt;/li&gt;
+ *   &lt;li&gt;Anything that looks like a key, token or password, an email address, and the person's user name on the
+ *       computer are found, for the person to remove or keep on purpose.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * The text of a licensed terminology, or a patient's data, cannot be found this way: the person's own reading,
+ * and in Komet the Assistant's, is the check for those.
+ */
+public final class PrivacyCheck {
+
+    /** What was found. */
+<span class="fc" id="L43">    public enum Kind {</span>
+        /** Something that looks like a key, a token or a password. */
+<span class="fc" id="L45">        KEY(&quot;a key or token&quot;),</span>
+        /** An email address. */
+<span class="fc" id="L47">        EMAIL(&quot;an email address&quot;),</span>
+        /** The person's user name on this computer. */
+<span class="fc" id="L49">        USER_NAME(&quot;your user name on this computer&quot;);</span>
+
+        private final String words;
+
+<span class="fc" id="L53">        Kind(String words) {</span>
+<span class="fc" id="L54">            this.words = words;</span>
+<span class="fc" id="L55">        }</span>
+
+        /** @return what it is, in words a person can be shown */
+        public String words() {
+<span class="fc" id="L59">            return words;</span>
+        }
+    }
+
+    /**
+     * Something in a report that may not belong in public.
+     *
+     * @param kind what it looks like
+     * @param text the text found
+     */
+<span class="fc" id="L69">    public record Finding(Kind kind, String text) {</span>
+    }
+
+<span class="fc" id="L72">    private static final Pattern KEYS = Pattern.compile(</span>
+            &quot;sk-ant-[A-Za-z0-9_\\-]{8,}&quot;
+                    + &quot;|\\bgh[pousr]_[A-Za-z0-9]{20,}&quot;
+                    + &quot;|\\bgithub_pat_[A-Za-z0-9_]{20,}&quot;
+                    + &quot;|\\bAKIA[0-9A-Z]{16}\\b&quot;
+                    + &quot;|\\bxox[abprs]-[A-Za-z0-9\\-]{10,}&quot;
+                    + &quot;|-----BEGIN [A-Z ]*PRIVATE KEY-----&quot;
+                    + &quot;|(?i)\\b(?:password|passwd|secret|api[_-]?key)\\s*[:=]\\s*\\S+&quot;);
+
+<span class="fc" id="L81">    private static final Pattern EMAILS = Pattern.compile(&quot;[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}&quot;);</span>
+
+    /** A home folder of anyone, on macOS, Linux or Windows, up to the folder's own name. */
+<span class="fc" id="L84">    private static final Pattern HOMES = Pattern.compile(</span>
+            &quot;(?:/Users/|/home/)[^/\\s:\&quot;'`]+|(?i:[A-Z]:\\\\Users\\\\)[^\\\\\\s:\&quot;'`]+&quot;);
+
+    private final String home;
+    private final String userName;
+    private final List&lt;String&gt; computerNames;
+
+    /**
+     * A check that knows the person's home folder, user name and computer's names.
+     *
+     * @param home          the home folder
+     * @param userName      the user name
+     * @param computerNames the computer's names, such as {@code Graphlet.local} and {@code Graphlet}
+     */
+<span class="fc" id="L98">    PrivacyCheck(String home, String userName, List&lt;String&gt; computerNames) {</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        this.home = home == null ? &quot;&quot; : home;</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        this.userName = userName == null ? &quot;&quot; : userName;</span>
+<span class="fc" id="L101">        this.computerNames = computerNames.stream()</span>
+<span class="pc bpc" id="L102" title="1 of 4 branches missed.">                .filter(name -&gt; name.length() &gt;= 3 &amp;&amp; !name.equalsIgnoreCase(&quot;localhost&quot;))</span>
+<span class="fc" id="L103">                .sorted((a, b) -&gt; b.length() - a.length()).toList();</span>
+<span class="fc" id="L104">    }</span>
+
+    /**
+     * The check for the person running the application on this computer. Finding the computer's name may ask the
+     * network, so it waits at most two seconds for it.
+     *
+     * @return the check
+     */
+    public static PrivacyCheck forThisComputer() {
+<span class="fc" id="L113">        Set&lt;String&gt; names = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (String variable : List.of(&quot;HOSTNAME&quot;, &quot;COMPUTERNAME&quot;)) {</span>
+<span class="fc" id="L115">            String name = System.getenv(variable);</span>
+<span class="pc bpc" id="L116" title="3 of 4 branches missed.">            if (name != null &amp;&amp; !name.isBlank()) {</span>
+<span class="nc" id="L117">                names.add(name.strip());</span>
+            }
+<span class="fc" id="L119">        }</span>
+        try {
+<span class="fc" id="L121">            String host = CompletableFuture.supplyAsync(() -&gt; {</span>
+                try {
+<span class="fc" id="L123">                    return InetAddress.getLocalHost().getHostName();</span>
+<span class="nc" id="L124">                } catch (java.io.IOException unknown) {</span>
+<span class="nc" id="L125">                    return &quot;&quot;;</span>
+                }
+<span class="fc" id="L127">            }).get(2, TimeUnit.SECONDS);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (!host.isBlank()) {</span>
+<span class="fc" id="L129">                names.add(host);</span>
+            }
+<span class="nc" id="L131">        } catch (Exception slowOrUnknown) {</span>
+            // The names from the environment, if any, are what there is.
+<span class="fc" id="L133">        }</span>
+<span class="fc" id="L134">        Set&lt;String&gt; withShortNames = new LinkedHashSet&lt;&gt;(names);</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (String name : names) {</span>
+<span class="fc" id="L136">            int dot = name.indexOf('.');</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">            if (dot &gt; 0) {</span>
+<span class="fc" id="L138">                withShortNames.add(name.substring(0, dot));</span>
+            }
+<span class="fc" id="L140">        }</span>
+<span class="fc" id="L141">        return new PrivacyCheck(System.getProperty(&quot;user.home&quot;, &quot;&quot;), System.getProperty(&quot;user.name&quot;, &quot;&quot;),</span>
+<span class="fc" id="L142">                List.copyOf(withShortNames));</span>
+    }
+
+    /**
+     * The text with every home folder path written from {@code ~}, and the computer's name replaced by &quot;this
+     * computer&quot;.
+     *
+     * @param text the text
+     * @return the text, changed where it needed it
+     */
+    public String scrubbed(String text) {
+<span class="fc" id="L153">        String scrubbed = text;</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (home.length() &gt; 1) {</span>
+<span class="fc" id="L155">            scrubbed = scrubbed.replace(home, &quot;~&quot;);</span>
+        }
+<span class="fc" id="L157">        scrubbed = HOMES.matcher(scrubbed).replaceAll(&quot;~&quot;);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (String name : computerNames) {</span>
+<span class="fc" id="L159">            scrubbed = Pattern.compile(&quot;(?i)\\b&quot; + Pattern.quote(name) + &quot;\\b&quot;).matcher(scrubbed)</span>
+<span class="fc" id="L160">                    .replaceAll(&quot;this computer&quot;);</span>
+<span class="fc" id="L161">        }</span>
+<span class="fc" id="L162">        return scrubbed;</span>
+    }
+
+    /**
+     * What in the text may not belong in public, each once, in the order found.
+     *
+     * @param text the text
+     * @return the findings
+     */
+    public List&lt;Finding&gt; findings(String text) {
+<span class="fc" id="L172">        Set&lt;Finding&gt; found = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L173">        add(found, Kind.KEY, KEYS.matcher(text));</span>
+<span class="fc" id="L174">        Matcher emails = EMAILS.matcher(text);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        while (emails.find()) {</span>
+<span class="fc" id="L176">            String email = emails.group();</span>
+            // An address of the IKE Network or of GitHub's own is public already.
+<span class="fc" id="L178">            String domain = email.substring(email.indexOf('@') + 1).toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L179" title="2 of 6 branches missed.">            if (!domain.equals(&quot;ike.network&quot;) &amp;&amp; !domain.endsWith(&quot;.github.com&quot;) &amp;&amp; !domain.equals(&quot;github.com&quot;)) {</span>
+<span class="fc" id="L180">                found.add(new Finding(Kind.EMAIL, email));</span>
+            }
+<span class="fc" id="L182">        }</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">        if (userName.length() &gt;= 3) {</span>
+<span class="fc" id="L184">            Matcher name = Pattern.compile(&quot;(?i)(?&lt;![A-Za-z0-9_])&quot; + Pattern.quote(userName) + &quot;(?![A-Za-z0-9_])&quot;)</span>
+<span class="fc" id="L185">                    .matcher(text);</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            if (name.find()) {</span>
+<span class="fc" id="L187">                found.add(new Finding(Kind.USER_NAME, name.group()));</span>
+            }
+        }
+<span class="fc" id="L190">        return new ArrayList&lt;&gt;(found);</span>
+    }
+
+    private static void add(Set&lt;Finding&gt; found, Kind kind, Matcher matcher) {
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        while (matcher.find()) {</span>
+<span class="fc" id="L195">            found.add(new Finding(kind, matcher.group()));</span>
+        }
+<span class="fc" id="L197">    }</span>
+
+    /**
+     * The text without a finding: every place it occurs is replaced by a mark that says what was there.
+     *
+     * @param text    the text
+     * @param finding the finding
+     * @return the text without it
+     */
+    public static String without(String text, Finding finding) {
+<span class="fc" id="L207">        return text.replace(finding.text(), &quot;[&quot; + finding.kind().words() + &quot; removed]&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

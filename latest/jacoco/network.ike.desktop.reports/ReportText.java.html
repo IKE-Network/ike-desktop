@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportText.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">ReportText.java</span></div><h1>ReportText.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * A report's text, the same by either way it reaches GitHub: sent through GitHub's API, or opened on GitHub's
+ * new-issue page with the application's issue template. The template's fields have the ids
+ * {@code what-happened}, {@code expected}, {@code steps}, {@code about} and {@code log}, and their labels are
+ * the headings here, so GitHub writes the same text from the page as the application sends.
+ *
+ * &lt;p&gt;The last line of the About section says which application sent it, and which application it is about
+ * when that is another: &quot;Sent from Komet 26.1213.1500.&quot; A workflow in the repository reads that line and gives
+ * the report its label, since GitHub drops the labels of an issue sent by someone who cannot push.
+ */
+public final class ReportText {
+
+    /** The most characters GitHub accepts in an issue's text. */
+    public static final int MAX_TEXT = 65_536;
+
+    /** The longest new-issue page address the application opens: GitHub refuses one that is too long. */
+    static final int MAX_ADDRESS = 7_500;
+
+    /** What GitHub writes for a field left empty in an issue form. */
+    static final String NO_RESPONSE = &quot;_No response_&quot;;
+
+    /** Said in a field that was shortened to fit the page's address. */
+    static final String SHORTENED = &quot;(Shortened. The whole report is on your clipboard: paste it over this text.)&quot;;
+
+<span class="fc" id="L51">    private static final Pattern BACKTICKS = Pattern.compile(&quot;`{3,}&quot;);</span>
+
+    private ReportText() {
+    }
+
+    /**
+     * What a report says, field by field.
+     *
+     * @param title        its title
+     * @param whatHappened what happened
+     * @param expected     what the person expected
+     * @param steps        the steps to make it happen again
+     * @param about        what it says about the application, with the line that says where it was sent from
+     * @param log          the warnings and errors the person chose to add, or blank
+     */
+<span class="fc" id="L66">    public record Fields(String title, String whatHappened, String expected, String steps, String about, String log) {</span>
+    }
+
+    /**
+     * The line that says which application sent a report, and which it is about when that is another.
+     *
+     * @param application the application it is sent from
+     * @param version     its version, or blank for a development version
+     * @param about       the application it is about
+     * @return the line
+     */
+    public static String sentFrom(String application, String version, String about) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        String line = &quot;Sent from &quot; + application + (version.isBlank() ? &quot; (a development version)&quot; : &quot; &quot; + version);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        return line + (about.equals(application) ? &quot;.&quot; : &quot;, about &quot; + about + &quot;.&quot;);</span>
+    }
+
+    /**
+     * The About section of a report: what it says about the application, then where it was sent from.
+     *
+     * @param facts    the application's facts
+     * @param sentFrom the line that says where it was sent from
+     * @return the section's text
+     */
+    public static String about(String facts, String sentFrom) {
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        return (facts.isBlank() ? &quot;&quot; : facts.strip() + &quot;\n\n&quot;) + sentFrom;</span>
+    }
+
+    /**
+     * A report's text, as GitHub's API is sent it.
+     *
+     * @param fields the fields
+     * @return the text, in Markdown
+     */
+    public static String body(Fields fields) {
+<span class="fc" id="L100">        StringBuilder text = new StringBuilder();</span>
+<span class="fc" id="L101">        section(text, &quot;What happened&quot;, fields.whatHappened());</span>
+<span class="fc" id="L102">        section(text, &quot;What you expected&quot;, fields.expected());</span>
+<span class="fc" id="L103">        section(text, &quot;Steps to repeat it&quot;, fields.steps());</span>
+<span class="fc" id="L104">        text.append(&quot;### About this application\n\n&quot;).append(block(fields.about()));</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (!fields.log().isBlank()) {</span>
+<span class="fc" id="L106">            text.append(&quot;\n\n### Recent warnings and errors\n\n&quot;).append(block(fields.log()));</span>
+        }
+<span class="fc" id="L108">        return text.toString();</span>
+    }
+
+    private static void section(StringBuilder text, String heading, String value) {
+<span class="fc" id="L112">        text.append(&quot;### &quot;).append(heading).append(&quot;\n\n&quot;)</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                .append(value.isBlank() ? NO_RESPONSE : value.strip()).append(&quot;\n\n&quot;);</span>
+<span class="fc" id="L114">    }</span>
+
+    /** Text as a block GitHub shows as written, fenced by more backticks than the text has in a row. */
+    static String block(String value) {
+<span class="fc" id="L118">        int longest = 2;</span>
+<span class="fc" id="L119">        Matcher run = BACKTICKS.matcher(value);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        while (run.find()) {</span>
+<span class="fc" id="L121">            longest = Math.max(longest, run.group().length());</span>
+        }
+<span class="fc" id="L123">        String fence = &quot;`&quot;.repeat(longest + 1);</span>
+<span class="fc" id="L124">        return fence + &quot;text\n&quot; + value.strip() + &quot;\n&quot; + fence;</span>
+    }
+
+    /**
+     * The new-issue page of a repository, with the template and the report filled in.
+     *
+     * @param page    the page's address, and whether the report had to be shortened to fit it
+     * @param whole   the whole report, for the clipboard when it was shortened
+     */
+<span class="fc" id="L133">    public record NewIssuePage(URI page, boolean shortened, String whole) {</span>
+    }
+
+    /**
+     * The new-issue page for a report. When the whole report makes the address longer than GitHub takes, the
+     * warnings and errors are left out first and then the longest fields are shortened, each saying the whole
+     * report is on the clipboard.
+     *
+     * @param web        GitHub's site
+     * @param repository the repository, as {@code owner/name}
+     * @param template   the application's issue template
+     * @param fields     the report
+     * @return the page
+     */
+    public static NewIssuePage newIssuePage(URI web, String repository, String template, Fields fields) {
+<span class="fc" id="L148">        URI page = page(web, repository, template, fields);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (page.toString().length() &lt;= MAX_ADDRESS) {</span>
+<span class="fc" id="L150">            return new NewIssuePage(page, false, body(fields));</span>
+        }
+<span class="fc" id="L152">        String happened = fields.whatHappened();</span>
+<span class="fc" id="L153">        String expected = fields.expected();</span>
+<span class="fc" id="L154">        String steps = fields.steps();</span>
+<span class="fc" id="L155">        Fields shortened = new Fields(fields.title(), happened, expected, steps, fields.about(), &quot;&quot;);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        while (page(web, repository, template, shortened).toString().length() &gt; MAX_ADDRESS) {</span>
+<span class="pc bpc" id="L157" title="2 of 4 branches missed.">            if (happened.length() &gt;= expected.length() &amp;&amp; happened.length() &gt;= steps.length()) {</span>
+<span class="fc" id="L158">                happened = cut(happened);</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">            } else if (expected.length() &gt;= steps.length()) {</span>
+<span class="nc" id="L160">                expected = cut(expected);</span>
+            } else {
+<span class="nc" id="L162">                steps = cut(steps);</span>
+            }
+<span class="pc bpc" id="L164" title="5 of 6 branches missed.">            if (happened.isEmpty() &amp;&amp; expected.isEmpty() &amp;&amp; steps.isEmpty()) {</span>
+<span class="nc" id="L165">                break;</span>
+            }
+<span class="fc" id="L167">            shortened = new Fields(fields.title(), marked(happened, fields.whatHappened()),</span>
+<span class="fc" id="L168">                    marked(expected, fields.expected()), marked(steps, fields.steps()), fields.about(), &quot;&quot;);</span>
+        }
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">        if (!shortened.whatHappened().contains(SHORTENED) &amp;&amp; !shortened.expected().contains(SHORTENED)</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">                &amp;&amp; !shortened.steps().contains(SHORTENED)) {</span>
+            // Only the warnings and errors were left out: say so where the person reads first.
+<span class="fc" id="L173">            shortened = new Fields(shortened.title(), shortened.whatHappened().strip() + &quot;\n\n&quot; + SHORTENED,</span>
+<span class="fc" id="L174">                    shortened.expected(), shortened.steps(), shortened.about(), &quot;&quot;);</span>
+        }
+<span class="fc" id="L176">        return new NewIssuePage(page(web, repository, template, shortened), true, body(fields));</span>
+    }
+
+    private static String cut(String text) {
+<span class="fc" id="L180">        return text.substring(0, text.length() * 4 / 5);</span>
+    }
+
+    private static String marked(String kept, String whole) {
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        return kept.length() == whole.length() ? whole : kept.strip() + &quot;…\n\n&quot; + SHORTENED;</span>
+    }
+
+    private static URI page(URI web, String repository, String template, Fields fields) {
+<span class="fc" id="L188">        Map&lt;String, String&gt; query = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L189">        query.put(&quot;template&quot;, template);</span>
+<span class="fc" id="L190">        query.put(&quot;title&quot;, fields.title());</span>
+<span class="fc" id="L191">        query.put(&quot;what-happened&quot;, fields.whatHappened());</span>
+<span class="fc" id="L192">        query.put(&quot;expected&quot;, fields.expected());</span>
+<span class="fc" id="L193">        query.put(&quot;steps&quot;, fields.steps());</span>
+<span class="fc" id="L194">        query.put(&quot;about&quot;, fields.about());</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (!fields.log().isBlank()) {</span>
+<span class="fc" id="L196">            query.put(&quot;log&quot;, fields.log());</span>
+        }
+<span class="fc" id="L198">        StringBuilder address = new StringBuilder(web.toString());</span>
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">        if (address.charAt(address.length() - 1) != '/') {</span>
+<span class="nc" id="L200">            address.append('/');</span>
+        }
+<span class="fc" id="L202">        address.append(repository).append(&quot;/issues/new?&quot;);</span>
+<span class="fc" id="L203">        boolean first = true;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; parameter : query.entrySet()) {</span>
+<span class="pc bpc" id="L205" title="3 of 4 branches missed.">            if (parameter.getValue().isBlank() &amp;&amp; !List.of(&quot;template&quot;, &quot;title&quot;).contains(parameter.getKey())) {</span>
+<span class="nc" id="L206">                continue;</span>
+            }
+<span class="fc bfc" id="L208" title="All 2 branches covered.">            if (!first) {</span>
+<span class="fc" id="L209">                address.append('&amp;');</span>
+            }
+<span class="fc" id="L211">            first = false;</span>
+<span class="fc" id="L212">            address.append(parameter.getKey()).append('=').append(encoded(parameter.getValue()));</span>
+<span class="fc" id="L213">        }</span>
+<span class="fc" id="L214">        return URI.create(address.toString());</span>
+    }
+
+    private static String encoded(String value) {
+<span class="fc" id="L218">        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace(&quot;+&quot;, &quot;%20&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

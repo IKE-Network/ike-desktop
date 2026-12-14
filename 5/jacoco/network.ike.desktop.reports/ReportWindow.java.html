@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportWindow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Desktop</a> &gt; <a href="index.source.html" class="el_package">network.ike.desktop.reports</a> &gt; <span class="el_source">ReportWindow.java</span></div><h1>ReportWindow.java</h1><pre class="source lang-java linenums">/*
+ * Copyright © 2026 IKE Network (support@ike.network)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package network.ike.desktop.reports;
+
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.text.NumberFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * The Report a Problem window: a report written by the person, or drafted for them, read and sent by them.
+ * Signed in, Send to GitHub opens the issue under their name; not signed in, Open on GitHub… opens GitHub's
+ * new-issue page in the browser with the report filled in, and they send it there.
+ */
+final class ReportWindow {
+
+    /** The window's title. */
+    static final String TITLE = &quot;Report a Problem&quot;;
+
+<span class="fc" id="L67">    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern(&quot;HH:mm&quot;);</span>
+
+    private final ProblemReports reports;
+    private final ReportDraft draft;
+<span class="fc" id="L71">    private final Stage stage = new Stage();</span>
+    private final SignInBar signInBar;
+<span class="fc" id="L73">    private final ToggleGroup subjects = new ToggleGroup();</span>
+<span class="fc" id="L74">    private final TextField title = new TextField();</span>
+<span class="fc" id="L75">    private final TextArea whatHappened = area(&quot;reportWhatHappened&quot;, 5);</span>
+<span class="fc" id="L76">    private final TextArea expected = area(&quot;reportExpected&quot;, 3);</span>
+<span class="fc" id="L77">    private final TextArea steps = area(&quot;reportSteps&quot;, 3);</span>
+<span class="fc" id="L78">    private final TextArea about = area(&quot;reportAbout&quot;, 5);</span>
+<span class="fc" id="L79">    private final CheckBox addLog = new CheckBox(&quot;Add recent warnings and errors&quot;);</span>
+<span class="fc" id="L80">    private final TextArea log = area(&quot;reportLog&quot;, 5);</span>
+<span class="fc" id="L81">    private final VBox findings = new VBox(4);</span>
+<span class="fc" id="L82">    private final Label count = new Label();</span>
+<span class="fc" id="L83">    private final Label status = new Label();</span>
+<span class="fc" id="L84">    private final Hyperlink sentLink = new Hyperlink(&quot;Open on GitHub&quot;);</span>
+<span class="fc" id="L85">    private final Button preview = new Button(&quot;Preview&quot;);</span>
+<span class="fc" id="L86">    private final Button close = new Button(&quot;Cancel&quot;);</span>
+<span class="fc" id="L87">    private final Button send = new Button();</span>
+<span class="fc" id="L88">    private final Set&lt;String&gt; kept = new HashSet&lt;&gt;();</span>
+    private boolean sending;
+    private boolean handedOff;
+    private Issue sent;
+
+<span class="fc" id="L93">    private ReportWindow(ProblemReports reports, ReportDraft draft) {</span>
+<span class="fc" id="L94">        this.reports = reports;</span>
+<span class="fc" id="L95">        this.draft = draft;</span>
+<span class="fc" id="L96">        this.signInBar = new SignInBar(reports, this::refresh);</span>
+<span class="fc" id="L97">    }</span>
+
+    /**
+     * Opens the window, filled in with a draft.
+     *
+     * @param reports the application's problem reports
+     * @param owner   the window it is opened from; may be {@code null}
+     * @param draft   what is written so far
+     * @return the window
+     */
+    static Stage show(ProblemReports reports, Window owner, ReportDraft draft) {
+<span class="fc" id="L108">        ReportWindow window = new ReportWindow(reports, draft);</span>
+<span class="fc" id="L109">        window.build();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (owner != null) {</span>
+<span class="fc" id="L111">            window.stage.setX(owner.getX() + 40);</span>
+<span class="fc" id="L112">            window.stage.setY(owner.getY() + 40);</span>
+        }
+<span class="fc" id="L114">        window.stage.show();</span>
+<span class="fc" id="L115">        return window.stage;</span>
+    }
+
+    private void build() {
+<span class="fc" id="L119">        stage.setTitle(TITLE);</span>
+<span class="fc" id="L120">        stage.getProperties().put(ReportWindow.class, this);</span>
+<span class="fc" id="L121">        PrivacyCheck privacy = reports.privacy();</span>
+
+<span class="fc" id="L123">        Label intro = new Label(&quot;Report a problem, or suggest a change, to the people who make &quot; + reports.application() + &quot;.&quot;);</span>
+<span class="fc" id="L124">        intro.setWrapText(true);</span>
+<span class="fc" id="L125">        HBox top = new HBox(12, intro, grow(), signInBar);</span>
+<span class="fc" id="L126">        top.setAlignment(Pos.CENTER_LEFT);</span>
+
+<span class="fc" id="L128">        VBox form = new VBox(6);</span>
+<span class="fc" id="L129">        form.setPadding(new Insets(16));</span>
+<span class="fc" id="L130">        form.getChildren().add(top);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (!draft.draftedBy().isBlank()) {</span>
+<span class="fc" id="L132">            Label drafted = new Label(&quot;Drafted by &quot; + draft.draftedBy() + &quot;. Read it before you send it.&quot;);</span>
+<span class="fc" id="L133">            drafted.setId(&quot;reportDraftedBy&quot;);</span>
+<span class="fc" id="L134">            drafted.setWrapText(true);</span>
+<span class="fc" id="L135">            drafted.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize()));</span>
+<span class="fc" id="L136">            form.getChildren().add(drafted);</span>
+        }
+<span class="fc" id="L138">        List&lt;ReportSettings.Subject&gt; choices = reports.settings().subjects();</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (choices.size() &gt; 1) {</span>
+<span class="fc" id="L140">            HBox chooser = new HBox(0);</span>
+<span class="fc" id="L141">            chooser.setId(&quot;reportSubjects&quot;);</span>
+<span class="fc" id="L142">            ReportSettings.Subject chosen = reports.settings().subject(draft.subject());</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (ReportSettings.Subject subject : choices) {</span>
+<span class="fc" id="L144">                ToggleButton button = new ToggleButton(subject.name());</span>
+<span class="fc" id="L145">                button.setUserData(subject);</span>
+<span class="fc" id="L146">                button.setToggleGroup(subjects);</span>
+<span class="fc" id="L147">                button.setSelected(subject.equals(chosen));</span>
+<span class="fc" id="L148">                chooser.getChildren().add(button);</span>
+<span class="fc" id="L149">            }</span>
+            // One of them is always chosen.
+<span class="fc" id="L151">            subjects.selectedToggleProperty().addListener((observed, before, now) -&gt; {</span>
+<span class="pc bpc" id="L152" title="3 of 4 branches missed.">                if (now == null &amp;&amp; before != null) {</span>
+<span class="nc" id="L153">                    before.setSelected(true);</span>
+                } else {
+<span class="fc" id="L155">                    about.setText(reports.about(subject()));</span>
+                }
+<span class="fc" id="L157">            });</span>
+<span class="fc" id="L158">            HBox row = new HBox(8, new Label(&quot;The report is about:&quot;), chooser);</span>
+<span class="fc" id="L159">            row.setAlignment(Pos.CENTER_LEFT);</span>
+<span class="fc" id="L160">            form.getChildren().add(row);</span>
+        }
+
+<span class="fc" id="L163">        title.setId(&quot;reportTitle&quot;);</span>
+<span class="fc" id="L164">        title.setPromptText(&quot;A short summary&quot;);</span>
+<span class="fc" id="L165">        whatHappened.setPromptText(&quot;What you did, and what &quot; + reports.application() + &quot; showed or did&quot;);</span>
+<span class="fc" id="L166">        expected.setPromptText(&quot;What you expected to happen instead&quot;);</span>
+<span class="fc" id="L167">        steps.setPromptText(&quot;1. …\n2. …&quot;);</span>
+<span class="fc" id="L168">        about.setEditable(false);</span>
+<span class="fc" id="L169">        about.setWrapText(false);</span>
+<span class="fc" id="L170">        log.setEditable(false);</span>
+<span class="fc" id="L171">        log.setWrapText(false);</span>
+
+<span class="fc" id="L173">        title.setText(privacy.scrubbed(draft.title()));</span>
+<span class="fc" id="L174">        whatHappened.setText(privacy.scrubbed(draft.whatHappened()));</span>
+<span class="fc" id="L175">        expected.setText(privacy.scrubbed(draft.expected()));</span>
+<span class="fc" id="L176">        steps.setText(privacy.scrubbed(draft.steps()));</span>
+<span class="fc" id="L177">        about.setText(reports.about(subject()));</span>
+<span class="fc" id="L178">        String recent = reports.recentLog();</span>
+<span class="fc" id="L179">        log.setText(recent);</span>
+<span class="fc" id="L180">        addLog.setId(&quot;reportAddLog&quot;);</span>
+<span class="fc" id="L181">        addLog.setDisable(recent.isBlank());</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (recent.isBlank()) {</span>
+<span class="fc" id="L183">            addLog.setText(&quot;Add recent warnings and errors (none were logged in this run)&quot;);</span>
+        }
+<span class="fc" id="L185">        log.visibleProperty().bind(addLog.selectedProperty());</span>
+<span class="fc" id="L186">        log.managedProperty().bind(addLog.selectedProperty());</span>
+
+<span class="fc" id="L188">        form.getChildren().addAll(</span>
+<span class="fc" id="L189">                label(&quot;Title&quot;), title,</span>
+<span class="fc" id="L190">                label(&quot;What happened&quot;), whatHappened,</span>
+<span class="fc" id="L191">                label(&quot;What you expected&quot;), expected,</span>
+<span class="fc" id="L192">                label(&quot;Steps to repeat it&quot;), steps,</span>
+<span class="fc" id="L193">                label(&quot;About this application&quot;), about,</span>
+                addLog, log);
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (!draft.leftOut().isEmpty()) {</span>
+<span class="fc" id="L196">            form.getChildren().add(leftOut());</span>
+        }
+<span class="fc" id="L198">        findings.setId(&quot;reportFindings&quot;);</span>
+<span class="fc" id="L199">        form.getChildren().add(findings);</span>
+<span class="fc" id="L200">        Label isPublic = new Label(&quot;Everything in this report will be public on GitHub.&quot;);</span>
+<span class="fc" id="L201">        isPublic.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize()));</span>
+<span class="fc" id="L202">        count.setId(&quot;reportCount&quot;);</span>
+<span class="fc" id="L203">        HBox publicRow = new HBox(12, isPublic, grow(), count);</span>
+<span class="fc" id="L204">        form.getChildren().add(publicRow);</span>
+<span class="fc" id="L205">        status.setId(&quot;reportStatus&quot;);</span>
+<span class="fc" id="L206">        status.setWrapText(true);</span>
+<span class="fc" id="L207">        sentLink.setId(&quot;reportOpenSent&quot;);</span>
+<span class="fc" id="L208">        sentLink.setVisible(false);</span>
+<span class="fc" id="L209">        sentLink.setManaged(false);</span>
+<span class="fc" id="L210">        form.getChildren().add(new HBox(8, status, sentLink));</span>
+
+<span class="fc" id="L212">        preview.setId(&quot;reportPreview&quot;);</span>
+<span class="fc" id="L213">        preview.setOnAction(event -&gt; showPreview());</span>
+<span class="fc" id="L214">        close.setId(&quot;reportClose&quot;);</span>
+<span class="fc" id="L215">        close.setCancelButton(true);</span>
+<span class="fc" id="L216">        close.setOnAction(event -&gt; {</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">            if (mayClose()) {</span>
+<span class="nc" id="L218">                stage.close();</span>
+            }
+<span class="nc" id="L220">        });</span>
+<span class="fc" id="L221">        send.setId(&quot;reportSend&quot;);</span>
+<span class="fc" id="L222">        send.setDefaultButton(true);</span>
+<span class="fc" id="L223">        send.setOnAction(event -&gt; sendOrOpen());</span>
+<span class="fc" id="L224">        HBox buttons = new HBox(8, preview, grow(), close, send);</span>
+<span class="fc" id="L225">        buttons.setPadding(new Insets(10, 16, 14, 16));</span>
+<span class="fc" id="L226">        buttons.setAlignment(Pos.CENTER_RIGHT);</span>
+
+<span class="fc" id="L228">        ScrollPane scroll = new ScrollPane(form);</span>
+<span class="fc" id="L229">        scroll.setFitToWidth(true);</span>
+<span class="fc" id="L230">        BorderPane root = new BorderPane(scroll);</span>
+<span class="fc" id="L231">        root.setTop(reports.menuBar(stage));</span>
+<span class="fc" id="L232">        root.setBottom(buttons);</span>
+        // The form scrolls, so the window fits a small screen: at most the screen's height less a margin.
+<span class="fc" id="L234">        double height = Math.min(820, Screen.getPrimary().getVisualBounds().getHeight() - 60);</span>
+<span class="fc" id="L235">        stage.setScene(new Scene(root, 680, height));</span>
+
+<span class="fc bfc" id="L237" title="All 2 branches covered.">        for (TextInputControl field : List.of(title, whatHappened, expected, steps)) {</span>
+<span class="fc" id="L238">            field.textProperty().addListener((observed, before, now) -&gt; refresh());</span>
+            // A path or the computer's name becomes public-safe when the person leaves the field.
+<span class="fc" id="L240">            field.focusedProperty().addListener((observed, before, focused) -&gt; {</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">                if (!focused) {</span>
+<span class="nc" id="L242">                    String scrubbed = privacy.scrubbed(field.getText());</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">                    if (!scrubbed.equals(field.getText())) {</span>
+<span class="nc" id="L244">                        field.setText(scrubbed);</span>
+                    }
+                }
+<span class="nc" id="L247">            });</span>
+<span class="fc" id="L248">        }</span>
+<span class="fc" id="L249">        addLog.selectedProperty().addListener((observed, before, now) -&gt; refresh());</span>
+<span class="fc" id="L250">        stage.setOnCloseRequest(event -&gt; {</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            if (!mayClose()) {</span>
+<span class="nc" id="L252">                event.consume();</span>
+            }
+<span class="nc" id="L254">        });</span>
+<span class="fc" id="L255">        stage.setOnHidden(event -&gt; signInBar.dispose());</span>
+<span class="fc" id="L256">        refresh();</span>
+<span class="fc" id="L257">    }</span>
+
+    private ReportSettings.Subject subject() {
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        if (subjects.getSelectedToggle() != null</span>
+<span class="pc bpc" id="L261" title="1 of 2 branches missed.">                &amp;&amp; subjects.getSelectedToggle().getUserData() instanceof ReportSettings.Subject chosen) {</span>
+<span class="fc" id="L262">            return chosen;</span>
+        }
+<span class="fc" id="L264">        return reports.settings().subject(draft.subject());</span>
+    }
+
+    private VBox leftOut() {
+<span class="fc" id="L268">        VBox box = new VBox(2);</span>
+<span class="fc" id="L269">        box.setId(&quot;reportLeftOut&quot;);</span>
+<span class="fc" id="L270">        box.setPadding(new Insets(8));</span>
+<span class="fc" id="L271">        box.setStyle(&quot;-fx-border-color: #c8c8c8; -fx-border-radius: 4;&quot;);</span>
+<span class="fc" id="L272">        String drafter = draft.draftedBy();</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        Label heading = new Label((drafter.isBlank() ? &quot;Left out&quot;</span>
+<span class="fc" id="L274">                : Character.toUpperCase(drafter.charAt(0)) + drafter.substring(1) + &quot; left out&quot;)   // begins a sentence</span>
+                + &quot; of this report:&quot;);
+<span class="fc" id="L276">        heading.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize()));</span>
+<span class="fc" id="L277">        box.getChildren().add(heading);</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">        for (String item : draft.leftOut()) {</span>
+<span class="fc" id="L279">            Label line = new Label(&quot;• &quot; + item);</span>
+<span class="fc" id="L280">            line.setWrapText(true);</span>
+<span class="fc" id="L281">            box.getChildren().add(line);</span>
+<span class="fc" id="L282">        }</span>
+<span class="fc" id="L283">        box.getChildren().add(new Label(&quot;This list is not sent.&quot;));</span>
+<span class="fc" id="L284">        return box;</span>
+    }
+
+    /** The report's text, as it will be sent. */
+    ReportText.Fields fields() {
+<span class="fc" id="L289">        return new ReportText.Fields(title.getText().strip(), whatHappened.getText(), expected.getText(),</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">                steps.getText(), about.getText(), addLog.isSelected() ? log.getText() : &quot;&quot;);</span>
+    }
+
+    /** Shows the findings, the count and the buttons as the report stands. */
+    private void refresh() {
+<span class="fc" id="L295">        ReportText.Fields fields = fields();</span>
+<span class="fc" id="L296">        String body = ReportText.body(fields);</span>
+<span class="fc" id="L297">        int characters = body.length();</span>
+<span class="fc" id="L298">        count.setText(NumberFormat.getIntegerInstance().format(characters) + &quot; of &quot;</span>
+<span class="fc" id="L299">                + NumberFormat.getIntegerInstance().format(ReportText.MAX_TEXT) + &quot; characters&quot;);</span>
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">        count.setStyle(characters &gt; ReportText.MAX_TEXT ? &quot;-fx-text-fill: #b00020;&quot; : &quot;&quot;);</span>
+
+<span class="fc" id="L302">        List&lt;PrivacyCheck.Finding&gt; open = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">        for (PrivacyCheck.Finding finding : reports.privacy().findings(fields.title() + &quot;\n&quot; + body)) {</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            if (!kept.contains(finding.text())) {</span>
+<span class="fc" id="L305">                open.add(finding);</span>
+            }
+<span class="fc" id="L307">        }</span>
+<span class="fc" id="L308">        findings.getChildren().clear();</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        for (PrivacyCheck.Finding finding : open) {</span>
+<span class="fc" id="L310">            Label what = new Label(&quot;This report contains &quot; + finding.kind().words() + &quot;: &quot; + finding.text());</span>
+<span class="fc" id="L311">            what.setWrapText(true);</span>
+<span class="fc" id="L312">            Button remove = new Button(&quot;Remove&quot;);</span>
+<span class="fc" id="L313">            remove.setOnAction(event -&gt; remove(finding));</span>
+<span class="fc" id="L314">            Button keep = new Button(&quot;Keep&quot;);</span>
+<span class="fc" id="L315">            keep.setOnAction(event -&gt; {</span>
+<span class="fc" id="L316">                kept.add(finding.text());</span>
+<span class="fc" id="L317">                refresh();</span>
+<span class="fc" id="L318">            });</span>
+<span class="fc" id="L319">            HBox row = new HBox(8, what, grow(), remove, keep);</span>
+<span class="fc" id="L320">            row.setAlignment(Pos.CENTER_LEFT);</span>
+<span class="fc" id="L321">            findings.getChildren().add(row);</span>
+<span class="fc" id="L322">        }</span>
+
+<span class="fc" id="L324">        boolean signedIn = reports.login().isPresent();</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        send.setText(signedIn ? &quot;Send to GitHub&quot; : &quot;Open on GitHub…&quot;);</span>
+<span class="fc bfc" id="L326" title="All 4 branches covered.">        boolean written = !fields.title().isBlank() &amp;&amp; !fields.whatHappened().isBlank();</span>
+<span class="pc bpc" id="L327" title="1 of 10 branches missed.">        send.setDisable(sending || sent != null || !written || !open.isEmpty() || characters &gt; ReportText.MAX_TEXT);</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">        send.setVisible(sent == null);</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        send.setManaged(sent == null);</span>
+<span class="fc bfc" id="L330" title="All 4 branches covered.">        close.setText(sent != null || handedOff ? &quot;Close&quot; : &quot;Cancel&quot;);</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">        for (TextInputControl field : List.of(title, whatHappened, expected, steps)) {</span>
+<span class="fc bfc" id="L332" title="All 4 branches covered.">            field.setEditable(sent == null &amp;&amp; !sending);</span>
+<span class="fc" id="L333">        }</span>
+<span class="pc bpc" id="L334" title="2 of 8 branches missed.">        if (!written &amp;&amp; sent == null &amp;&amp; !sending &amp;&amp; status.getText().isBlank()) {</span>
+<span class="fc" id="L335">            status.setText(&quot;Write a title and what happened.&quot;);</span>
+<span class="fc bfc" id="L336" title="All 4 branches covered.">        } else if (written &amp;&amp; &quot;Write a title and what happened.&quot;.equals(status.getText())) {</span>
+<span class="fc" id="L337">            status.setText(&quot;&quot;);</span>
+        }
+<span class="fc" id="L339">    }</span>
+
+    private void remove(PrivacyCheck.Finding finding) {
+<span class="fc bfc" id="L342" title="All 2 branches covered.">        for (TextInputControl field : List.of(title, whatHappened, expected, steps)) {</span>
+<span class="fc" id="L343">            field.setText(PrivacyCheck.without(field.getText(), finding));</span>
+<span class="fc" id="L344">        }</span>
+<span class="pc bpc" id="L345" title="1 of 2 branches missed.">        if (log.getText().contains(finding.text())) {</span>
+<span class="nc" id="L346">            log.setText(PrivacyCheck.without(log.getText(), finding));</span>
+        }
+<span class="pc bpc" id="L348" title="1 of 2 branches missed.">        if (about.getText().contains(finding.text())) {</span>
+<span class="nc" id="L349">            about.setText(PrivacyCheck.without(about.getText(), finding));</span>
+        }
+<span class="fc" id="L351">        refresh();</span>
+<span class="fc" id="L352">    }</span>
+
+    private void showPreview() {
+<span class="fc" id="L355">        Dialog&lt;ButtonType&gt; dialog = new Dialog&lt;&gt;();</span>
+<span class="fc" id="L356">        dialog.initOwner(stage);</span>
+<span class="fc" id="L357">        dialog.setTitle(&quot;Preview&quot;);</span>
+<span class="fc" id="L358">        dialog.setHeaderText(&quot;The text GitHub will receive. GitHub shows its headings as headings.&quot;);</span>
+<span class="fc" id="L359">        ReportText.Fields fields = fields();</span>
+<span class="fc" id="L360">        TextArea text = new TextArea(&quot;Title: &quot; + fields.title() + &quot;\n\n&quot; + ReportText.body(fields));</span>
+<span class="fc" id="L361">        text.setId(&quot;reportPreviewText&quot;);</span>
+<span class="fc" id="L362">        text.setEditable(false);</span>
+<span class="fc" id="L363">        text.setWrapText(true);</span>
+<span class="fc" id="L364">        text.setPrefSize(600, 520);</span>
+<span class="fc" id="L365">        dialog.getDialogPane().setContent(text);</span>
+<span class="fc" id="L366">        dialog.getDialogPane().getButtonTypes().add(new ButtonType(&quot;Close&quot;, ButtonBar.ButtonData.CANCEL_CLOSE));</span>
+<span class="fc" id="L367">        dialog.show();</span>
+<span class="fc" id="L368">    }</span>
+
+    private void sendOrOpen() {
+        // A path or the computer's name typed a moment ago is made public-safe before anything leaves.
+<span class="fc" id="L372">        PrivacyCheck privacy = reports.privacy();</span>
+<span class="fc bfc" id="L373" title="All 2 branches covered.">        for (TextInputControl field : List.of(title, whatHappened, expected, steps)) {</span>
+<span class="fc" id="L374">            field.setText(privacy.scrubbed(field.getText()));</span>
+<span class="fc" id="L375">        }</span>
+<span class="fc" id="L376">        refresh();</span>
+<span class="pc bpc" id="L377" title="1 of 2 branches missed.">        if (send.isDisabled()) {</span>
+<span class="nc" id="L378">            return;</span>
+        }
+<span class="fc" id="L380">        ReportText.Fields fields = fields();</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">        if (reports.login().isPresent()) {</span>
+<span class="fc" id="L382">            sending = true;</span>
+<span class="fc" id="L383">            status.setText(&quot;Sending…&quot;);</span>
+<span class="fc" id="L384">            refresh();</span>
+<span class="fc" id="L385">            Thread.ofVirtual().name(&quot;send-report&quot;).start(() -&gt; {</span>
+                try {
+<span class="fc" id="L387">                    Issue issue = reports.send(fields.title(), ReportText.body(fields));</span>
+<span class="fc" id="L388">                    Platform.runLater(() -&gt; sent(issue));</span>
+<span class="fc" id="L389">                } catch (GitHubException refused) {</span>
+<span class="fc" id="L390">                    Platform.runLater(() -&gt; notSent(refused));</span>
+<span class="fc" id="L391">                }</span>
+<span class="fc" id="L392">            });</span>
+        } else {
+<span class="fc" id="L394">            ReportSettings.Subject subject = subject();</span>
+<span class="fc" id="L395">            ReportText.NewIssuePage page = ReportText.newIssuePage(reports.github().web(),</span>
+<span class="fc" id="L396">                    reports.settings().repository(), subject.template(), fields);</span>
+<span class="pc bpc" id="L397" title="1 of 2 branches missed.">            if (page.shortened()) {</span>
+<span class="nc" id="L398">                ClipboardContent clip = new ClipboardContent();</span>
+<span class="nc" id="L399">                clip.putString(page.whole());</span>
+<span class="nc" id="L400">                Clipboard.getSystemClipboard().setContent(clip);</span>
+            }
+<span class="fc" id="L402">            reports.open(page.page());</span>
+<span class="fc" id="L403">            handedOff = true;</span>
+<span class="pc bpc" id="L404" title="1 of 2 branches missed.">            status.setText((page.shortened()</span>
+<span class="nc" id="L405">                    ? &quot;The report is too long for GitHub's page address, so the whole report is on your clipboard. &quot;</span>
+<span class="fc" id="L406">                    : &quot;&quot;) + &quot;GitHub's new-issue page is open in your browser. Click Create there to send the report.&quot;);</span>
+<span class="fc" id="L407">            refresh();</span>
+        }
+<span class="fc" id="L409">    }</span>
+
+    private void sent(Issue issue) {
+<span class="fc" id="L412">        sending = false;</span>
+<span class="fc" id="L413">        sent = issue;</span>
+<span class="fc" id="L414">        status.setText(&quot;Sent as #&quot; + issue.number() + &quot;.&quot;);</span>
+<span class="fc" id="L415">        sentLink.setVisible(true);</span>
+<span class="fc" id="L416">        sentLink.setManaged(true);</span>
+<span class="fc" id="L417">        sentLink.setOnAction(event -&gt; reports.open(issue.page()));</span>
+<span class="fc" id="L418">        refresh();</span>
+<span class="fc" id="L419">    }</span>
+
+    private void notSent(GitHubException refused) {
+<span class="fc" id="L422">        sending = false;</span>
+<span class="pc bpc" id="L423" title="4 of 5 branches missed.">        status.setText(switch (refused.reason()) {</span>
+<span class="fc" id="L424">            case SIGN_IN_REFUSED -&gt; &quot;GitHub no longer accepts your sign-in. Sign in again to send, &quot;</span>
+                    + &quot;or open the report on GitHub's page. Your report is kept in this window.&quot;;
+<span class="nc" id="L426">            case NOT_SIGNED_IN -&gt; &quot;You are not signed in to GitHub. Your report is kept in this window.&quot;;</span>
+<span class="nc" id="L427">            case RATE_LIMITED -&gt; &quot;GitHub is not accepting more reports from you right now&quot;</span>
+<span class="nc" id="L428">                    + refused.until().map(until -&gt; &quot;. Try again at &quot;</span>
+<span class="nc" id="L429">                    + TIME.format(until.atZone(ZoneId.systemDefault())) + &quot;.&quot;).orElse(&quot;.&quot;);</span>
+<span class="nc" id="L430">            case UNREACHABLE -&gt; &quot;GitHub cannot be reached. Your report is kept in this window.&quot;;</span>
+<span class="nc" id="L431">            case REFUSED -&gt; refused.getMessage() + &quot; Your report is kept in this window.&quot;;</span>
+        });
+<span class="fc" id="L433">        refresh();</span>
+<span class="fc" id="L434">    }</span>
+
+    /** Whether the window may close: asks when it contains a report that was not sent. */
+    private boolean mayClose() {
+<span class="nc bnc" id="L438" title="All 6 branches missed.">        boolean unsent = sent == null &amp;&amp; !handedOff &amp;&amp; !sending</span>
+<span class="nc bnc" id="L439" title="All 4 branches missed.">                &amp;&amp; !(title.getText().isBlank() &amp;&amp; whatHappened.getText().isBlank()</span>
+<span class="nc bnc" id="L440" title="All 4 branches missed.">                &amp;&amp; expected.getText().isBlank() &amp;&amp; steps.getText().isBlank());</span>
+<span class="nc bnc" id="L441" title="All 2 branches missed.">        if (!unsent) {</span>
+<span class="nc" id="L442">            return true;</span>
+        }
+<span class="nc" id="L444">        Dialog&lt;ButtonType&gt; ask = new Dialog&lt;&gt;();</span>
+<span class="nc" id="L445">        ask.initOwner(stage);</span>
+<span class="nc" id="L446">        ask.setTitle(TITLE);</span>
+<span class="nc" id="L447">        ask.setHeaderText(&quot;Close without sending?&quot;);</span>
+<span class="nc" id="L448">        ask.setContentText(&quot;What is written in this report will be lost.&quot;);</span>
+<span class="nc" id="L449">        ButtonType closeAnyway = new ButtonType(&quot;Close&quot;, ButtonBar.ButtonData.OK_DONE);</span>
+<span class="nc" id="L450">        ask.getDialogPane().getButtonTypes().addAll(closeAnyway, ButtonType.CANCEL);</span>
+<span class="nc" id="L451">        Optional&lt;ButtonType&gt; answer = ask.showAndWait();</span>
+<span class="nc" id="L452">        return answer.filter(closeAnyway::equals).isPresent();</span>
+    }
+
+    private static TextArea area(String id, int rows) {
+<span class="fc" id="L456">        TextArea area = new TextArea();</span>
+<span class="fc" id="L457">        area.setId(id);</span>
+<span class="fc" id="L458">        area.setPrefRowCount(rows);</span>
+<span class="fc" id="L459">        area.setWrapText(true);</span>
+<span class="fc" id="L460">        return area;</span>
+    }
+
+    private static Label label(String text) {
+<span class="fc" id="L464">        Label label = new Label(text);</span>
+<span class="fc" id="L465">        label.setFont(Font.font(null, FontWeight.BOLD, Font.getDefault().getSize()));</span>
+<span class="fc" id="L466">        label.setPadding(new Insets(6, 0, 0, 0));</span>
+<span class="fc" id="L467">        return label;</span>
+    }
+
+    private static Region grow() {
+<span class="fc" id="L471">        Region space = new Region();</span>
+<span class="fc" id="L472">        HBox.setHgrow(space, Priority.ALWAYS);</span>
+<span class="fc" id="L473">        return space;</span>
+    }
+
+    /**
+     * The window a stage shows, for a test.
+     *
+     * @param stage the stage
+     * @return its window
+     */
+    static ReportWindow of(Stage stage) {
+<span class="fc" id="L483">        return (ReportWindow) stage.getProperties().get(ReportWindow.class);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
